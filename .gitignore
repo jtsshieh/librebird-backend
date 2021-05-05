@@ -20,5 +20,6 @@ npm-debug.log*
 *.sublime-workspace
 .vscode
 
-# Environment Files
+# Environment and Configuration Files
 .env*
+config.yaml
