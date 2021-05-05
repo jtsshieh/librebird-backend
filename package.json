@@ -1,10 +1,10 @@
 {
   "name": "librebird",
   "version": "0.0.1",
-  "description": "",
-  "author": "",
+  "description": "Librebird is an advanced yet simplistic open-source email administration and management platform developed with reliability, scalability and privacy in mind.",
+  "author": "Hiroyuki <weeb_hiroyuki@outlook.com>",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "AGPL-3.0",
   "scripts": {
     "prebuild": "rimraf dist",
     "build": "nest build",
