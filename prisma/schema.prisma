@@ -1,0 +1,148 @@
+// © 2021 Team Rubellite, Department of Engineering
+// Prisma Schema Definition (with PostgreSQL) (https://pris.ly/d/prisma-schema)
+// Licensed under the GNU Affero General Public License v3.0
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model BannedAccount {
+  id       String @id
+  modId    String @map("mod_id")
+  reason   String?
+  bannedAt DateTime @map("banned_at") @default(now())
+
+  mod      Account @relation("banned_accounts", fields: [modId], references: [id])
+  account  Account @relation("banned_account", fields: [id], references: [id])
+
+  @@map("banned_account")
+}
+
+model Account {
+  id             String @id @default(cuid())
+  username       String @unique
+  emailAddress   String @unique @map("email_address")
+  pin            String
+  permissions    Permission[]
+  registeredAt   DateTime @default(now()) @map("registered_at")
+  locked         Boolean @default(false)
+  discordId      String @unique @map("discord_id")
+  active         Boolean @default(true)
+  
+  bannedAccounts BannedAccount[] @relation("banned_accounts")
+  bannedAccount  BannedAccount? @relation("banned_account")
+  actions        AccountAction[] @relation("account_actions")
+  modActions     AccountAction[] @relation("mod_actions")
+  domains        Domain[]
+  mailboxes      Mailbox[]
+
+  @@map("account")
+}
+
+enum Permission {
+  ADMINISTRATOR
+  MANAGE_DOMAINS
+  MANAGE_MAILBOXES
+  MANAGE_ACCOUNTS
+}
+
+model MailboxAlias {
+  alias      String  @id
+  target     String
+  domainName String  @map("domain_name")
+  active     Boolean
+
+  domain Domain @relation(fields: [domainName], references: [name])
+
+  @@map("mailbox_alias")
+}
+
+model DomainAlias {
+  alias  String  @id
+  target String
+  active Boolean
+
+  domain Domain @relation(fields: [target], references: [name])
+
+  @@map("domain_alias")
+}
+
+model Domain {
+  name           String @id
+  active         Boolean
+  boundedAt      DateTime? @map("bounded_at")
+  ownerId        String @map("owner_id")
+
+  owner          Account @relation(fields: [ownerId], references: [id])
+  mailboxes      Mailbox[]
+  mailboxAliases MailboxAlias[]
+  domainAliases  DomainAlias[]
+
+  @@map("domain")
+}
+
+model Mailbox {
+  address    String @id
+  username   String
+  password   String
+  directory  String @unique
+  active     Boolean
+  ownerId    String @map("owner_id")
+  domainName String @map("domain_name")
+  encrypted  Boolean
+
+  owner      Account @relation(fields: [ownerId], references: [id])
+  domain     Domain @relation(fields: [domainName], references: [name])
+
+  @@map("mailbox")
+}
+
+model MailingList {
+  address    String @id
+  active     Boolean
+  recipients MailingListRecipient[]
+  password   String
+
+  @@map("mailing_list")
+}
+
+model MailingListRecipient {
+  address            String @id
+  confirmed          Boolean
+  invitedAt          DateTime @default(now()) @map("invited_at")
+  verificationCode   String? @map("verification_code")
+  mailingListAddress String @map("list_address")
+
+  mailingList        MailingList @relation(fields: [mailingListAddress], references: [address])
+
+  @@map("mailing_list_recipient")
+}
+
+model AccountAction {
+  id       String @id @default(uuid())
+  targetId String @map("target_id")
+  modId    String @map("mod_id")
+  issuedAt DateTime @map("issued_at") @default(now())
+  reason   String?
+  action   ActionType
+
+  target   Account @relation("account_actions", fields: [targetId], references: [id])
+  mod      Account @relation("mod_actions", fields: [modId], references: [id])
+
+  @@map("account_action")
+}
+
+enum ActionType {
+  CREATE
+  DELETE
+  WARN
+  LOCK
+  UNLOCK
+  BAN
+  UNBAN
+}
