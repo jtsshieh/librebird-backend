@@ -1,6 +1,6 @@
 import { Controller, Get, HttpStatus, Redirect } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { PrismaService } from '../prisma';
+import { PrismaService } from '../../prisma';
 
 @Controller('auth')
 export default class AuthController {

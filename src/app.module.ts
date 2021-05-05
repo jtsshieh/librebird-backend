@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AuthController } from './api/auth';
-import { PrismaService } from './api/prisma';
+import { PrismaService } from './prisma';
 import { config } from '.';
 
 
