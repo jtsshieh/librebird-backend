@@ -1,8 +1,8 @@
-import { readFile } from 'fs/promises';
-import yaml from 'yaml';
-import path from 'path';
+import { readFileSync } from 'fs';
+import yaml from 'js-yaml';
+import { join } from 'path';
 
-export default async () => {
-  const config = await readFile(path.join(__dirname, '../config.yaml'));
-  return yaml.parse(config.toString()) as Record<string, any>;
+export const config = () => {
+  const file = readFileSync(join(__dirname, '../config.yaml'));
+  return yaml.load(file.toString()) as Record<string, any>;
 };

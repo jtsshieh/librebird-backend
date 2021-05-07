@@ -1,18 +1,16 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { AuthController } from './api/auth';
-import { PrismaService } from './prisma';
-import { config } from '.';
+import { config } from './config';
+import { AuthModule } from './api/auth/auth.module';
 
 
 @Module({
-  controllers: [AuthController],
-  providers: [PrismaService],
   imports: [
+    AuthModule,
     ConfigModule.forRoot({
       isGlobal: true,
-      load: [() => config],
+      load: [config],
     }),
   ],
 })
-export default class AppModule { }
+export class AppModule { }
