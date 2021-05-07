@@ -1,7 +1,14 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../prisma';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
-export default class AuthService {
-  constructor(private db: PrismaService) { }
+export class AuthService {
+  oauth = {
+    clientID: <string>(this.config.get('oauth.clientID')),
+    clientSecret: <string>(this.config.get('oauth.clientSecret')),
+    authorisationURL: <string>(this.config.get('oauth.authorisationURL')),
+    callbackURI: <string>(this.config.get('oauth.callbackURI')),
+  };
+
+  constructor(private readonly config: ConfigService) { }
 }
