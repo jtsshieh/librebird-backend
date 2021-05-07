@@ -1,4 +1,4 @@
-// © 2021 Team Rubellite, Department of Engineering
+// © 2021 Team Rubellite, Faculty of Engineering
 // Prisma Schema Definition (with PostgreSQL) (https://pris.ly/d/prisma-schema)
 // Licensed under the GNU Affero General Public License v3.0
 
@@ -102,31 +102,10 @@ model Mailbox {
   @@map("mailbox")
 }
 
-model MailingList {
-  address    String @id
-  active     Boolean
-  recipients MailingListRecipient[]
-  password   String
-
-  @@map("mailing_list")
-}
-
-model MailingListRecipient {
-  address            String @id
-  confirmed          Boolean
-  invitedAt          DateTime @default(now()) @map("invited_at")
-  verificationCode   String? @map("verification_code")
-  mailingListAddress String @map("list_address")
-
-  mailingList        MailingList @relation(fields: [mailingListAddress], references: [address])
-
-  @@map("mailing_list_recipient")
-}
-
 model AccountAction {
   id       String @id @default(uuid())
   targetId String @map("target_id")
-  modId    String @map("mod_id")
+  modId    String @map("mod_id") @default("SYSTEM")
   issuedAt DateTime @map("issued_at") @default(now())
   reason   String?
   action   ActionType
