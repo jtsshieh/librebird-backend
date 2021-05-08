@@ -2,12 +2,11 @@ import { Body, Controller, Get, HttpException, HttpStatus, Query, Redirect, Req,
 import { Request, Response } from 'express';
 import { OnboardingDto } from '../../dto/onboarding.dto';
 import { AuthService } from './auth.service';
-import { PrismaService } from '../../prisma';
 import { AccountsService } from '../accounts/accounts.service';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly db: PrismaService, private readonly auth: AuthService, private readonly accounts: AccountsService) { }
+  constructor(private readonly auth: AuthService, private readonly accounts: AccountsService) { }
 
   @Get('login')
   @Redirect()
