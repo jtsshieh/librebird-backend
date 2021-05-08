@@ -10,33 +10,29 @@ export class AccountsService {
     if (await this.db.account.findFirst({ where: { discordId, active: true } })) throw new HttpException('An account linked to your Discord ID already exists.', HttpStatus.FORBIDDEN);
     if (await this.db.account.findFirst({ where: { emailAddress, active: true } })) throw new HttpException({ message: 'An account with this email address already exists.' }, HttpStatus.FORBIDDEN);
 
-    let account: Account;
-    if (await this.db.account.findFirst({ where: { username, active: false } })) {
-      account = await this.db.account.update({ where: { discordId }, data: { active: true, pin: this.generatePIN() } });
-    } else {
-      account = await this.db.account.create({
-        data: {
-          discordId,
-          emailAddress,
-          pin: this.generatePIN(),
-          registeredAt: new Date(),
-          username,
-        },
-      });
-    }
+    const account: Account = await this.db.account.upsert({
+      create: {
+        discordId,
+        emailAddress,
+        pin: this.generatePIN(),
+        registeredAt: new Date(),
+        username,
+      },
+      update: { active: true, pin: this.generatePIN() },
+      where: { discordId },
+    });
 
     await this.db.accountAction.create({
       data: {
         action: ActionType.CREATE,
         targetId: account.id,
-        modId: 'SYSTEM',
       },
     });
 
     return account;
   }
 
-  generatePIN() {
+  private generatePIN() {
     return `${Math.floor(Math.random() * (999 - 100)) + 100}-${Math.floor(Math.random() * (99 - 10)) + 10}-${Math.floor(Math.random() * (9999 - 1000)) + 1000}`;
   }
 }
