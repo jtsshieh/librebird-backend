@@ -23,3 +23,6 @@ build:
   stage: build
   script: |
     npm run build
+
+include:
+  - template: Dependency-Scanning.gitlab-ci.yml
