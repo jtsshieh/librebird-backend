@@ -44,8 +44,4 @@ export class BotService extends Client implements OnApplicationBootstrap {
       this.editStatus('dnd', activities[Math.floor(Math.random() * activities.length)]);
     }, 15000);
   }
-
-  onApplicationShutdown() {
-    this.disconnect({ reconnect: false });
-  }
 }

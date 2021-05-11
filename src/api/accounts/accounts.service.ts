@@ -26,6 +26,12 @@ export class AccountsService {
       where: { discordId },
     });
 
+    await this.moderate({
+      account: account.id,
+      mod: 'SYSTEM',
+      type: InfractionType.CREATE,
+    });
+
     return account;
   }
 
