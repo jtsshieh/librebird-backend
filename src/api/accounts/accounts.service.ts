@@ -1,124 +1,128 @@
-import { Account, ActionType, Permission } from '.prisma/client';
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { BotService } from '../../bot/bot.service';
+import { Permission, InfractionType } from '@prisma/client';
 import { EmbedOptions } from 'eris';
+import ms from 'ms';
 
 @Injectable()
 export class AccountsService {
   constructor(private db: PrismaService, private bot: BotService) { }
 
-  async create(username: string, discordId: string, emailAddress: string) {
-    if (await this.db.account.findFirst({ where: { discordId, active: true } })) throw new HttpException('An account linked to your Discord ID already exists.', HttpStatus.FORBIDDEN);
-    if (await this.db.account.findFirst({ where: { emailAddress, active: true } })) throw new HttpException({ message: 'An account with this email address already exists.' }, HttpStatus.FORBIDDEN);
+  async create(username: string, discordId: string, email: string) {
+    if (await this.db.account.findFirst({ where: { OR: [{ discordId, banned: true }, { email, banned: true }] } })) throw new HttpException({ message: 'You are banned from using the service.' }, HttpStatus.FORBIDDEN);
+    if (await this.db.account.findFirst({ where: { discordId, active: true } })) throw new HttpException({ message: 'An account linked to your Discord ID already exists.' }, HttpStatus.FORBIDDEN);
+    if (await this.db.account.findFirst({ where: { email, active: true } })) throw new HttpException({ message: 'An account with this email address already exists.' }, HttpStatus.FORBIDDEN);
 
-    const account: Account = await this.db.account.upsert({
+    const account = await this.db.account.upsert({
       create: {
         discordId,
-        emailAddress,
+        email,
         pin: this.generatePIN(),
-        registeredAt: new Date(),
+        createdAt: new Date(),
         username,
       },
       update: { active: true, pin: this.generatePIN() },
       where: { discordId },
     });
 
-    await this.db.accountAction.create({
-      data: {
-        action: ActionType.CREATE,
-        targetId: account.id,
-      },
-    });
-
     return account;
   }
 
-  async moderate(accountId: string, actionType: ActionType, issuerId: string, reason?: string) {
-    switch (actionType) {
-      case ActionType.CREATE: break;
-      default:
-        if (!await this.db.account.findFirst({ where: { id: accountId, active: false } })) throw new HttpException({ message: 'An active account with this ID was not found.' }, HttpStatus.NOT_FOUND);
-        if (await this.db.account.findFirst({ where: { id: accountId, permissions: { has: Permission.ADMINISTRATOR } } })) throw new HttpException({ message: 'You cannot issue actions on administrator accounts.' }, HttpStatus.FORBIDDEN);
+  async moderate(payload: {
+    account: string;
+    mod: string;
+    type: InfractionType;
+    reason?: string;
+    duration?: number;
+  }) {
+    const account = await this.db.account.findFirst({ where: { id: payload.account } });
+    if (!account) throw new HttpException({ message: 'The specified account was not found.' }, HttpStatus.NOT_FOUND);
+    if (account.permissions.includes(Permission.ADMINISTRATOR) || account.username === 'SYSTEM') throw new HttpException({ message: 'You cannot issue infractions to root/administrator accounts.' }, HttpStatus.FORBIDDEN);
+
+    switch (payload.type) {
+      case InfractionType.LOCK:
+        if (account.locked) throw new HttpException({ message: 'This account is already locked.' }, HttpStatus.FORBIDDEN);
+        break;
+
+      case InfractionType.UNLOCK:
+        if (!account.locked) throw new HttpException({ message: 'This account is not locked.' }, HttpStatus.FORBIDDEN);
+        break;
+
+      case InfractionType.BAN:
+        if (account.banned) throw new HttpException({ message: 'This account is already banned.' }, HttpStatus.FORBIDDEN);
+        break;
+
+      case InfractionType.UNBAN:
+        if (!account.banned) throw new HttpException({ message: 'This account is not banned.' }, HttpStatus.FORBIDDEN);
         break;
     }
 
-    const action = await this.db.accountAction.create({
+    const infraction = await this.db.infraction.create({
       data: {
-        id: accountId,
-        action: actionType,
-        modId: issuerId,
-        targetId: accountId,
-        reason,
+        targetId: payload.account,
+        modId: payload.mod,
+        type: payload.type,
+        expiryDate: payload.duration && new Date(Date.now() + payload.duration),
+        reason: payload.reason,
       },
-      include: { mod: true, target: true },
+      include: { mod: true },
     });
 
-    let title: string, description = `${action.id}\n\n_`, colour: number;
-    switch (actionType) {
-      case ActionType.CREATE:
-        title = 'Account Created';
-        description = 'Ready to transform and streamline your communication systems with Librebird? We\'re excited to help you along the way! An email containing some helpful information has been sent to your inbox.';
-        colour = 0x00aa03;
-        break;
-
-      case ActionType.DELETE:
-        title = 'Account Terminated';
-        description = 'We\'re sad to see you go. Your account has been terminated and your data is in the process of being irrecoverably expunged from our systems. If you have any further questions, concerns, or feedback, please don\'t hesitate to reach out to us.';
-        colour = 0xff0000;
-        break;
-
-      case ActionType.WARN:
-        title = 'Account Warned';
-        description = 'Your account has received an official warning, either from the system or one of our Technicians. Please avoid repeating your action to avoid further consequences. If you have any questions, concerns, or are in need of clarification, please don\'t hesitate to contact us.';
-        colour = 0xfdff00;
-        break;
-
-      case ActionType.LOCK:
-        title = 'Account Locked';
-        description = 'Your account has been suspended. Please respond to the requested action or instructions provided to have your account unlocked. If you have any further questions, concerns, or queries, please don\'t hesitate to contact us.';
-        colour = 0xff4600;
-        break;
-
-      case ActionType.UNLOCK:
-        title = 'Account Reclaimed';
-        description = 'Your account has been unlocked. Please avoid repeating the previous action which resulted in the suspension of your account in the future to prevent more consequences.';
-        colour = 0x0097ff;
-        break;
-
-      case ActionType.BAN:
-        title = 'Account Banned';
-        description = 'You have been banned from using our service. If you have any questions, don\'t hesitate to get in contact with us.';
-        colour = 0xff0046;
-        break;
-
-      case ActionType.UNBAN:
-        title = 'Account Unbanned';
-        description = 'Your account has been unbanned from using our service. Please avoid repetitive action which may violate our Terms of Service to avoid more suspensions or bans.';
-        colour = 0xffa700;
-        break;
-
-      default: throw new HttpException({ message: 'Invalid action type specified.' }, HttpStatus.BAD_REQUEST);
-    }
-    description += '_';
-
+    const { title, colour } = this.parseType(payload.type);
     const embed: EmbedOptions = {
       title,
       color: colour,
       timestamp: new Date(),
-      description,
       fields: [
         {
+          name: 'Account',
+          value: `${account.username} (<@!${account.discordId}>)`,
+          inline: true,
+        },
+        {
           name: 'Moderator',
-          value: `<@!${action.modId}>`,
+          value: `${infraction.mod.username} (<@!${infraction.mod.discordId}>)`,
+          inline: true,
         },
       ],
+      footer: { text: infraction.id },
     };
-    if (reason) embed.fields.push({ name: 'Reason', value: reason });
-    await this.bot.createDMMessage(action.target.discordId, { embed }).catch();
-    await this.bot.createMessage(this.bot.channels.actions, { embed }).catch();
+    if (payload.duration || payload.reason) embed.fields.push({ name: '\u200B', value: '\u200B' });
+    if (payload.duration) embed.fields.push({ name: 'Duration', value: `${ms(payload.duration, { long: true })} (expires at ${new Date(Date.now() + payload.duration).toUTCString()})`, inline: true });
+    if (payload.reason) embed.fields.push({ name: 'Reason', value: payload.reason, inline: true });
 
-    return action;
+    await this.bot.createMessage(this.bot.channels.actions, { embed });
+    await this.bot.createDMMessage(account.discordId, { embed }).catch();
+
+    return { id: infraction.id };
+  }
+
+  parseType(type: InfractionType) {
+    switch (type) {
+      case InfractionType.CREATE:
+        return { title: 'Account Created', colour: 0x2ecc71 };
+
+      case InfractionType.DELETE:
+        return { title: 'Account Deleted', colour: 0xff2e31 };
+
+      case InfractionType.WARN:
+        return { title: 'Account Infraction | Warning', colour: 0xffd92e };
+
+      case InfractionType.LOCK:
+        return { title: 'Account Infraction | Locked', colour: 0xff3d00 };
+
+      case InfractionType.UNLOCK:
+        return { title: 'Account Reclaim | Unlock', colour: 0xb0ff00 };
+
+      case InfractionType.BAN:
+        return { title: 'Account Suspension | Ban', colour: 0xff0000 };
+
+      case InfractionType.UNBAN:
+        return { title: 'Account Reclaim | Unban', colour: 0x4425ff };
+
+      default: throw new HttpException({ message: 'Invalid infraction type specified.' }, HttpStatus.BAD_REQUEST);
+    }
   }
 
   private generatePIN() {

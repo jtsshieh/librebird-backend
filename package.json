@@ -3,7 +3,6 @@
   "version": "0.0.1",
   "description": "Librebird is an advanced yet simplistic open-source email administration and management platform developed with reliability, scalability and privacy in mind.",
   "author": "Hiroyuki <weeb_hiroyuki@outlook.com>",
-  "private": true,
   "license": "AGPL-3.0",
   "scripts": {
     "prebuild": "rimraf dist",
@@ -27,6 +26,7 @@
     "discord-oauth2": "^2.6.0",
     "eris": "^0.15.1",
     "js-yaml": "^3.14.1",
+    "ms": "^2.1.2",
     "pluris": "^0.3.5",
     "reflect-metadata": "^0.1.13",
     "rimraf": "^3.0.2",
@@ -40,6 +40,7 @@
     "@types/cookie-parser": "^1.4.2",
     "@types/express": "^4.17.11",
     "@types/js-yaml": "^4.0.1",
+    "@types/ms": "^0.7.31",
     "@types/node": "^14.14.36",
     "@types/signale": "^1.4.1",
     "@typescript-eslint/eslint-plugin": "^4.19.0",
