@@ -1,8 +1,9 @@
-import { Body, Controller, Get, HttpException, HttpStatus, Query, Redirect, Req, Res } from '@nestjs/common';
+import { Body, Controller, Get, HttpStatus, Query, Redirect, Req, Res } from '@nestjs/common';
 import { Request, Response } from 'express';
 import { OnboardingDto } from '../../dto/onboarding.dto';
 import { AuthService } from './auth.service';
 import { AccountsService } from '../accounts/accounts.service';
+import { Exception } from 'src/exception';
 
 @Controller('auth')
 export class AuthController {
@@ -22,14 +23,14 @@ export class AuthController {
 
   @Get('callback')
   async callback(@Query() code: string, @Res() response: Response) {
-    if (!code) throw new HttpException({ message: 'Please pass a valid authorisation code as the "code" query.' }, HttpStatus.BAD_REQUEST);
+    if (!code) throw new Exception('Please pass a valid authorisation code as the "code" query.', HttpStatus.BAD_REQUEST);
 
     const authentication = await this.auth.oauthClient.tokenRequest({
       code,
       scope: ['identify', 'email'],
       grantType: 'authorization_code',
     });
-    if (!['identify', 'email'].some((scope) => authentication.scope.includes(scope))) throw new HttpException({ message: 'The authorised scope is invalid.' }, HttpStatus.FORBIDDEN);
+    if (!['identify', 'email'].some((scope) => authentication.scope.includes(scope))) throw new Exception('The authorised scope is invalid.', HttpStatus.FORBIDDEN);
     response.cookie('access_token', authentication.access_token);
 
     return { message: 'Successfully authorised with Discord.' };
@@ -37,10 +38,10 @@ export class AuthController {
 
   @Get('onboard')
   async onboard(@Req() request: Request, @Res() response: Response, @Body() onboardingDto: OnboardingDto) {
-    if (!request.cookies.access_token) throw new HttpException({ message: 'Please log in with Discord before onboarding.' }, HttpStatus.FORBIDDEN);
+    if (!request.cookies.access_token) throw new Exception('Please log in with Discord before onboarding.', HttpStatus.FORBIDDEN);
 
     const user = await this.auth.oauthClient.getUser(request.cookies.access_token);
-    if (!user.verified) throw new HttpException({ message: 'Your linked Discord account email address is unverified.' }, HttpStatus.FORBIDDEN);
+    if (!user.verified) throw new Exception('Your linked Discord account email address is unverified.', HttpStatus.FORBIDDEN);
 
     await this.accounts.create(onboardingDto.username, user.id, user.email);
     response.cookie('user_data', user);

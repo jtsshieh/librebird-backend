@@ -1,4 +1,5 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
+import { Exception } from 'src/exception';
 import { PrismaService } from '../../prisma/prisma.service';
 import { BotService } from '../../bot/bot.service';
 import { Permission, InfractionType } from '@prisma/client';
@@ -10,9 +11,9 @@ export class AccountsService {
   constructor(private db: PrismaService, private bot: BotService) { }
 
   async create(username: string, discordId: string, email: string) {
-    if (await this.db.account.findFirst({ where: { OR: [{ discordId, banned: true }, { email, banned: true }] } })) throw new HttpException({ message: 'You are banned from using the service.' }, HttpStatus.FORBIDDEN);
-    if (await this.db.account.findFirst({ where: { discordId, active: true } })) throw new HttpException({ message: 'An account linked to your Discord ID already exists.' }, HttpStatus.FORBIDDEN);
-    if (await this.db.account.findFirst({ where: { email, active: true } })) throw new HttpException({ message: 'An account with this email address already exists.' }, HttpStatus.FORBIDDEN);
+    if (await this.db.account.findFirst({ where: { OR: [{ discordId, banned: true }, { email, banned: true }] } })) throw new Exception('You are banned from using the service.', HttpStatus.FORBIDDEN);
+    if (await this.db.account.findFirst({ where: { discordId, active: true } })) throw new Exception('An account linked to your Discord ID already exists.', HttpStatus.FORBIDDEN);
+    if (await this.db.account.findFirst({ where: { email, active: true } })) throw new Exception('An account with this email address already exists.', HttpStatus.FORBIDDEN);
 
     const account = await this.db.account.upsert({
       create: {
@@ -43,24 +44,24 @@ export class AccountsService {
     duration?: number;
   }) {
     const account = await this.db.account.findFirst({ where: { id: payload.account } });
-    if (!account) throw new HttpException({ message: 'The specified account was not found.' }, HttpStatus.NOT_FOUND);
-    if (account.permissions.includes(Permission.ADMINISTRATOR) || account.username === 'SYSTEM') throw new HttpException({ message: 'You cannot issue infractions to root/administrator accounts.' }, HttpStatus.FORBIDDEN);
+    if (!account) throw new Exception('The specified account was not found.', HttpStatus.NOT_FOUND);
+    if (account.permissions.includes(Permission.ADMINISTRATOR) || account.username === 'SYSTEM') throw new Exception('You cannot issue infractions to root/administrator accounts.', HttpStatus.FORBIDDEN);
 
     switch (payload.type) {
       case InfractionType.LOCK:
-        if (account.locked) throw new HttpException({ message: 'This account is already locked.' }, HttpStatus.FORBIDDEN);
+        if (account.locked) throw new Exception('This account is already locked.', HttpStatus.FORBIDDEN);
         break;
 
       case InfractionType.UNLOCK:
-        if (!account.locked) throw new HttpException({ message: 'This account is not locked.' }, HttpStatus.FORBIDDEN);
+        if (!account.locked) throw new Exception('This account is not locked.', HttpStatus.FORBIDDEN);
         break;
 
       case InfractionType.BAN:
-        if (account.banned) throw new HttpException({ message: 'This account is already banned.' }, HttpStatus.FORBIDDEN);
+        if (account.banned) throw new Exception('This account is already banned.', HttpStatus.FORBIDDEN);
         break;
 
       case InfractionType.UNBAN:
-        if (!account.banned) throw new HttpException({ message: 'This account is not banned.' }, HttpStatus.FORBIDDEN);
+        if (!account.banned) throw new Exception('This account is not banned.', HttpStatus.FORBIDDEN);
         break;
     }
 
@@ -127,7 +128,7 @@ export class AccountsService {
       case InfractionType.UNBAN:
         return { title: 'Account Reclaim | Unban', colour: 0x4425ff };
 
-      default: throw new HttpException({ message: 'Invalid infraction type specified.' }, HttpStatus.BAD_REQUEST);
+      default: throw new Exception('Invalid infraction type specified.', HttpStatus.BAD_REQUEST);
     }
   }
 
