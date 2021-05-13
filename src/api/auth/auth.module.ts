@@ -25,5 +25,6 @@ import { AuthService } from './auth.service';
       inject: [ConfigService],
     }),
   ],
+  exports: [AuthService],
 })
 export class AuthModule { }

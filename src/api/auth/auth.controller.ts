@@ -1,13 +1,14 @@
-import { Body, Controller, Get, HttpStatus, Query, Redirect, Req, Res } from '@nestjs/common';
+import { Body, Controller, Get, HttpStatus, Post, Query, Redirect, Req, Res } from '@nestjs/common';
 import { Request, Response } from 'express';
 import { OnboardingDto } from '../../dto/onboarding.dto';
 import { AuthService } from './auth.service';
 import { AccountsService } from '../accounts/accounts.service';
 import { Exception } from 'src/exception';
+import { JwtService } from '@nestjs/jwt';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly auth: AuthService, private readonly accounts: AccountsService) { }
+  constructor(private readonly auth: AuthService, private readonly accounts: AccountsService, private readonly jwt: JwtService) { }
 
   @Get('login')
   @Redirect()
@@ -36,15 +37,17 @@ export class AuthController {
     return { message: 'Successfully authorised with Discord.' };
   }
 
-  @Get('onboard')
+  @Post('onboard')
   async onboard(@Req() request: Request, @Res() response: Response, @Body() onboardingDto: OnboardingDto) {
     if (!request.cookies.access_token) throw new Exception('Please log in with Discord before onboarding.', HttpStatus.FORBIDDEN);
 
     const user = await this.auth.oauthClient.getUser(request.cookies.access_token);
     if (!user.verified) throw new Exception('Your linked Discord account email address is unverified.', HttpStatus.FORBIDDEN);
 
-    await this.accounts.create(onboardingDto.username, user.id, user.email);
+    const account = await this.accounts.create(onboardingDto.username, user.id, user.email);
+    response.cookie('jwt', this.jwt.sign(account.id));
     response.cookie('user_data', user);
+
     return { message: 'Account successfully created.' };
   }
 }
