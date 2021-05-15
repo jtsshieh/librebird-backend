@@ -9,10 +9,10 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
     const status = exception.getStatus();
-    if (status === HttpStatus.INTERNAL_SERVER_ERROR) this.logger.error(exception);
 
     switch (status) {
       case HttpStatus.INTERNAL_SERVER_ERROR:
+        this.logger.error(exception);
         response.status(HttpStatus.INTERNAL_SERVER_ERROR).send({ message: 'An internal server error occurred while processing your request. Please try again later.' });
         break;
 
