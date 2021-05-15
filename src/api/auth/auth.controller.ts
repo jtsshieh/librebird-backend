@@ -23,7 +23,7 @@ export class AuthController {
   }
 
   @Get('callback')
-  async callback(@Query() code: string, @Res() response: Response) {
+  async callback(@Query('code') code: string, @Res() response: Response) {
     if (!code) throw new Exception('Please pass a valid authorisation code as the "code" query.', HttpStatus.BAD_REQUEST);
 
     const authentication = await this.auth.oauthClient.tokenRequest({
@@ -37,7 +37,7 @@ export class AuthController {
     if (!['identify', 'email'].some((scope) => authentication.scope.includes(scope))) throw new Exception('The authorised scope is invalid.', HttpStatus.FORBIDDEN);
     response.cookie('access_token', authentication.access_token);
 
-    return { message: 'Successfully authorised with Discord.' };
+    return response.status(HttpStatus.OK).send({ message: 'Successfully authorised with Discord.' });
   }
 
   @Post('onboard')
@@ -55,6 +55,6 @@ export class AuthController {
     response.header('Authorization', this.jwt.sign(account.id));
     response.cookie('user_data', user);
 
-    return { message: 'Account successfully created.' };
+    response.status(HttpStatus.OK).send({ message: 'Account successfully created.' });
   }
 }

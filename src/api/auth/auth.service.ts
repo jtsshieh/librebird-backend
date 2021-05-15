@@ -23,10 +23,6 @@ export class AuthService {
 
   constructor(private readonly config: ConfigService, private readonly db: PrismaService, private readonly jwt: JwtService) { }
 
-  sign(id: string) {
-    return this.jwt.sign(id);
-  }
-
   async verify(req: Request) {
     const jwt = req.headers.authorization;
     if (!jwt) return null;
