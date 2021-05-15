@@ -28,7 +28,7 @@ export class AuthService {
   }
 
   async verify(req: Request) {
-    const jwt: string = req.headers.authorization || req.cookies.jwt;
+    const jwt = req.headers.authorization;
     if (!jwt) return null;
 
     const id = this.jwt.verify(jwt);
