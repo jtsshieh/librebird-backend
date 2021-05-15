@@ -30,7 +30,10 @@ export class AuthController {
       code,
       scope: ['identify', 'email'],
       grantType: 'authorization_code',
+    }).catch(() => {
+      throw new Exception('Request validation failed. Please ensure that authorisation your code is valid.', HttpStatus.UNAUTHORIZED);
     });
+
     if (!['identify', 'email'].some((scope) => authentication.scope.includes(scope))) throw new Exception('The authorised scope is invalid.', HttpStatus.FORBIDDEN);
     response.cookie('access_token', authentication.access_token);
 
@@ -41,11 +44,15 @@ export class AuthController {
   async onboard(@Req() request: Request, @Res() response: Response, @Body() onboardingDto: OnboardingDto) {
     if (!request.cookies.access_token) throw new Exception('Please log in with Discord before onboarding.', HttpStatus.FORBIDDEN);
 
-    const user = await this.auth.oauthClient.getUser(request.cookies.access_token);
+    const user = await this.auth.oauthClient.getUser(request.cookies.access_token)
+      .catch(() => {
+        throw new Exception('Unable to fetch user information. Please provide new authentication credentials.', HttpStatus.UNAUTHORIZED);
+      });
+
     if (!user.verified) throw new Exception('Your linked Discord account email address is unverified.', HttpStatus.FORBIDDEN);
 
     const account = await this.accounts.create(onboardingDto.username, user.id, user.email);
-    response.cookie('jwt', this.jwt.sign(account.id));
+    response.header('Authorization', this.jwt.sign(account.id));
     response.cookie('user_data', user);
 
     return { message: 'Account successfully created.' };

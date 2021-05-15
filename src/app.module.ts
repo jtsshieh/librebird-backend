@@ -2,10 +2,12 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { config } from './config';
 import { AuthModule } from './api/auth/auth.module';
+import { AccountsModule } from './api/accounts/accounts.module';
 
 
 @Module({
   imports: [
+    AccountsModule,
     AuthModule,
     ConfigModule.forRoot({
       isGlobal: true,
