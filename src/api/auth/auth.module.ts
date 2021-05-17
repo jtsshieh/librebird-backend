@@ -2,16 +2,17 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import ms from 'ms';
-import { BotService } from 'src/bot/bot.service';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { AccountsService } from '../accounts/accounts.service';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
+import { AccountsModule } from '../accounts/accounts.module';
+import { PrismaModule } from '../../prisma/prisma.module';
 
 @Module({
 	controllers: [AuthController],
-	providers: [AuthService, AccountsService, PrismaService, BotService],
+	providers: [AuthService],
 	imports: [
+		AccountsModule,
+		PrismaModule,
 		JwtModule.registerAsync({
 			useFactory: (config: ConfigService) => ({
 				secret: config.get('jwtSecret'),
