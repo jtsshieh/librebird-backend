@@ -36,6 +36,22 @@ export class AccountsService {
     return account;
   }
 
+  async lock(account: string, mod: string, reason: string, duration?: number) {
+    const infraction = await this.moderate({
+      account,
+      mod,
+      type: InfractionType.LOCK,
+      reason,
+      duration,
+    });
+
+    await this.db.account.update({ where: { id: account }, data: { locked: true } });
+    await this.db.mailbox.updateMany({ where: { ownerId: account }, data: { active: false } });
+    await this.db.domain.updateMany({ where: { ownerId: account }, data: { active: false } });
+
+    return infraction;
+  }
+
   async moderate(payload: {
     account: string;
     mod: string;

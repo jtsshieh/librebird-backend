@@ -60,6 +60,7 @@ model Infraction {
 }
 
 enum InfractionType {
+  GENERIC @map("generic")
   CREATE @map("create")
   DELETE @map("delete")
   WARN @map("warn")
