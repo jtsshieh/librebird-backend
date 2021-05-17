@@ -7,29 +7,29 @@ import { PrismaService } from 'src/prisma/prisma.service';
 
 @Injectable()
 export class AuthService {
-  oauth = {
-    clientID: <string>(this.config.get('oauth.clientID')),
-    clientSecret: <string>(this.config.get('oauth.clientSecret')),
-    authorisationURL: <string>(this.config.get('oauth.authorisationURL')),
-    redirectURI: <string>(this.config.get('oauth.redirectURI')),
-  };
+	oauth = {
+		clientID: <string>(this.config.get('oauth.clientID')),
+		clientSecret: <string>(this.config.get('oauth.clientSecret')),
+		authorisationURL: <string>(this.config.get('oauth.authorisationURL')),
+		redirectURI: <string>(this.config.get('oauth.redirectURI')),
+	};
 
-  oauthClient = new DiscordOauth2({
-    version: 'v8',
-    clientId: this.oauth.clientID,
-    clientSecret: this.oauth.clientSecret,
-    redirectUri: this.oauth.redirectURI,
-  });
+	oauthClient = new DiscordOauth2({
+		version: 'v8',
+		clientId: this.oauth.clientID,
+		clientSecret: this.oauth.clientSecret,
+		redirectUri: this.oauth.redirectURI,
+	});
 
-  constructor(private readonly config: ConfigService, private readonly db: PrismaService, private readonly jwt: JwtService) { }
+	constructor(private readonly config: ConfigService, private readonly db: PrismaService, private readonly jwt: JwtService) { }
 
-  async verify(req: Request) {
-    const jwt = req.headers.authorization;
-    if (!jwt) return null;
+	async verify(req: Request) {
+		const jwt = req.headers.authorization;
+		if (!jwt) return null;
 
-    const id = this.jwt.verify(jwt);
-    const account = await this.db.account.findFirst({ where: { id, active: true } });
+		const id = this.jwt.verify(jwt);
+		const account = await this.db.account.findFirst({ where: { id, active: true } });
 
-    return account;
-  }
+		return account;
+	}
 }

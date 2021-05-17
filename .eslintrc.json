@@ -1,6 +1,6 @@
 {
-  "extends": "@rubellite/eslint-config",
-  "rules": {
-    "@typescript-eslint/no-empty-function": 0
-  }
+	"extends": "@rubellite/eslint-config",
+	"rules": {
+		"@typescript-eslint/no-empty-function": 0
+	}
 }
