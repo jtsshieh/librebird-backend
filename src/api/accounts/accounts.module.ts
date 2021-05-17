@@ -4,7 +4,7 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { AccountsService } from './accounts.service';
 
 @Module({
-  providers: [AccountsService, PrismaService, BotService],
-  exports: [AccountsService],
+	providers: [AccountsService, PrismaService, BotService],
+	exports: [AccountsService],
 })
 export class AccountsModule { }

@@ -6,13 +6,13 @@ import { AccountsModule } from './api/accounts/accounts.module';
 
 
 @Module({
-  imports: [
-    AccountsModule,
-    AuthModule,
-    ConfigModule.forRoot({
-      isGlobal: true,
-      load: [config],
-    }),
-  ],
+	imports: [
+		AccountsModule,
+		AuthModule,
+		ConfigModule.forRoot({
+			isGlobal: true,
+			load: [config],
+		}),
+	],
 })
 export class AppModule { }

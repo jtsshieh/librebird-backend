@@ -8,18 +8,18 @@ import Eris from 'eris';
 import { BadRequestException, ValidationPipe } from '@nestjs/common';
 
 (async () => {
-  Pluris(Eris);
+	Pluris(Eris);
 
-  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+	const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
-  app.use(cookieParser());
-  app.useGlobalPipes(new ValidationPipe({
-    exceptionFactory: (errors) => new BadRequestException({
-      message: 'Please verify that your request payload is valid.',
-      errors,
-    }),
-  }));
-  app.useGlobalFilters(new HttpExceptionFilter());
+	app.use(cookieParser());
+	app.useGlobalPipes(new ValidationPipe({
+		exceptionFactory: (errors) => new BadRequestException({
+			message: 'Please verify that your request payload is valid.',
+			errors,
+		}),
+	}));
+	app.useGlobalFilters(new HttpExceptionFilter());
 
-  await app.listen(3000);
+	await app.listen(3000);
 })();
