@@ -14,7 +14,6 @@
 		"lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix"
 	},
 	"dependencies": {
-		"@casl/ability": "^5.3.1",
 		"@nestjs/bull": "^0.3.1",
 		"@nestjs/common": "^7.6.15",
 		"@nestjs/config": "^0.6.3",
