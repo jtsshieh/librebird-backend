@@ -27,6 +27,7 @@
 		"class-validator": "^0.13.1",
 		"convert-size": "^1.1.5",
 		"cookie-parser": "^1.4.5",
+		"cuid": "^2.1.8",
 		"discord-oauth2": "^2.6.0",
 		"eris": "^0.15.1",
 		"js-yaml": "^3.14.1",
