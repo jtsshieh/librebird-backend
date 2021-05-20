@@ -31,7 +31,7 @@ export class QuotaInterval extends Interval {
 			});
 
 			job.finished().then(async (usedSpace: number) => {
-				if (usedSpace > this.quota) await this.accounts.lock(account.id, 'SYSTEM', `Account exceeded maximum storage quota (${convertSize(this.quota, 'GB')}).`);
+				if (usedSpace > this.quota) await this.accounts.lock(account, 'SYSTEM', `Account exceeded maximum storage quota (${convertSize(this.quota, 'GB')}).`);
 			});
 		}
 	}
