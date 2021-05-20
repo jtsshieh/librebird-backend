@@ -1,28 +1,28 @@
-import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common';
+import { ArgumentsHost, Catch, ExceptionFilter, HttpStatus, Logger } from '@nestjs/common';
 import { Response } from 'express';
+import { GenericException } from './generic.exception';
 
-@Catch(HttpException)
+@Catch(GenericException, Error)
 export class HttpExceptionFilter implements ExceptionFilter {
-	private logger = new Logger(HttpException.name);
+	private logger = new Logger(HttpExceptionFilter.name);
 
-	catch(exception: HttpException, host: ArgumentsHost) {
+	catch(exception: GenericException | Error, host: ArgumentsHost) {
 		const ctx = host.switchToHttp();
 		const response = ctx.getResponse<Response>();
-		const status = exception.getStatus();
 
-		switch (status) {
-			case HttpStatus.INTERNAL_SERVER_ERROR:
-				this.logger.error(exception);
-				response.status(HttpStatus.INTERNAL_SERVER_ERROR).send({ message: 'An internal server error occurred while processing your request. Please try again later.' });
-				break;
+		if ((exception as GenericException).statusCode === HttpStatus.INTERNAL_SERVER_ERROR || exception instanceof Error) {
+			this.logger.error(exception instanceof Error ? exception : exception.message);
+			response.status(HttpStatus.INTERNAL_SERVER_ERROR).send({ message: 'An internal server error occurred while processing your request. Please try again later.' });
+		} else {
+			switch (exception.statusCode) {
+				case HttpStatus.NOT_FOUND:
+					response.status(HttpStatus.NOT_FOUND).send({ message: 'The requested endpoint could not be located.' });
+					break;
 
-			case HttpStatus.NOT_FOUND:
-				response.status(HttpStatus.NOT_FOUND).send({ message: 'The requested endpoint could not be located.' });
-				break;
-
-			default:
-				response.status(status).send({ message: exception.message });
-				break;
+				default:
+					response.status(exception.statusCode).send({ message: exception.message });
+					break;
+			}
 		}
 	}
 }
