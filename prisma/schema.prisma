@@ -16,21 +16,21 @@ generator client {
 model Account {
   id            String @id @default(cuid())
   username      String @unique
-  email         String @unique
+  email         String? @unique
   pin           String
   createdAt     DateTime @default(now()) @map("created_at")
-  locked        Boolean @default(false)
-  discordId     String @unique @map("discord_id")
-  active        Boolean @default(true)
-  banned        Boolean @default(false)
-  permissions   Permission[]
+  locked            Boolean @default(false)
+  discordId         String @unique @map("discord_id")
+  active            Boolean @default(true)
+  banned            Boolean @default(false)
+  permissions       Permission[]
 
-  infractions   Infraction[] @relation("infractions")
-  issuedActions Infraction[] @relation("issued_actions")
+  infractions       Infraction[] @relation("infractions")
+  issuedInfractions Infraction[] @relation("issued_infractions")
 
-  domains       Domain[] @relation("domains")
-  mailboxes     Mailbox[] @relation("mailboxes")
-  lists         List[] @relation("lists")
+  domains           Domain[] @relation("domains")
+  mailboxes         Mailbox[] @relation("mailboxes")
+  lists             List[] @relation("lists")
 
   @@map("account")
 }
@@ -53,8 +53,8 @@ model Infraction {
   type       InfractionType
   expiryDate DateTime? @map("expiry_date")
 
-  target   Account @relation("infractions", fields: [targetId], references: [id])
-  mod      Account @relation("issued_actions", fields: [modId], references: [id])
+  target     Account @relation("infractions", fields: [targetId], references: [id])
+  mod        Account @relation("issued_infractions", fields: [modId], references: [id])
 
   @@map("infraction")
 }
