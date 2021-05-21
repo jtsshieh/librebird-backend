@@ -1,7 +1,7 @@
 <div align="center">
 	<div><img src="https://static.rubellite.ml/librebirdbanner.png" width="320" alt="Librebird"></div>
 	<p align="center">A modern and advanced open-source solution for managing and administrating an on-premise email server.</p>
-			<a href="https://coveralls.io/gitlab/rubellite/librebird/server?branch=master"><img src="https://coveralls.io/repos/gitlab/rubellite/librebird/server/badge.svg?branch=master" alt="Coverage Status"/></a>
+			<a href="https://gitlab.com/rubellite/librebird/server/badges/master/pipeline.svg"><img src="https://gitlab.com/rubellite/librebird/server/badges/master/pipeline.svg" alt="Pipeline Badge"/></a>
 			<a href="https://discord.gg/nHf2hEZ8FV"><img src="https://img.shields.io/discord/749687505514921996" alt="Discord"/></a>
 			<a href="https://twitter.com/TeamRubellite"><img src="https://img.shields.io/twitter/follow/TeamRubellite.svg?style=social&label=Follow"></a>
 	</p>
