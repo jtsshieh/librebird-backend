@@ -65,6 +65,7 @@ enum InfractionType {
   DELETE @map("delete")
   WARN @map("warn")
   LOCK @map("lock")
+  FREEZE @map("freeze")
   UNLOCK @map("unlock")
   BAN @map("ban")
   UNBAN @map("unban")

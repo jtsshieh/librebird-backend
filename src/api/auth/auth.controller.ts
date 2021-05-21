@@ -3,7 +3,7 @@ import { Request, Response } from 'express';
 import { OnboardingDto } from '../../dto/onboarding.dto';
 import { AuthService } from './auth.service';
 import { AccountsService } from '../accounts/accounts.service';
-import { GenericException } from 'src/generic.exception';
+import { GenericException } from 'src/exceptions/generic.exception';
 import { JwtService } from '@nestjs/jwt';
 
 @Controller('auth')
