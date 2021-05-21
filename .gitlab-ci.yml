@@ -22,4 +22,5 @@ lint:
 build:
   stage: build
   script: |
+    npx prisma generate
     npm run build
