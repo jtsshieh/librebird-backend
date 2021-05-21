@@ -2,7 +2,7 @@ import { Permission } from '.prisma/client';
 import { Injectable } from '@nestjs/common';
 import ms from 'ms';
 import { PrismaService } from 'src/prisma/prisma.service';
-import { Interval } from '../interval';
+import { Interval } from '../../api/accounts/interval';
 import { ConfigService } from '@nestjs/config';
 import { AccountsService } from 'src/api/accounts/accounts.service';
 import convertSize from 'convert-size';
