@@ -36,7 +36,7 @@ export default async function (job: Job<DKIMJob>) {
 	await writeFile('/etc/opendkim/trusted.hosts', trustedHosts);
 	await writeFile('/etc/opendkim/signing.table', signingTable);
 	await writeFile('/etc/opendkim/key.table', keyTable);
-	await Util.exec('pkill opendkim');
+	await Util.exec('pkill -SIGUSR1 opendkim');
 
 	return {};
 }
