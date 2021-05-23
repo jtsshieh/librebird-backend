@@ -8,9 +8,9 @@ export default async function (job: Job<DKIMJob>) {
 	const { domain, action } = job.data;
 	if (!isFQDN(domain)) throw new Error('Please specify a valid domain.');
 
-	let trustedHosts = (await readFile('/etc/opendkim/trusted.hosts')).toString();
-	let signingTable = (await readFile('/etc/opendkim/signing.table')).toString();
-	let keyTable = (await readFile('/etc/opendkim/key.table')).toString();
+	let trustedHosts = await readFile('/etc/opendkim/trusted.hosts', { encoding: 'utf8' });
+	let signingTable = await readFile('/etc/opendkim/signing.table', { encoding: 'utf8' });
+	let keyTable = await readFile('/etc/opendkim/key.table', { encoding: 'utf8' });
 
 	switch (action) {
 		case DKIMJobAction.Create:
@@ -37,6 +37,4 @@ export default async function (job: Job<DKIMJob>) {
 	await writeFile('/etc/opendkim/signing.table', signingTable);
 	await writeFile('/etc/opendkim/key.table', keyTable);
 	await Util.exec('pkill -SIGUSR1 opendkim');
-
-	return {};
 }
