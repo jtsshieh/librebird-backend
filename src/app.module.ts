@@ -3,16 +3,19 @@ import { ConfigModule } from '@nestjs/config';
 import { config } from './config';
 import { AuthModule } from './api/auth/auth.module';
 import { AccountsModule } from './api/accounts/accounts.module';
-import { queues } from './queues/queues';
+import { queues } from './queues/queues.modules';
+import { intervals } from './intervals/intervals.modules';
 
 @Module({
 	imports: [
 		AccountsModule,
 		AuthModule,
 		...queues,
+		...intervals,
 		ConfigModule.forRoot({
 			isGlobal: true,
 			load: [config],
+			cache: true,
 		}),
 	],
 })
