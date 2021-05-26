@@ -1,3 +1,3 @@
-import { MembersInterval } from './members/members.interval';
+import { MembersModule } from './members/members.module';
 
-export const intervals = [MembersInterval];
+export const intervals = [MembersModule];

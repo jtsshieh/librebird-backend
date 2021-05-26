@@ -6,13 +6,17 @@ import { EmbedOptions } from 'eris';
 import ms from 'ms';
 import { GenericException } from 'src/exceptions/generic.exception';
 import { rmdir, unlink } from 'fs/promises';
-import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
 import { DKIMJob, DKIMJobAction } from 'src/queues/dkim/dkim-job.interface';
+import { DKIMService } from 'src/queues/dkim/dkim.service';
 
 @Injectable()
 export class AccountsService {
-	constructor(private db: PrismaService, private bot: BotService, @InjectQueue('dkim') private dkimQueue: Queue<DKIMJob>) { }
+	private dkimQueue: Queue<DKIMJob>;
+
+	constructor(private db: PrismaService, private bot: BotService, dkimService: DKIMService) {
+		this.dkimQueue = dkimService.queue;
+	}
 
 	async create(username: string, discordId: string, email: string) {
 		let account = await this.db.account.findFirst({ where: { OR: [{ email }, { discordId }] } });
