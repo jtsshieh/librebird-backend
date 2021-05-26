@@ -9,14 +9,12 @@ export class AuthGuard implements CanActivate {
 
 	async canActivate(context: ExecutionContext) {
 		const request = context.switchToHttp().getRequest<Request>();
-
-		if (!request.headers.authorization) return false;
-		const account = await this.auth.verify(request);
+		const account = await this.auth.verify(request.headers.authorization);
 
 		if (!account || (account.locked && !account.permissions.includes(Permission.ADMINISTRATOR))) return false;
 
 		const roles = this.reflector.get<Permission[]>('roles', context.getHandler());
-		if (!roles) return true;
+		if (!roles || !roles.length) return true;
 
 		if (account.permissions.includes(Permission.ADMINISTRATOR)) return true;
 		if (roles.includes(Permission.MANAGE_ACCOUNTS) && !account.permissions.includes(Permission.MANAGE_ACCOUNTS)) return false;

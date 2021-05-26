@@ -6,7 +6,7 @@ import { PrismaService } from 'src/prisma/prisma.service';
 
 @Injectable()
 export class MembersInterval extends Interval {
-	constructor(private db: PrismaService, private bot: BotService) {
+	constructor(private readonly db: PrismaService, private readonly bot: BotService) {
 		super('members', ms('5m'));
 	}
 
