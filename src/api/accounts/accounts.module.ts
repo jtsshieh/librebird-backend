@@ -6,9 +6,10 @@ import { AccountsController } from './accounts.controller';
 import { AuthModule } from '../auth/auth.module';
 import { APP_GUARD } from '@nestjs/core';
 import { AuthGuard } from '../auth/auth.guard';
+import { DKIMModule } from 'src/queues/dkim/dkim.module';
 
 @Module({
-	imports: [PrismaModule, BotModule, forwardRef(() => AuthModule)],
+	imports: [PrismaModule, BotModule, DKIMModule, forwardRef(() => AuthModule)],
 	providers: [
 		AccountsService,
 		{
