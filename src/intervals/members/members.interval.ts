@@ -12,7 +12,7 @@ export class MembersInterval extends Interval {
 
 	async execute() {
 		const accountHolders = await this.db.account.findMany({ where: { active: true } });
-		const guild = this.bot.guilds.get(this.bot.guild) || await this.bot.getRESTGuild(this.bot.guild);
+		const guild = await this.bot.resolveGuild(this.bot.guild);
 		const role = guild.roles.get(this.bot.roles.user);
 		if (!role) throw new Error('Unable to find users role.');
 

@@ -1,12 +1,12 @@
-import { Logger, OnModuleInit } from '@nestjs/common';
+import { Logger, OnApplicationBootstrap } from '@nestjs/common';
 import ms from 'ms';
 
-export abstract class Interval implements OnModuleInit {
+export abstract class Interval implements OnApplicationBootstrap {
 	logger = new Logger(this.name);
 
-	constructor(public name: string, public interval: number) {}
+	constructor(public name: string, public interval: number) { }
 
-	async onModuleInit() {
+	async onApplicationBootstrap() {
 		await this.start();
 	}
 

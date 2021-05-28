@@ -1,14 +1,14 @@
-import { Injectable, OnApplicationBootstrap } from '@nestjs/common';
+import { Injectable, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Client } from 'eris';
 
 @Injectable()
-export class BotService extends Client implements OnApplicationBootstrap {
-	channels = { actions: <string>(this.config.get('channels.actions')) };
+export class BotService extends Client implements OnModuleInit {
+	channels = { actions: this.config.get<string>('channels.actions') };
 
-	guild = <string>(this.config.get('guild'));
+	guild = this.config.get<string>('guild');
 
-	roles = { user: <string>(this.config.get('roles.user')) };
+	roles = { user: this.config.get<string>('roles.user') };
 
 	constructor(private readonly config: ConfigService) {
 		super(config.get('token'), {
@@ -17,8 +17,14 @@ export class BotService extends Client implements OnApplicationBootstrap {
 		});
 	}
 
-	async onApplicationBootstrap() {
-		await this.connect();
+	onModuleInit() {
+		return new Promise<void>((res) => {
+			this.once('ready', () => {
+				res();
+			});
+
+			this.connect();
+		});
 	}
 
 	async resolveUser(id: string) {

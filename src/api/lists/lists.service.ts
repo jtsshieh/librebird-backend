@@ -8,7 +8,7 @@ import { readFile } from 'fs/promises';
 
 @Injectable()
 export class ListsService {
-	token = <string>(this.config.get('lists.token'));
+	token = this.config.get<string>('lists.token');
 
 	constructor(private db: PrismaService, private config: ConfigService) { }
 

@@ -7,10 +7,10 @@ import { PrismaService } from 'src/prisma/prisma.service';
 @Injectable()
 export class AuthService {
 	oauth = {
-		clientID: <string>(this.config.get('oauth.clientID')),
-		clientSecret: <string>(this.config.get('oauth.clientSecret')),
-		authorisationURL: <string>(this.config.get('oauth.authorisationURL')),
-		redirectURI: <string>(this.config.get('oauth.redirectURI')),
+		clientID: this.config.get<string>('oauth.clientID'),
+		clientSecret: this.config.get<string>('oauth.clientSecret'),
+		authorisationURL: this.config.get<string>('oauth.authorisationURL'),
+		redirectURI: this.config.get<string>('oauth.redirectURI'),
 	};
 
 	oauthClient = new DiscordOauth2({
