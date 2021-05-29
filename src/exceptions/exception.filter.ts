@@ -25,6 +25,10 @@ export class HttpExceptionFilter implements ExceptionFilter {
 					break;
 				}
 
+				case HttpStatus.INTERNAL_SERVER_ERROR:
+					response.status(statusCode).send({ message: 'An internal server error occurred. Please try again later.' });
+					break;
+
 				default:
 					response.status(statusCode).send({ message: exception.message });
 					break;
