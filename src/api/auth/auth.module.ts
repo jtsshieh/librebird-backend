@@ -6,9 +6,10 @@ import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { AccountsModule } from '../accounts/accounts.module';
 import { PrismaModule } from '../../prisma/prisma.module';
+import { AuthGuard } from './auth.guard';
 @Module({
 	controllers: [AuthController],
-	providers: [AuthService],
+	providers: [AuthService, AuthGuard],
 	imports: [
 		forwardRef(() => AccountsModule),
 		PrismaModule,
@@ -25,6 +26,6 @@ import { PrismaModule } from '../../prisma/prisma.module';
 			inject: [ConfigService],
 		}),
 	],
-	exports: [AuthService],
+	exports: [AuthService, AuthGuard],
 })
 export class AuthModule { }

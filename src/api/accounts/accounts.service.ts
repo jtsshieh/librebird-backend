@@ -1,10 +1,9 @@
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable, HttpException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { BotService } from '../../bot/bot.service';
 import { Permission, InfractionType, Account } from '@prisma/client';
 import { EmbedOptions } from 'eris';
 import ms from 'ms';
-import { GenericException } from 'src/exceptions/generic.exception';
 import { rmdir, unlink } from 'fs/promises';
 import { Queue } from 'bull';
 import { DKIMJob, DKIMJobAction } from 'src/queues/dkim/dkim-job.interface';
@@ -20,9 +19,9 @@ export class AccountsService {
 
 	async create(username: string, discordId: string, email: string) {
 		let account = await this.db.account.findFirst({ where: { OR: [{ email }, { discordId }] } });
-		if (account.banned) throw new GenericException('An account linked to this Discord account or email address is banned.', HttpStatus.FORBIDDEN);
-		if (account.active) throw new GenericException('An account linked to this Discord account or email address already exists.', HttpStatus.FORBIDDEN);
-		if (username.toUpperCase() === 'SYSTEM') throw new GenericException('You cannot create an account with this name.', HttpStatus.FORBIDDEN);
+		if (account.banned) throw new HttpException('An account linked to this Discord account or email address is banned.', HttpStatus.FORBIDDEN);
+		if (account.active) throw new HttpException('An account linked to this Discord account or email address already exists.', HttpStatus.FORBIDDEN);
+		if (username.toUpperCase() === 'SYSTEM') throw new HttpException('You cannot create an account with this name.', HttpStatus.FORBIDDEN);
 
 		account = await this.db.account.upsert({
 			create: {
@@ -108,8 +107,8 @@ export class AccountsService {
 		if (typeof mod === 'string') mod = await this.db.account.findFirst({ where: { OR: [{ username: mod }, { id: mod }, { email: mod }] } });
 		if (!mod || Array.isArray(mod) || typeof mod !== 'object') throw new Error('Unable to resolve supplied moderator.');
 
-		if (account.permissions.includes(Permission.ADMINISTRATOR) && mod.username !== 'SYSTEM') throw new GenericException('You cannot warn administrator accounts.', HttpStatus.FORBIDDEN);
-		if (([InfractionType.LOCK, InfractionType.FREEZE] as string[]).includes(type) && account.locked) throw new GenericException('This account is already locked.', HttpStatus.FORBIDDEN);
+		if (account.permissions.includes(Permission.ADMINISTRATOR) && mod.username !== 'SYSTEM') throw new HttpException('You cannot warn administrator accounts.', HttpStatus.FORBIDDEN);
+		if (([InfractionType.LOCK, InfractionType.FREEZE] as string[]).includes(type) && account.locked) throw new HttpException('This account is already locked.', HttpStatus.FORBIDDEN);
 
 		let title: string, colour: number;
 		switch (type) {
@@ -119,8 +118,8 @@ export class AccountsService {
 				break;
 
 			case InfractionType.LOCK:
-				if (account.locked) throw new GenericException('This account is already locked.', HttpStatus.FORBIDDEN);
-				if (duration < ms('12h')) throw new GenericException('You may not lock accounts for under the duration of 12 hours.', HttpStatus.FORBIDDEN);
+				if (account.locked) throw new HttpException('This account is already locked.', HttpStatus.FORBIDDEN);
+				if (duration < ms('12h')) throw new HttpException('You may not lock accounts for under the duration of 12 hours.', HttpStatus.FORBIDDEN);
 				title = 'Account Infraction | Lock';
 				colour = 0xff473c;
 				break;
@@ -131,46 +130,46 @@ export class AccountsService {
 				break;
 
 			case InfractionType.UNLOCK:
-				if (!account.locked) throw new GenericException('This account is not locked.', HttpStatus.FORBIDDEN);
+				if (!account.locked) throw new HttpException('This account is not locked.', HttpStatus.FORBIDDEN);
 				title = 'Account Reclaim | Unlock';
 				colour = 0xb0ff00;
 				break;
 
 			case InfractionType.CREATE:
-				if (account.active) throw new GenericException('This account is already active.', HttpStatus.FORBIDDEN);
+				if (account.active) throw new HttpException('This account is already active.', HttpStatus.FORBIDDEN);
 				title = 'Account Creation';
 				colour = 0x2ecc71;
 				break;
 
 			case InfractionType.DELETE:
-				if (!account.active) throw new GenericException('This account is not active.', HttpStatus.FORBIDDEN);
+				if (!account.active) throw new HttpException('This account is not active.', HttpStatus.FORBIDDEN);
 				title = 'Account Termination';
 				colour = 0xff2e31;
 				break;
 
 			case InfractionType.WARN:
-				if (!reason) throw new GenericException('You must include a reason when warning accounts.', HttpStatus.FORBIDDEN);
+				if (!reason) throw new HttpException('You must include a reason when warning accounts.', HttpStatus.FORBIDDEN);
 				title = 'Account Infraction | Warning';
 				colour = 0xffd92e;
 				break;
 
 			case InfractionType.BAN:
-				if (!reason) throw new GenericException('You must include a reason when banning accounts.', HttpStatus.FORBIDDEN);
-				if (account.banned) throw new GenericException('This account is already banned.', HttpStatus.FORBIDDEN);
-				if (duration < ms('7d')) throw new GenericException('You may not lock accounts for under the duration of 1 week.', HttpStatus.FORBIDDEN);
+				if (!reason) throw new HttpException('You must include a reason when banning accounts.', HttpStatus.FORBIDDEN);
+				if (account.banned) throw new HttpException('This account is already banned.', HttpStatus.FORBIDDEN);
+				if (duration < ms('7d')) throw new HttpException('You may not lock accounts for under the duration of 1 week.', HttpStatus.FORBIDDEN);
 				title = 'Account Suspension | Ban';
 				colour = 0xff0000;
 				break;
 
 			case InfractionType.UNBAN:
-				if (!account.banned) throw new GenericException('This account is not banned.', HttpStatus.FORBIDDEN);
+				if (!account.banned) throw new HttpException('This account is not banned.', HttpStatus.FORBIDDEN);
 				title = 'Account Reclaim | Unban';
 				colour = 0x4425ff;
 				break;
 
-			default: throw new GenericException('Please supply a valid infraction type.', HttpStatus.BAD_REQUEST);
+			default: throw new HttpException('Please supply a valid infraction type.', HttpStatus.BAD_REQUEST);
 		}
-		if (duration && ([InfractionType.CREATE, InfractionType.DELETE, InfractionType.WARN, InfractionType.UNLOCK, InfractionType.UNBAN, InfractionType.GENERIC] as string[]).includes(type)) throw new GenericException('You cannot supply a duration to these types of infractions.', HttpStatus.BAD_REQUEST);
+		if (duration && ([InfractionType.CREATE, InfractionType.DELETE, InfractionType.WARN, InfractionType.UNLOCK, InfractionType.UNBAN, InfractionType.GENERIC] as string[]).includes(type)) throw new HttpException('You cannot supply a duration to these types of infractions.', HttpStatus.BAD_REQUEST);
 
 		const infraction = await this.db.infraction.create({
 			data: {

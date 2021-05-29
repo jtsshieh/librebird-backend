@@ -12,14 +12,12 @@ export class AccountsController {
 	@Roles()
 	async me(@Headers('Authorization') jwt: string) {
 		const account = await this.auth.verify(jwt);
-		const infractions = await this.db.infraction.findMany({ where: { id: account.id } });
 		const discordAccount = await this.bot.resolveUser(account.discordId);
 
 		return {
 			id: account.id,
 			createdAt: account.createdAt,
 			locked: account.locked,
-			infractions,
 			discordAccount: {
 				username: discordAccount.username,
 				discriminator: discordAccount.discriminator,
