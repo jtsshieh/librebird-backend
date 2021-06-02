@@ -10,6 +10,7 @@ import { BullConfigService } from './queues/bull-config/bull-config.service';
 import yaml from 'js-yaml';
 import { readFile } from 'fs/promises';
 import { join } from 'path';
+import { InfractionsModule } from './api/infractions/infractions.module';
 
 @Module({
 	imports: [
@@ -25,6 +26,7 @@ import { join } from 'path';
 		}),
 		BullModule.forRootAsync({ useClass: BullConfigService }),
 		AccountsModule,
+		InfractionsModule,
 		AuthModule,
 		ListsModule,
 		...queues,
