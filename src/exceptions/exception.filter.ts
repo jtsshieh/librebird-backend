@@ -6,6 +6,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
 	catch(exception: HttpException, host: ArgumentsHost) {
 		const ctx = host.switchToHttp();
 		const response = ctx.getResponse<Response>();
+		if (response.headersSent) return;
 
 		if (exception instanceof HttpException) {
 			const statusCode = exception.getStatus();

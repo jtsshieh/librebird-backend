@@ -7,17 +7,22 @@ export class HttpThrottlerGuard extends ThrottlerGuard {
 		const request = context.switchToHttp().getRequest<Request>();
 		const { ip } = request;
 
-		const key = this.generateKey(context, ip);
-		const ttls = await this.storageService.getRecord(key);
+		const ttls = await this.storageService.getRecord(ip);
 
 		if (ttls.length >= limit) {
 			const response = context.switchToHttp().getResponse<Response>();
+
 			response.header('X-Ratelimit-Limit', limit.toString());
-			response.header('X-Ratelimit-Remaining', (this.options.ttl - ttls.length).toString());
-			response.header('X-Ratelimit-Retry-After', (this.options.ttl - ttls.length).toString());
+			response.header('X-Ratelimit-Remaining', (limit - ttls.length).toString());
+			const startedAt = ttls[0];
+			const last = ttls[ttls.length - 1];
+			const within = Math.round((startedAt - last) / 1e3);
+			const retryAfter = ttl - within;
+			response.header('X-Ratelimit-Retry-After', retryAfter.toString());
+
 			response.status(HttpStatus.TOO_MANY_REQUESTS).send({ message: 'You are being ratelimited.' });
 		} else {
-			await this.storageService.addRecord(key, ttl);
+			await this.storageService.addRecord(ip, ttl);
 			return true;
 		}
 	}
