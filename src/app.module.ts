@@ -10,6 +10,8 @@ import { BullConfigService } from './queues/bull-config/bull-config.service';
 import yaml from 'js-yaml';
 import { readFile } from 'fs/promises';
 import { join } from 'path';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
 
 @Module({
 	imports: [
@@ -24,11 +26,21 @@ import { join } from 'path';
 			cache: true,
 		}),
 		BullModule.forRootAsync({ useClass: BullConfigService }),
+		ThrottlerModule.forRoot({
+			ttl: 60,
+			limit: 15,
+		}),
 		AccountsModule,
 		AuthModule,
 		ListsModule,
 		...queues,
 		...intervals,
+	],
+	providers: [
+		{
+			provide: APP_GUARD,
+			useClass: ThrottlerGuard,
+		},
 	],
 })
 export class AppModule { }
