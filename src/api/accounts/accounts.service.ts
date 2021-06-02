@@ -100,6 +100,6 @@ export class AccountsService {
 	}
 
 	private generatePIN() {
-		return `${Math.floor(Math.random() * (999 - 100)) + 100}-${Math.floor(Math.random() * (99 - 10)) + 10}-${Math.floor(Math.random() * (9999 - 1000)) + 1000}`;
+		return `${Math.floor(Math.random() * (9e2 - 1e2)) + 1e2}-${Math.floor(Math.random() * (99 - 10)) + 10}-${Math.floor(Math.random() * (9e3 - 1e3)) + 1e3}`;
 	}
 }
