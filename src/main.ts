@@ -13,6 +13,7 @@ import { HttpExceptionFilter } from './exceptions/exception.filter';
 
 	const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
+	app.set('trust proxy', 'loopback');
 	app.enableCors();
 	app.use(cookieParser());
 	app.useGlobalFilters(new HttpExceptionFilter());

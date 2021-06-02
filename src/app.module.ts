@@ -10,9 +10,10 @@ import { BullConfigService } from './queues/bull-config/bull-config.service';
 import yaml from 'js-yaml';
 import { readFile } from 'fs/promises';
 import { join } from 'path';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
 import { InfractionsModule } from './api/infractions/infractions.module';
+import { HttpThrottlerGuard } from './api/httpThrottler.guard';
 
 @Module({
 	imports: [
@@ -41,7 +42,7 @@ import { InfractionsModule } from './api/infractions/infractions.module';
 	providers: [
 		{
 			provide: APP_GUARD,
-			useClass: ThrottlerGuard,
+			useClass: HttpThrottlerGuard,
 		},
 	],
 })
