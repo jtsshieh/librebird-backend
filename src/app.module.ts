@@ -12,6 +12,7 @@ import { readFile } from 'fs/promises';
 import { join } from 'path';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
+import { InfractionsModule } from './api/infractions/infractions.module';
 
 @Module({
 	imports: [
@@ -31,6 +32,7 @@ import { APP_GUARD } from '@nestjs/core';
 			limit: 15,
 		}),
 		AccountsModule,
+		InfractionsModule,
 		AuthModule,
 		ListsModule,
 		...queues,
