@@ -33,13 +33,13 @@ export class AccountsService {
 			update: { active: true, pin: this.generatePIN() },
 			where: { discordId },
 		});
-		await this.infractionsService.moderate(account, 'SYSTEM', InfractionType.CREATE);
+		await this.infractionsService.create(account, 'SYSTEM', InfractionType.CREATE);
 
 		return account;
 	}
 
 	async delete(account: Account, mod: Account | string, reason?: string) {
-		const infraction = await this.infractionsService.moderate(account, mod, InfractionType.DELETE, reason);
+		const infraction = await this.infractionsService.create(account, mod, InfractionType.DELETE, reason);
 
 		await this.db.account.update({ where: { id: account.id }, data: { active: false } });
 
@@ -63,7 +63,7 @@ export class AccountsService {
 	}
 
 	async lock(account: Account, mod: Account | string, reason: string, freeze = false, duration?: number) {
-		const infraction = await this.infractionsService.moderate(account, mod, freeze ? InfractionType.FREEZE : InfractionType.LOCK, reason, duration);
+		const infraction = await this.infractionsService.create(account, mod, freeze ? InfractionType.FREEZE : InfractionType.LOCK, reason, duration);
 
 		await this.db.account.update({ where: { id: account.id }, data: { locked: true } });
 		await this.db.mailbox.updateMany({ where: { ownerId: account.id }, data: { active: false } });
@@ -80,7 +80,7 @@ export class AccountsService {
 	}
 
 	async unlock(account: Account, mod: Account | string, reason: string) {
-		const infraction = await this.infractionsService.moderate(account, mod, InfractionType.UNLOCK, reason);
+		const infraction = await this.infractionsService.create(account, mod, InfractionType.UNLOCK, reason);
 
 		await this.db.account.update({ where: { id: account.id }, data: { locked: false } });
 		await this.db.mailbox.updateMany({ where: { ownerId: account.id }, data: { active: true } });

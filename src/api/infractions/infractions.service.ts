@@ -6,25 +6,26 @@ import { BotService } from '../../bot/bot.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { InfractionsInfo } from './infractions-info.constants';
 import { AccountsService } from '../accounts/accounts.service';
+import { UpdateInfractionDto } from './dto/update-infraction.dto';
 
 @Injectable()
 export class InfractionsService {
 	constructor(private db: PrismaService, private bot: BotService, @Inject(forwardRef(() => AccountsService)) private accountsService: AccountsService) {}
 
-	async moderate(
+	async create(
 		target: Account | string,
 		mod: Account | string,
 		type: (typeof InfractionType)['FREEZE'] | (typeof InfractionType)['LOCK'] | (typeof InfractionType)['BAN'],
 		reason?: string,
 		duration?: number,
 	)
-	async moderate(
+	async create(
 		target: Account | string,
 		mod: Account | string,
 		type: InfractionType,
 		reason?: string,
 	)
-	async moderate(
+	async create(
 		target: Account | string,
 		mod: Account | string,
 		type: InfractionType,
@@ -51,6 +52,18 @@ export class InfractionsService {
 		await this.log(resolvedTarget, resolvedMod, infraction, reason, duration);
 
 		return { infraction, account: resolvedTarget, mod };
+	}
+
+	get(infractionId: string) {
+		return this.db.infraction.findUnique({ where: { id: infractionId } });
+	}
+
+	async update(infractionId: string, updateInfractionDto: UpdateInfractionDto) {
+		await this.db.infraction.update({ where: { id: infractionId }, data: updateInfractionDto });
+	}
+
+	async delete(infractionId: string) {
+		await this.db.infraction.delete({ where: { id: infractionId } });
 	}
 
 	validate(target: Account, mod: Account, infractionType: InfractionType, reason?: string, duration?: number) {
