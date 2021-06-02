@@ -1,19 +1,18 @@
-import { HttpStatus, Injectable, HttpException } from '@nestjs/common';
+import { HttpStatus, Injectable, HttpException, forwardRef, Inject } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { BotService } from '../../bot/bot.service';
-import { Permission, InfractionType, Account } from '@prisma/client';
-import { EmbedOptions } from 'eris';
-import ms from 'ms';
+import { InfractionType, Account } from '@prisma/client';
 import { rmdir, unlink } from 'fs/promises';
 import { Queue } from 'bull';
 import { DKIMJob, DKIMJobAction } from 'src/queues/dkim/dkim-job.interface';
 import { DKIMService } from 'src/queues/dkim/dkim.service';
+import { InfractionsService } from '../infractions/infractions.service';
 
 @Injectable()
 export class AccountsService {
 	private dkimQueue: Queue<DKIMJob>;
 
-	constructor(private db: PrismaService, private bot: BotService, dkimService: DKIMService) {
+	constructor(private db: PrismaService, private bot: BotService, dkimService: DKIMService, @Inject(forwardRef(() => InfractionsService)) private infractionsService: InfractionsService) {
 		this.dkimQueue = dkimService.queue;
 	}
 
@@ -34,13 +33,13 @@ export class AccountsService {
 			update: { active: true, pin: this.generatePIN() },
 			where: { discordId },
 		});
-		await this.moderate(account, 'SYSTEM', InfractionType.CREATE);
+		await this.infractionsService.create(account, 'SYSTEM', InfractionType.CREATE);
 
 		return account;
 	}
 
 	async delete(account: Account, mod: Account | string, reason?: string) {
-		const infraction = await this.moderate(account, mod, InfractionType.DELETE, reason);
+		const infraction = await this.infractionsService.create(account, mod, InfractionType.DELETE, reason);
 
 		await this.db.account.update({ where: { id: account.id }, data: { active: false } });
 
@@ -64,7 +63,7 @@ export class AccountsService {
 	}
 
 	async lock(account: Account, mod: Account | string, reason: string, freeze = false, duration?: number) {
-		const infraction = await this.moderate(account, mod, freeze ? InfractionType.FREEZE : InfractionType.LOCK, reason, duration);
+		const infraction = await this.infractionsService.create(account, mod, freeze ? InfractionType.FREEZE : InfractionType.LOCK, reason, duration);
 
 		await this.db.account.update({ where: { id: account.id }, data: { locked: true } });
 		await this.db.mailbox.updateMany({ where: { ownerId: account.id }, data: { active: false } });
@@ -80,8 +79,8 @@ export class AccountsService {
 		return infraction;
 	}
 
-	async unlock(account: Account, mod: Account | string, reason: string, duration?: number) {
-		const infraction = await this.moderate(account, mod, InfractionType.UNLOCK, reason, duration);
+	async unlock(account: Account, mod: Account | string, reason: string) {
+		const infraction = await this.infractionsService.create(account, mod, InfractionType.UNLOCK, reason);
 
 		await this.db.account.update({ where: { id: account.id }, data: { locked: false } });
 		await this.db.mailbox.updateMany({ where: { ownerId: account.id }, data: { active: true } });
@@ -95,117 +94,9 @@ export class AccountsService {
 		return infraction;
 	}
 
-	async moderate(
-		account: Account | string,
-		mod: Account | string,
-		type: InfractionType,
-		reason?: string,
-		duration?: number,
-	) {
-		if (typeof account === 'string') account = await this.db.account.findFirst({ where: { OR: [{ username: account }, { id: account }, { email: account }] } });
-		if (!account || Array.isArray(account) || typeof account !== 'object') throw new Error('Unable to resolve supplied account.');
-		if (typeof mod === 'string') mod = await this.db.account.findFirst({ where: { OR: [{ username: mod }, { id: mod }, { email: mod }] } });
-		if (!mod || Array.isArray(mod) || typeof mod !== 'object') throw new Error('Unable to resolve supplied moderator.');
-
-		if (account.permissions.includes(Permission.ADMINISTRATOR) && mod.username !== 'SYSTEM') throw new HttpException('You cannot warn administrator accounts.', HttpStatus.FORBIDDEN);
-		if (([InfractionType.LOCK, InfractionType.FREEZE] as string[]).includes(type) && account.locked) throw new HttpException('This account is already locked.', HttpStatus.FORBIDDEN);
-
-		let title: string, colour: number;
-		switch (type) {
-			case InfractionType.GENERIC:
-				title = 'Account | Generic Notification';
-				colour = 0xe9e9e9;
-				break;
-
-			case InfractionType.LOCK:
-				if (account.locked) throw new HttpException('This account is already locked.', HttpStatus.FORBIDDEN);
-				if (duration < ms('12h')) throw new HttpException('You may not lock accounts for under the duration of 12 hours.', HttpStatus.FORBIDDEN);
-				title = 'Account Infraction | Lock';
-				colour = 0xff473c;
-				break;
-
-			case InfractionType.FREEZE:
-				title = 'Account Infraction | Freeze';
-				colour = 0xdcf3ff;
-				break;
-
-			case InfractionType.UNLOCK:
-				if (!account.locked) throw new HttpException('This account is not locked.', HttpStatus.FORBIDDEN);
-				title = 'Account Reclaim | Unlock';
-				colour = 0xb0ff00;
-				break;
-
-			case InfractionType.CREATE:
-				if (account.active) throw new HttpException('This account is already active.', HttpStatus.FORBIDDEN);
-				title = 'Account Creation';
-				colour = 0x2ecc71;
-				break;
-
-			case InfractionType.DELETE:
-				if (!account.active) throw new HttpException('This account is not active.', HttpStatus.FORBIDDEN);
-				title = 'Account Termination';
-				colour = 0xff2e31;
-				break;
-
-			case InfractionType.WARN:
-				if (!reason) throw new HttpException('You must include a reason when warning accounts.', HttpStatus.FORBIDDEN);
-				title = 'Account Infraction | Warning';
-				colour = 0xffd92e;
-				break;
-
-			case InfractionType.BAN:
-				if (!reason) throw new HttpException('You must include a reason when banning accounts.', HttpStatus.FORBIDDEN);
-				if (account.banned) throw new HttpException('This account is already banned.', HttpStatus.FORBIDDEN);
-				if (duration < ms('7d')) throw new HttpException('You may not lock accounts for under the duration of 1 week.', HttpStatus.FORBIDDEN);
-				title = 'Account Suspension | Ban';
-				colour = 0xff0000;
-				break;
-
-			case InfractionType.UNBAN:
-				if (!account.banned) throw new HttpException('This account is not banned.', HttpStatus.FORBIDDEN);
-				title = 'Account Reclaim | Unban';
-				colour = 0x4425ff;
-				break;
-
-			default: throw new HttpException('Please supply a valid infraction type.', HttpStatus.BAD_REQUEST);
-		}
-		if (duration && ([InfractionType.CREATE, InfractionType.DELETE, InfractionType.WARN, InfractionType.UNLOCK, InfractionType.UNBAN, InfractionType.GENERIC] as string[]).includes(type)) throw new HttpException('You cannot supply a duration to these types of infractions.', HttpStatus.BAD_REQUEST);
-
-		const infraction = await this.db.infraction.create({
-			data: {
-				targetId: account.id,
-				modId: mod.id,
-				type,
-				expiryDate: duration && new Date(Date.now() + duration),
-				reason,
-			},
-		});
-
-		const embed: EmbedOptions = {
-			title,
-			color: colour,
-			timestamp: new Date(),
-			fields: [
-				{
-					name: 'Account',
-					value: `${account.username} (<@!${account.discordId}>)`,
-					inline: true,
-				},
-				{
-					name: 'Moderator',
-					value: `${mod.username} (<@!${mod.discordId}>)`,
-					inline: true,
-				},
-			],
-			footer: { text: infraction.id },
-		};
-		if (duration || reason) embed.fields.push({ name: '\u200B', value: '\u200B' });
-		if (duration) embed.fields.push({ name: 'Duration', value: `${ms(duration, { long: true })} (expires at ${new Date(Date.now() + duration).toUTCString()})`, inline: true });
-		if (reason) embed.fields.push({ name: 'Reason', value: reason, inline: true });
-		await this.bot.createMessage(this.bot.channels.actions, { embed }).catch();
-		await this.bot.createDMMessage(account.discordId, { embed }).catch();
-
-		return { infraction, account, mod };
+	async resolve(account: Account | string): Promise<Account | false> {
+		if (typeof account === 'string') return await this.db.account.findFirst({ where: { OR: [{ username: account }, { id: account }, { email: account }] } });
+		if (!account || Array.isArray(account) || typeof account !== 'object') return false;
 	}
 
 	private generatePIN() {
