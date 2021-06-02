@@ -1,6 +1,6 @@
-import { Body, Controller, Get, HttpStatus, Post, Query, Redirect, Req, Res, HttpException, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpStatus, Post, Query, Redirect, Req, Res, HttpException } from '@nestjs/common';
 import { Request, Response } from 'express';
-import { OnboardingDto } from '../../dto/onboarding.dto';
+import { OnboardingDto } from './dto/onboarding.dto';
 import { AuthService } from './auth.service';
 import { AccountsService } from '../accounts/accounts.service';
 import { JwtService } from '@nestjs/jwt';
