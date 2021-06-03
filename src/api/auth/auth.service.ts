@@ -2,14 +2,15 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import DiscordOauth2 from 'discord-oauth2';
+import { Account } from '@prisma/client';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { JwtPayload } from './jwt-payload.interface';
 
 @Injectable()
 export class AuthService {
 	oauth = {
 		clientID: this.config.get<string>('oauth.clientID'),
 		clientSecret: this.config.get<string>('oauth.clientSecret'),
-		authorisationURL: this.config.get<string>('oauth.authorisationURL'),
 		redirectURI: this.config.get<string>('oauth.redirectURI'),
 	};
 
@@ -22,12 +23,8 @@ export class AuthService {
 
 	constructor(private readonly config: ConfigService, private readonly db: PrismaService, private readonly jwt: JwtService) { }
 
-	async verify(jwt: string) {
-		if (!jwt) return null;
-
-		const id = this.jwt.verify(jwt);
-		const account = await this.db.account.findFirst({ where: { id, active: true } });
-
-		return account;
+	async login(account: Account) {
+		const payload: JwtPayload = { sub: account.id };
+		return await this.jwt.signAsync(payload);
 	}
 }

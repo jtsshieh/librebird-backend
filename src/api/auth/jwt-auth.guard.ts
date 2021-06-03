@@ -1,19 +1,25 @@
 import { Permission } from '@prisma/client';
-import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
+import { ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { Request } from 'express';
 import { AuthService } from './auth.service';
+import { AuthGuard } from '@nestjs/passport';
 
 @Injectable()
-export class AuthGuard implements CanActivate {
-	constructor(private auth: AuthService, private reflector: Reflector) { }
+export class JwtAuthGuard extends AuthGuard('jwt') {
+	constructor(private auth: AuthService, private reflector: Reflector) {
+		super();
+	}
 
-	async canActivate(context: ExecutionContext) {
+	canActivate( context: ExecutionContext) {
 		const roles = this.reflector.get<Permission[]>('roles', context.getHandler());
-		if (!roles?.length) return true;
+		console.log(roles);
+		if (!roles) return true;
+
+		if (!super.canActivate(context)) return false;
 
 		const request = context.switchToHttp().getRequest<Request>();
-		const account = await this.auth.verify(request.headers.authorization);
+		const account = request.user;
 
 		if (!account || (account.locked && !account.permissions.includes(Permission.ADMINISTRATOR))) return false;
 		if (account.permissions.includes(Permission.ADMINISTRATOR)) return true;
