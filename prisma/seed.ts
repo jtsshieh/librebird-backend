@@ -1,9 +1,8 @@
 import { Permission, PrismaClient } from '.prisma/client';
+const db = new PrismaClient();
 
-(async () => {
-	const db = new PrismaClient();
-
-	await db.account.upsert({
+export const seed = async () => {
+	const sysAcc = await db.account.upsert({
 		update: {},
 		create: {
 			discordId: '000000000000000000',
@@ -13,5 +12,10 @@ import { Permission, PrismaClient } from '.prisma/client';
 		},
 		where: { username: 'SYSTEM' },
 	});
-	await db.$disconnect();
-})();
+
+	console.log('System Account: ', sysAcc);
+
+	process.exit(0);
+};
+
+seed();
