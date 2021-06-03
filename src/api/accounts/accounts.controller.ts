@@ -2,16 +2,16 @@ import { Controller, Get, Headers } from '@nestjs/common';
 import { BotService } from 'src/bot/bot.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { AuthService } from '../auth/auth.service';
-import { Roles } from '../auth/roles.decorator';
+import { Auth } from '../auth/decorators/auth.decorator';
+import { User } from '../auth/decorators/user.decorator';
+import { Account } from '@prisma/client';
 
 @Controller('accounts')
 export class AccountsController {
 	constructor(private readonly auth: AuthService, private readonly db: PrismaService, private readonly bot: BotService) { }
 
 	@Get('me')
-	@Roles()
-	async me(@Headers('Authorization') jwt: string) {
-		const account = await this.auth.verify(jwt);
+	async me(@User() account: Account) {
 		const discordAccount = await this.bot.resolveUser(account.discordId);
 
 		return {

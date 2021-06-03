@@ -16,10 +16,20 @@ export class AccountsService {
 		this.dkimQueue = dkimService.queue;
 	}
 
+	get(id: string, active = true) {
+		return this.db.account.findFirst({ where: { id, active } });
+	}
+
+	findByDiscordId(discordId: string, active = true) {
+		return this.db.account.findFirst({ where: { discordId, active } });
+	}
+
 	async create(username: string, discordId: string, email: string) {
 		let account = await this.db.account.findFirst({ where: { OR: [{ email }, { discordId }] } });
-		if (account.banned) throw new HttpException('An account linked to this Discord account or email address is banned.', HttpStatus.FORBIDDEN);
-		if (account.active) throw new HttpException('An account linked to this Discord account or email address already exists.', HttpStatus.FORBIDDEN);
+		if (account) {
+			if (account.banned) throw new HttpException('An account linked to this Discord account or email address is banned.', HttpStatus.FORBIDDEN);
+			if (account.active) throw new HttpException('An account linked to this Discord account or email address already exists.', HttpStatus.FORBIDDEN);
+		}
 		if (username.toUpperCase() === 'SYSTEM') throw new HttpException('You cannot create an account with this name.', HttpStatus.FORBIDDEN);
 
 		account = await this.db.account.upsert({
@@ -97,6 +107,7 @@ export class AccountsService {
 	async resolve(account: Account | string): Promise<Account | false> {
 		if (typeof account === 'string') return await this.db.account.findFirst({ where: { OR: [{ username: account }, { id: account }, { email: account }] } });
 		if (!account || Array.isArray(account) || typeof account !== 'object') return false;
+		return account;
 	}
 
 	private generatePIN() {

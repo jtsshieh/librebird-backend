@@ -6,26 +6,38 @@ import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { AccountsModule } from '../accounts/accounts.module';
 import { PrismaModule } from '../../prisma/prisma.module';
-import { AuthGuard } from './auth.guard';
+import { PassportModule } from '@nestjs/passport';
+import { APP_GUARD } from '@nestjs/core';
+import { JwtAuthGuard } from './jwt-auth.guard';
+import { JwtStrategy } from './strategies/jwt.strategy';
+import { DiscordStrategy } from './strategies/discord.strategy';
+
 @Module({
 	controllers: [AuthController],
-	providers: [AuthService, AuthGuard],
+	providers: [
+		AuthService,
+		JwtStrategy,
+		DiscordStrategy,
+		{
+			provide: APP_GUARD,
+			useClass: JwtAuthGuard,
+		},
+	],
 	imports: [
 		forwardRef(() => AccountsModule),
 		PrismaModule,
+		PassportModule,
 		JwtModule.registerAsync({
 			useFactory: (config: ConfigService) => ({
 				secret: config.get('jwtSecret'),
 				signOptions: {
 					expiresIn: ms('1 week'),
 					issuer: 'Librebird Web Trust and Authentication Module',
-					algorithm: 'ES384',
 				},
 			}),
-			imports: [ConfigModule],
 			inject: [ConfigService],
 		}),
 	],
-	exports: [AuthService, AuthGuard],
+	exports: [AuthService],
 })
 export class AuthModule { }

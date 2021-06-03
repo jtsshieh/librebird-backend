@@ -91,7 +91,6 @@ export class InfractionsService {
 				break;
 
 			case InfractionType.CREATE:
-				validateCondition(target.active, [ 'This account is already active.', HttpStatus.FORBIDDEN]);
 				disallowDuration();
 				break;
 
