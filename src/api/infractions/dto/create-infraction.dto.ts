@@ -3,10 +3,10 @@ import { IsIn, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class CreateInfractionDto {
 	@IsString()
-	target: string;
+	targetId: string;
 
 	@IsString()
-	mod: string;
+	modId: string;
 
 	@IsIn(Object.keys(InfractionType))
 	type: InfractionType;
