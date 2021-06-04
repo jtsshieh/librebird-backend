@@ -36,7 +36,7 @@ export class InfractionsService {
 			},
 		});
 
-		await this.log(resolvedTarget, resolvedMod, infraction, reason, duration);
+		await this.log(resolvedTarget, resolvedMod, infraction, reason, infraction.expiryDate);
 
 		return infraction;
 	}
@@ -111,7 +111,7 @@ export class InfractionsService {
 		}
 	}
 
-	async log(target: Account, mod: Account, infraction: Infraction, reason?: string, duration?: number ) {
+	async log(target: Account, mod: Account, infraction: Infraction, reason?: string, expiration?: Date ) {
 		const { title, color } = InfractionsInfo[infraction.type];
 
 		const embed: EmbedOptions = {
@@ -132,8 +132,8 @@ export class InfractionsService {
 			],
 			footer: { text: infraction.id },
 		};
-		if (duration || reason) embed.fields.push({ name: '\u200B', value: '\u200B' });
-		if (duration) embed.fields.push({ name: 'Duration', value: `${ms(duration, { long: true })} (expires at ${new Date(Date.now() + duration).toUTCString()})`, inline: true });
+		if (expiration || reason) embed.fields.push({ name: '\u200B', value: '\u200B' });
+		if (expiration) embed.fields.push({ name: 'Duration', value: `${ms(expiration.getTime() - Date.now(), { long: true })} (expires at ${expiration.toUTCString()})`, inline: true });
 		if (reason) embed.fields.push({ name: 'Reason', value: reason, inline: true });
 
 		await this.bot.createMessage(this.bot.channels.actions, { embed }).catch();
