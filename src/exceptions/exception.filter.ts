@@ -10,7 +10,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
 
 		if (exception instanceof HttpException) {
 			const statusCode = exception.getStatus();
-			console.log(exception.message);
+
 			switch (statusCode) {
 				case HttpStatus.NOT_FOUND:
 					response.status(statusCode).send({ message: 'The requested endpoint was not found.' });
