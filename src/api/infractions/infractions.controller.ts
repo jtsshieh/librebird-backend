@@ -1,12 +1,19 @@
-import { Body, Controller, Delete, Get, Param, Patch } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
 import { UpdateInfractionDto } from './dto/update-infraction.dto';
 import { InfractionsService } from './infractions.service';
 import { Auth } from '../auth/decorators/auth.decorator';
 import { Permission } from '@prisma/client';
+import { CreateInfractionDto } from './dto/create-infraction.dto';
 
 @Controller('infractions')
 export class InfractionsController {
 	constructor(private infractionsService: InfractionsService) {}
+
+	@Post()
+	create(@Body() createInfractionDto: CreateInfractionDto) {
+		const { target, mod, type, reason, duration } = createInfractionDto;
+		return this.infractionsService.create(target, mod, type, reason, duration);
+	}
 
 	@Get(':id')
 	@Auth(Permission.ADMINISTRATOR)
