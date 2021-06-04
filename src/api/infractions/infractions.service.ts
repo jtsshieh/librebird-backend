@@ -1,5 +1,5 @@
 import { forwardRef, HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
-import { Account, Infraction, InfractionType, Permission, Prisma } from '@prisma/client';
+import { Account, Infraction, InfractionType, Permission } from '@prisma/client';
 import ms from 'ms';
 import { EmbedOptions } from 'eris';
 import { BotService } from '../../bot/bot.service';
