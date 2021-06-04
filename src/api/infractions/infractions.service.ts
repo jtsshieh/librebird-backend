@@ -76,6 +76,8 @@ export class InfractionsService {
 
 
 		switch (infractionType) {
+			case InfractionType.GENERIC:
+				break;
 			case InfractionType.LOCK:
 				validateCondition(target.locked, ['This account is already locked.', HttpStatus.FORBIDDEN] );
 				validateCondition(duration < ms('12h'), ['You may not lock accounts for under the duration of 12 hours.', HttpStatus.FORBIDDEN]);
