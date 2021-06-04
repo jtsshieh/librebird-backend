@@ -24,6 +24,8 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
 
 		if (!account || (account.locked && !account.permissions.includes(Permission.ADMINISTRATOR))) return false;
 		if (account.permissions.includes(Permission.ADMINISTRATOR)) return true;
+
+		if (roles.includes(Permission.ADMINISTRATOR)) return false;
 		if (roles.includes(Permission.MANAGE_ACCOUNTS) && !account.permissions.includes(Permission.MANAGE_ACCOUNTS)) return false;
 		if (roles.includes(Permission.MANAGE_DOMAINS) && !account.permissions.includes(Permission.MANAGE_DOMAINS)) return false;
 		if (roles.includes(Permission.MANAGE_MAILBOXES) && !account.permissions.includes(Permission.MANAGE_MAILBOXES)) return false;
