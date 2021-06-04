@@ -17,7 +17,7 @@ export class AccountsService {
 	}
 
 	find(query: string, active = true) {
-		return this.db.account.findFirst({ where: { OR: [{ id: query, discordId: query }], active } });
+		return this.db.account.findFirst({ where: { OR: [{ id: query }, { discordId: query }], active } });
 	}
 
 	async create(username: string, discordId: string, email: string) {
