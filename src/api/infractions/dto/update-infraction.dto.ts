@@ -1,11 +1,11 @@
-import { IsDate, IsOptional, IsString } from 'class-validator';
+import { IsDateString, IsOptional, IsString } from 'class-validator';
 
 export class UpdateInfractionDto {
 	@IsString()
 	@IsOptional()
 	reason?: string;
 
-	@IsDate()
+	@IsDateString()
 	@IsOptional()
-	expiration?: Date;
+	expiryDate?: Date;
 }
