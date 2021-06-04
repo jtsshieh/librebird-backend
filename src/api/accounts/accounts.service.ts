@@ -16,12 +16,8 @@ export class AccountsService {
 		this.dkimQueue = dkimService.queue;
 	}
 
-	get(id: string, active = true) {
-		return this.db.account.findFirst({ where: { id, active } });
-	}
-
-	findByDiscordId(discordId: string, active = true) {
-		return this.db.account.findFirst({ where: { discordId, active } });
+	find(query: string, active = true) {
+		return this.db.account.findFirst({ where: { OR: [{ id: query, discordId: query }], active } });
 	}
 
 	async create(username: string, discordId: string, email: string) {

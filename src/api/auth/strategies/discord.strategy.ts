@@ -7,26 +7,27 @@ import { Request } from 'express';
 
 @Injectable()
 export class DiscordStrategy extends PassportStrategy(Strategy) {
-	constructor(private authService: AuthService, private accountsService: AccountsService) {
+	constructor(private readonly auth: AuthService, private readonly accounts: AccountsService) {
 		super({
 			passReqToCallback: true,
-			clientID: authService.oauth.clientID,
-			clientSecret: authService.oauth.clientSecret,
-			callbackURL: authService.oauth.redirectURI,
+			clientID: auth.oauth.clientID,
+			clientSecret: auth.oauth.clientSecret,
+			callbackURL: auth.oauth.redirectURI,
 			scope: ['identify', 'email'],
 		});
 	}
 
-	async validate(req: Request, accessToken: string, refreshToken: string, profile: Profile) {
-		const account = await this.accountsService.findByDiscordId(profile.id);
+	async validate(req: Request, accessToken: string, _refreshToken: string, profile: Profile) {
+		const account = await this.accounts.find(profile.id);
 
 		if (!account) {
 			req.res.cookie('access_token', accessToken);
 			req.res.locals.redirect = '/onboarding';
-			return profile;
+		} else {
+			req.res.header('Authorization', await this.auth.login(account));
+			req.res.locals.redirect = '/dashboard';
 		}
-		req.res.header('Authorization', await this.authService.login(account));
-		req.res.locals.redirect = '/dashboard';
+
 		return profile;
 	}
 }
