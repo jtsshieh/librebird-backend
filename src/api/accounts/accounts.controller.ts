@@ -7,7 +7,7 @@ import { Account } from '@prisma/client';
 
 @Controller('accounts')
 export class AccountsController {
-	constructor(private readonly auth: AuthService, private readonly bot: BotService) { }
+	constructor(private readonly bot: BotService) { }
 
 	@Get('self')
 	@Auth()
