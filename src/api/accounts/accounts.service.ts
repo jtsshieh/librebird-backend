@@ -21,14 +21,14 @@ export class AccountsService {
 	}
 
 	async create(username: string, discordId: string, email: string) {
-		let account = await this.db.account.findFirst({ where: { OR: [{ email }, { discordId }] } });
-		if (account) {
-			if (account.banned) throw new HttpException('An account linked to this Discord account or email address is banned.', HttpStatus.FORBIDDEN);
-			if (account.active) throw new HttpException('An account linked to this Discord account or email address already exists.', HttpStatus.FORBIDDEN);
+		const existingAccount = await this.db.account.findFirst({ where: { OR: [{ email }, { discordId }] } });
+		if (existingAccount) {
+			if (existingAccount.banned) throw new HttpException('An account linked to this Discord account or email address is banned.', HttpStatus.FORBIDDEN);
+			if (existingAccount.active) throw new HttpException('An account linked to this Discord account or email address already exists.', HttpStatus.FORBIDDEN);
 		}
 		if (username.toUpperCase() === 'SYSTEM') throw new HttpException('You cannot create an account with this name.', HttpStatus.FORBIDDEN);
 
-		account = await this.db.account.upsert({
+		const account = await this.db.account.upsert({
 			create: {
 				discordId,
 				email,
