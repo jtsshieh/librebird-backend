@@ -13,7 +13,7 @@ import { join } from 'path';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
 import { InfractionsModule } from './api/infractions/infractions.module';
-import { HttpThrottlerGuard } from './api/httpThrottler.guard';
+import { HttpThrottlerGuard } from './api/http-throttler.guard';
 
 @Module({
 	imports: [
