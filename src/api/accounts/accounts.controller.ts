@@ -1,4 +1,4 @@
-import { Controller, Get, Headers } from '@nestjs/common';
+import { Controller, Get } from '@nestjs/common';
 import { BotService } from 'src/bot/bot.service';
 import { AuthService } from '../auth/auth.service';
 import { Auth } from '../auth/decorators/auth.decorator';
