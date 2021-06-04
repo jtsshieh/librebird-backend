@@ -13,7 +13,7 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
 
 	canActivate( context: ExecutionContext) {
 		const roles = this.reflector.get<Permission[]>('roles', context.getHandler());
-		console.log(roles);
+
 		if (!roles) return true;
 
 		if (!super.canActivate(context)) return false;
