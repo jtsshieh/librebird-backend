@@ -1,6 +1,5 @@
-import { IsDateString, IsIn, IsNumberString, IsOptional, IsString } from 'class-validator';
+import { IsDateString, IsIn, IsOptional, IsString } from 'class-validator';
 import { InfractionType } from '@prisma/client';
-import { Type } from 'class-transformer';
 
 export class ListInfractionDto {
 	@IsString()
