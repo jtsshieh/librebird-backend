@@ -1,5 +1,5 @@
 import { forwardRef, HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
-import { Account, Infraction, InfractionType, Permission } from '@prisma/client';
+import { Account, Infraction, InfractionType, Permission, Prisma } from '@prisma/client';
 import ms from 'ms';
 import { EmbedOptions } from 'eris';
 import { BotService } from '../../bot/bot.service';
@@ -7,6 +7,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { InfractionsInfo } from './infractions-info.constants';
 import { AccountsService } from '../accounts/accounts.service';
 import { UpdateInfractionDto } from './dto/update-infraction.dto';
+import { ListInfractionDto } from './dto/list-infraction.dto';
 
 @Injectable()
 export class InfractionsService {
@@ -41,8 +42,17 @@ export class InfractionsService {
 		return infraction;
 	}
 
-	list(accountId: string) {
-		return this.db.infraction.findMany({ where: { targetId: accountId } });
+	list(listInfractionDto: ListInfractionDto) {
+		const { targetId, modId, type, issuedBefore, issuedAfter, expiresBefore, expiresAfter } = listInfractionDto;
+		return this.db.infraction.findMany({
+			where: {
+				targetId,
+				modId,
+				type,
+				issuedAt: { lt: issuedBefore, gt: issuedAfter },
+				expiryDate: { lt: expiresBefore, gt: expiresAfter },
+			},
+		});
 	}
 
 	get(infractionId: string) {
