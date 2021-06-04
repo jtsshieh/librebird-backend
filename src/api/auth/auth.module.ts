@@ -24,7 +24,7 @@ import { DiscordStrategy } from './strategies/discord.strategy';
 		},
 	],
 	imports: [
-		forwardRef(() => AccountsModule),
+		AccountsModule,
 		PrismaModule,
 		PassportModule,
 		JwtModule.registerAsync({
