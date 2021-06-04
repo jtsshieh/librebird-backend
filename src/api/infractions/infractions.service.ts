@@ -15,19 +15,6 @@ export class InfractionsService {
 	async create(
 		target: Account | string,
 		mod: Account | string,
-		type: (typeof InfractionType)['FREEZE'] | (typeof InfractionType)['LOCK'] | (typeof InfractionType)['BAN'],
-		reason?: string,
-		duration?: number,
-	)
-	async create(
-		target: Account | string,
-		mod: Account | string,
-		type: InfractionType,
-		reason?: string,
-	)
-	async create(
-		target: Account | string,
-		mod: Account | string,
 		type: InfractionType,
 		reason?: string,
 		duration?: number,
@@ -51,7 +38,7 @@ export class InfractionsService {
 
 		await this.log(resolvedTarget, resolvedMod, infraction, reason, duration);
 
-		return { infraction, account: resolvedTarget, mod };
+		return infraction;
 	}
 
 	get(infractionId: string) {
@@ -59,7 +46,7 @@ export class InfractionsService {
 	}
 
 	async update(infractionId: string, updateInfractionDto: UpdateInfractionDto) {
-		await this.db.infraction.update({ where: { id: infractionId }, data: updateInfractionDto });
+		return await this.db.infraction.update({ where: { id: infractionId }, data: updateInfractionDto });
 	}
 
 	async delete(infractionId: string) {
@@ -73,7 +60,6 @@ export class InfractionsService {
 		};
 
 		const disallowDuration = () => validateCondition(duration !== undefined, ['You cannot supply a duration to these types of infractions.', HttpStatus.BAD_REQUEST]);
-
 
 		switch (infractionType) {
 			case InfractionType.GENERIC:
