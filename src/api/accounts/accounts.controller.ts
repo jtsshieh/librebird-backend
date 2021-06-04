@@ -10,6 +10,7 @@ export class AccountsController {
 	constructor(private readonly auth: AuthService, private readonly bot: BotService) { }
 
 	@Get('self')
+	@Auth()
 	async self(@User() account: Account) {
 		const discordAccount = await this.bot.resolveUser(account.discordId);
 

@@ -15,10 +15,9 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 		});
 	}
 
-	validate(payload: JwtPayload) {
-		const user = this.accountsService.get(payload.sub);
+	async validate(payload: JwtPayload) {
+		const user = await this.accountsService.get(payload.sub);
 		if (!user) throw new UnauthorizedException();
-
 		return user;
 	}
 }

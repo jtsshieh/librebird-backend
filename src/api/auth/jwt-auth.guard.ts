@@ -11,15 +11,16 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
 		super();
 	}
 
-	canActivate( context: ExecutionContext) {
+	async canActivate( context: ExecutionContext) {
 		const roles = this.reflector.get<Permission[]>('roles', context.getHandler());
 
 		if (!roles) return true;
 
-		if (!super.canActivate(context)) return false;
+		if (! await super.canActivate(context)) return false;
 
 		const request = context.switchToHttp().getRequest<Request>();
 		const account = request.user;
+
 
 		if (!account || (account.locked && !account.permissions.includes(Permission.ADMINISTRATOR))) return false;
 		if (account.permissions.includes(Permission.ADMINISTRATOR)) return true;

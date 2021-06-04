@@ -43,7 +43,7 @@ export class AuthController {
 	}
 
 	@Post('register')
-	async register(@Req() request: Request, @Res() response: Response, @Body() onboardingDto: OnboardingDto) {
+	async register(@Req() request: Request, @Res({ passthrough: true }) response: Response, @Body() onboardingDto: OnboardingDto) {
 		if (!request.cookies.access_token) throw new HttpException('Please log in with Discord before onboarding.', HttpStatus.FORBIDDEN);
 
 		const user = await this.auth.oauthClient.getUser(request.cookies.access_token)
