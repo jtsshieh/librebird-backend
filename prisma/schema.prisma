@@ -2,7 +2,6 @@
 // Prisma Schema Definition (with PostgreSQL) (https://pris.ly/d/prisma-schema)
 // Licensed under the GNU Affero General Public License v3.0
 
-
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
@@ -12,74 +11,73 @@ generator client {
   provider = "prisma-client-js"
 }
 
-
 model Account {
-  id            String @id @default(cuid())
-  username      String @unique
-  email         String? @unique
-  pin           String
-  createdAt     DateTime @default(now()) @map("created_at")
-  locked            Boolean @default(false)
-  discordId         String @unique @map("discord_id")
-  active            Boolean @default(true)
-  banned            Boolean @default(false)
-  permissions       Permission[]
+  id          String       @id @default(cuid())
+  username    String       @unique
+  email       String?      @unique
+  pin         String
+  createdAt   DateTime     @default(now()) @map("created_at")
+  locked      Boolean      @default(false)
+  discordId   String       @unique @map("discord_id")
+  active      Boolean      @default(true)
+  banned      Boolean      @default(false)
+  permissions Permission[]
 
   infractions       Infraction[] @relation("infractions")
   issuedInfractions Infraction[] @relation("issued_infractions")
 
-  domains           Domain[] @relation("domains")
-  mailboxes         Mailbox[] @relation("mailboxes")
-  lists             List[] @relation("lists")
+  domains   Domain[]  @relation("domains")
+  mailboxes Mailbox[] @relation("mailboxes")
+  lists     List[]    @relation("lists")
 
   @@map("account")
 }
 
 enum Permission {
-  ADMINISTRATOR @map("administrator")
-  MANAGE_ACCOUNTS @map("manage_accounts")
-  MANAGE_DOMAINS @map("manage_domains")
-  MANAGE_MAILBOXES @map("manage_mailboxes")
+  ADMINISTRATOR     @map("administrator")
+  MANAGE_ACCOUNTS   @map("manage_accounts")
+  MANAGE_DOMAINS    @map("manage_domains")
+  MANAGE_MAILBOXES  @map("manage_mailboxes")
 
   @@map("permission")
 }
 
 model Infraction {
-  id         String @id @default(uuid())
-  targetId   String @map("target")
-  modId      String @map("mod")
-  issuedAt   DateTime @map("issued_at") @default(now())
+  id         String         @id @default(uuid())
+  targetId   String         @map("target")
+  modId      String         @map("mod")
+  issuedAt   DateTime       @default(now()) @map("issued_at")
   reason     String?
   type       InfractionType
-  expiryDate DateTime? @map("expiry_date")
+  expiryDate DateTime?      @map("expiry_date")
 
-  target     Account @relation("infractions", fields: [targetId], references: [id])
-  mod        Account @relation("issued_infractions", fields: [modId], references: [id])
+  target Account @relation("infractions", fields: [targetId], references: [id])
+  mod    Account @relation("issued_infractions", fields: [modId], references: [id])
 
   @@map("infraction")
 }
 
 enum InfractionType {
-  GENERIC @map("generic")
-  CREATE @map("create")
-  DELETE @map("delete")
-  WARN @map("warn")
-  LOCK @map("lock")
-  FREEZE @map("freeze")
-  UNLOCK @map("unlock")
-  BAN @map("ban")
-  UNBAN @map("unban")
+  GENERIC  @map("generic")
+  CREATE   @map("create")
+  DELETE   @map("delete")
+  WARN     @map("warn")
+  LOCK     @map("lock")
+  FREEZE   @map("freeze")
+  UNLOCK   @map("unlock")
+  BAN      @map("ban")
+  UNBAN    @map("unban")
 
   @@map("infraction_type")
 }
 
 model Domain {
-  name      String @id
-  active    Boolean @default(true)
-  ownerId   String @map("owner_id")
+  name      String   @id
+  active    Boolean  @default(true)
+  ownerId   String   @map("owner_id")
   boundedAt DateTime @default(now()) @map("bounded_at")
 
-  owner     Account @relation("domains", fields: [ownerId], references: [id])
+  owner     Account       @relation("domains", fields: [ownerId], references: [id])
   aliases   DomainAlias[]
   mailboxes Mailbox[]
 
@@ -87,7 +85,7 @@ model Domain {
 }
 
 model DomainAlias {
-  alias  String @id
+  alias  String  @id
   target String
   active Boolean @default(true)
 
@@ -97,56 +95,55 @@ model DomainAlias {
 }
 
 model Mailbox {
-  address    String @id
+  address    String   @id
   username   String
   password   String
-  directory  String @unique
-  active     Boolean @default(true)
-  ownerId    String @map("owner_id")
-  domainName String @map("domain_id")
+  directory  String   @unique
+  active     Boolean  @default(true)
+  ownerId    String   @map("owner_id")
+  domainName String   @map("domain_id")
   encrypted  Boolean
   createdAt  DateTime @default(now()) @map("created_at")
 
-  owner      Account @relation("mailboxes", fields: [ownerId], references: [id])
-  domain     Domain @relation(fields: [address], references: [name])
-  aliases    MailboxAlias[]
+  owner   Account        @relation("mailboxes", fields: [ownerId], references: [id])
+  domain  Domain         @relation(fields: [address], references: [name])
+  aliases MailboxAlias[]
 
   @@map("mailbox")
 }
 
 model MailboxAlias {
-  alias      String @id
+  alias      String  @id
   target     String
-  domainName String @map("domain")
+  domainName String  @map("domain")
   active     Boolean @default(true)
 
-  mailbox    Mailbox @relation(fields: [alias], references: [address])
+  mailbox Mailbox @relation(fields: [alias], references: [address])
 
   @@map("mailbox_alias")
 }
 
-
 model List {
-  address          String @id
-  active           Boolean @default(true)
-  memberAddresses  String[] @map("members")
-  ownerId          String @map("owner_id")
+  address         String   @id
+  active          Boolean  @default(true)
+  memberAddresses String[] @map("members")
+  ownerId         String   @map("owner_id")
 
-  owner            Account @relation("lists", fields: [ownerId], references: [id])
-  members          ListMember[]
+  owner   Account      @relation("lists", fields: [ownerId], references: [id])
+  members ListMember[]
 
   @@map("list")
 }
 
 model ListMember {
-  id               String @id @default(uuid())
-  listAddress      String @map("list_address")
+  id               String   @id @default(uuid())
+  listAddress      String   @map("list_address")
   email            String
   invitedAt        DateTime @default(now()) @map("invited_at")
-  confirmed        Boolean @default(false)
-  confirmationCode String? @map("confirmation_code")
+  confirmed        Boolean  @default(false)
+  confirmationCode String?  @map("confirmation_code")
 
-  list             List @relation(fields: [email], references: [address])
+  list List @relation(fields: [email], references: [address])
 
   @@map("list_member")
 }
