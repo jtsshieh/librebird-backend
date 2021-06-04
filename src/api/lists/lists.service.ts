@@ -1,6 +1,6 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { ListPostDto } from 'src/dto/list-post.dto';
+import { ListPostDto } from 'src/api/lists/dto/list-post.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { createTransport } from 'nodemailer';
 import { readFile } from 'fs/promises';

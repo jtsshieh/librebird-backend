@@ -23,6 +23,7 @@
 		"@nestjs/jwt": "^7.2.0",
 		"@nestjs/passport": "^7.1.5",
 		"@nestjs/platform-express": "^7.6.15",
+		"@nestjs/throttler": "^1.1.4",
 		"@prisma/client": "^2.24.1",
 		"axios": "^0.21.1",
 		"bull": "^3.22.6",

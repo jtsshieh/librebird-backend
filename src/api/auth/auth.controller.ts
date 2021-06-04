@@ -10,7 +10,7 @@ import {
 	UseGuards, Redirect,
 } from '@nestjs/common';
 import { Request, Response } from 'express';
-import { OnboardingDto } from '../../dto/onboarding.dto';
+import { OnboardingDto } from './dto/onboarding.dto';
 import { AuthService } from './auth.service';
 import { AccountsService } from '../accounts/accounts.service';
 import { AuthGuard } from '@nestjs/passport';
@@ -26,8 +26,24 @@ export class AuthController {
 		return { url: res.locals.redirect };
 	}
 
-	@Post('onboard')
-	async onboard(@Req() request: Request, @Res({ passthrough: true }) response: Response, @Body() onboardingDto: OnboardingDto) {
+	@Post('onboarding')
+	async onboard(@Req() request: Request) {
+		if (!request.cookies.access_token) throw new HttpException('Please log in with Discord before onboarding.', HttpStatus.FORBIDDEN);
+
+		const user = await this.auth.oauthClient.getUser(request.cookies.access_token)
+			.catch(() => {
+				throw new HttpException('Unable to fetch user information. Please provide new authentication credentials.', HttpStatus.UNAUTHORIZED);
+			});
+
+		return {
+			username: user.username,
+			discriminator: user.discriminator,
+			email: user.email,
+		};
+	}
+
+	@Post('register')
+	async register(@Req() request: Request, @Res() response: Response, @Body() onboardingDto: OnboardingDto) {
 		if (!request.cookies.access_token) throw new HttpException('Please log in with Discord before onboarding.', HttpStatus.FORBIDDEN);
 
 		const user = await this.auth.oauthClient.getUser(request.cookies.access_token)
