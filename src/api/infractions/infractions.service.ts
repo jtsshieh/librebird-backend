@@ -41,12 +41,16 @@ export class InfractionsService {
 		return infraction;
 	}
 
+	list(accountId: string) {
+		return this.db.infraction.findMany({ where: { targetId: accountId } });
+	}
+
 	get(infractionId: string) {
 		return this.db.infraction.findUnique({ where: { id: infractionId } });
 	}
 
-	async update(infractionId: string, updateInfractionDto: UpdateInfractionDto) {
-		return await this.db.infraction.update({ where: { id: infractionId }, data: updateInfractionDto });
+	update(infractionId: string, updateInfractionDto: UpdateInfractionDto) {
+		return this.db.infraction.update({ where: { id: infractionId }, data: updateInfractionDto });
 	}
 
 	async delete(infractionId: string) {
