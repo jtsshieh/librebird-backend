@@ -1,4 +1,4 @@
-import { forwardRef, HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, forwardRef, HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { Account, Infraction, InfractionType, Permission } from '@prisma/client';
 import ms from 'ms';
 import { BotService } from '../../bot/bot.service';
@@ -69,7 +69,7 @@ export class InfractionsService {
 	}
 
 	validate(target: Account, mod: Account, infractionType: InfractionType, reason?: string, duration?: number) {
-		if (target.permissions.includes(Permission.ADMINISTRATOR) && mod.username !== 'SYSTEM') throw new HttpException('You cannot warn administrator accounts.', HttpStatus.FORBIDDEN);
+		if (target.permissions.includes(Permission.ADMINISTRATOR) && mod.username !== 'SYSTEM') throw new ForbiddenException('You may not warn administrator accounts.');
 		const validateCondition = (condition: boolean, [errorMessage, statusCode]: [string, HttpStatus]) => {
 			if (condition) throw new HttpException(errorMessage, statusCode);
 		};
@@ -112,11 +112,11 @@ export class InfractionsService {
 				disallowDuration();
 				break;
 
-			default: throw new HttpException('Please supply a valid infraction type.', HttpStatus.BAD_REQUEST);
+			default: throw new BadRequestException('Please supply a valid infraction type.');
 		}
 	}
 
-	async log(target: Account, mod: Account, infraction: Infraction, reason?: string, expiration?: Date ) {
+	async log(target: Account, mod: Account, infraction: Infraction, reason?: string, expiration?: Date) {
 		const { title, color } = InfractionsInfo[infraction.type];
 
 		const embed = new MessageEmbed()
