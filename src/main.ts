@@ -2,14 +2,11 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import cookieParser from 'cookie-parser';
 import { NestExpressApplication } from '@nestjs/platform-express';
-import Pluris from 'pluris';
-import Eris from 'eris';
 import { HttpException, HttpStatus, ValidationPipe } from '@nestjs/common';
 import { HttpExceptionFilter } from './exceptions/exception.filter';
 
 (async () => {
 	await import('./exceptions/process.exceptions');
-	Pluris(Eris);
 
 	const app = await NestFactory.create<NestExpressApplication>(AppModule);
 

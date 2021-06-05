@@ -11,7 +11,7 @@ export class AccountsController {
 	@Get('self')
 	@Auth()
 	async self(@User() account: Account) {
-		const discordAccount = await this.bot.resolveUser(account.discordId);
+		const discordAccount = await this.bot.users.fetch(account.discordId);
 
 		return {
 			id: account.id,
@@ -21,7 +21,7 @@ export class AccountsController {
 				username: discordAccount.username,
 				discriminator: discordAccount.discriminator,
 				id: discordAccount.id,
-				avatarURL: discordAccount.dynamicAvatarURL(null, 4096),
+				avatarURL: discordAccount.avatarURL({ size: 4096 }),
 			},
 		};
 	}
