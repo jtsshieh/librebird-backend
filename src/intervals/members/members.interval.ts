@@ -12,7 +12,7 @@ export class MembersInterval extends Interval {
 	}
 
 	async execute() {
-		const accountHolders = await this.db.account.findMany({ where: { active: true } });
+		const accountHolders = await this.db.account.findMany({ where: { active: true, username: { not: 'SYSTEM' } } });
 
 		const guild = this.botConfig.guild;
 		const role = this.botConfig.roles.user;
@@ -26,6 +26,6 @@ export class MembersInterval extends Interval {
 		}
 
 		const members = guild.members.cache.filter((member) => member.roles.cache.has(role.id));
-		for (const [,member] of members) if (!accountHolders.find((accountHolder) => accountHolder.discordId === member.id)) member.roles.remove(role.id, 'Member is not an active Librebird account holder.');
+		for (const [, member] of members) if (!accountHolders.find((accountHolder) => accountHolder.discordId === member.id)) member.roles.remove(role.id, 'Member is not an active Librebird account holder.');
 	}
 }

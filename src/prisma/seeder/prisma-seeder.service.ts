@@ -7,10 +7,10 @@ import { BotService } from '../../bot/bot.service';
 export class PrismaSeederService implements OnApplicationBootstrap {
 	private logger = new Logger(PrismaSeederService.name);
 
-	constructor(private db: PrismaService, private bot: BotService) {}
+	constructor(private db: PrismaService, private bot: BotService) { }
 
 	async onApplicationBootstrap() {
-		this.logger.debug('Seeding database');
+		this.logger.debug('Seeding database...');
 		await this.db.account.upsert({
 			create: {
 				username: 'SYSTEM',
