@@ -12,7 +12,7 @@ import { InfractionsService } from '../infractions/infractions.service';
 export class AccountsService {
 	private dkimQueue: Queue<DKIMJob>;
 
-	constructor(private db: PrismaService, private bot: BotService, dkimService: DKIMService, @Inject(forwardRef(() => InfractionsService)) private infractionsService: InfractionsService) {
+	constructor(private db: PrismaService, private bot: BotService, dkimService: DKIMService, private infractionsService: InfractionsService) {
 		this.dkimQueue = dkimService.queue;
 	}
 
@@ -103,12 +103,6 @@ export class AccountsService {
 		}
 
 		return infraction;
-	}
-
-	async resolve(account: Account | string): Promise<Account | false> {
-		if (typeof account === 'string') return await this.db.account.findFirst({ where: { OR: [{ username: account }, { id: account }, { email: account }] } });
-		if (!account || Array.isArray(account) || typeof account !== 'object') return false;
-		return account;
 	}
 
 	private generatePIN() {
