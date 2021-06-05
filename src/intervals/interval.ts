@@ -6,8 +6,11 @@ export abstract class Interval implements OnApplicationBootstrap {
 
 	constructor(public name: string, public interval: number) { }
 
-	async onApplicationBootstrap() {
-		await this.start();
+	onApplicationBootstrap() {
+		// temp solution
+		setTimeout(() => {
+			this.start();
+		}, 10000);
 	}
 
 	private async start() {
