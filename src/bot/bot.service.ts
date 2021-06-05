@@ -1,41 +1,23 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Client } from 'eris';
+import { Client } from 'discord.js';
 
 @Injectable()
 export class BotService extends Client implements OnModuleInit {
-	channels = { actions: this.config.get<string>('channels.actions') };
-
-	guild = this.config.get<string>('guild');
-
-	roles = { user: this.config.get<string>('roles.user') };
+	private logger = new Logger(BotService.name);
 
 	constructor(private readonly config: ConfigService) {
-		super(config.get('token'), {
-			intents: 259,
-			restMode: true,
-		});
+		super();
 	}
 
 	onModuleInit() {
 		return new Promise<void>((res) => {
 			this.once('ready', () => {
+				this.logger.log('Bot is connected and ready');
 				res();
 			});
 
-			this.connect();
+			this.login(this.config.get('bot.token'));
 		});
-	}
-
-	async resolveUser(id: string) {
-		let user = this.users.get(id);
-		if (!user) user = await this.getRESTUser(id).catch();
-		return user;
-	}
-
-	async resolveGuild(id: string) {
-		let guild = this.guilds.get(id);
-		if (!guild) guild = await this.getRESTGuild(id).catch();
-		return guild;
 	}
 }

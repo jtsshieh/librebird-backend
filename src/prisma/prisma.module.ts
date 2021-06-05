@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
-import { BotService } from 'src/bot/bot.service';
 import { PrismaService } from './prisma.service';
+import { BotModule } from '../bot/bot.module';
 
 @Module({
 	providers: [PrismaService],
 	exports: [PrismaService],
-	imports: [BotService],
+	imports: [BotModule],
 })
 export class PrismaModule { }
