@@ -1,4 +1,4 @@
-import { forwardRef, HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, forwardRef, HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { Account, Infraction, InfractionType, Permission } from '@prisma/client';
 import ms from 'ms';
 import { EmbedOptions } from 'eris';
@@ -11,7 +11,7 @@ import { ListInfractionDto } from './dto/list-infraction.dto';
 
 @Injectable()
 export class InfractionsService {
-	constructor(private db: PrismaService, private bot: BotService, @Inject(forwardRef(() => AccountsService)) private accountsService: AccountsService) {}
+	constructor(private db: PrismaService, private bot: BotService, @Inject(forwardRef(() => AccountsService)) private accountsService: AccountsService) { }
 
 	async create(
 		target: Account | string,
@@ -68,7 +68,7 @@ export class InfractionsService {
 	}
 
 	validate(target: Account, mod: Account, infractionType: InfractionType, reason?: string, duration?: number) {
-		if (target.permissions.includes(Permission.ADMINISTRATOR) && mod.username !== 'SYSTEM') throw new HttpException('You cannot warn administrator accounts.', HttpStatus.FORBIDDEN);
+		if (target.permissions.includes(Permission.ADMINISTRATOR) && mod.username !== 'SYSTEM') throw new ForbiddenException('You may not warn administrator accounts.');
 		const validateCondition = (condition: boolean, [errorMessage, statusCode]: [string, HttpStatus]) => {
 			if (condition) throw new HttpException(errorMessage, statusCode);
 		};
@@ -111,11 +111,11 @@ export class InfractionsService {
 				disallowDuration();
 				break;
 
-			default: throw new HttpException('Please supply a valid infraction type.', HttpStatus.BAD_REQUEST);
+			default: throw new BadRequestException('Please supply a valid infraction type.');
 		}
 	}
 
-	async log(target: Account, mod: Account, infraction: Infraction, reason?: string, expiration?: Date ) {
+	async log(target: Account, mod: Account, infraction: Infraction, reason?: string, expiration?: Date) {
 		const { title, color } = InfractionsInfo[infraction.type];
 
 		const embed: EmbedOptions = {

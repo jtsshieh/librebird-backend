@@ -1,4 +1,4 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ListPostDto } from 'src/api/lists/dto/list-post.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
@@ -13,9 +13,9 @@ export class ListsService {
 
 	async post(body: ListPostDto) {
 		const list = await this.db.list.findFirst({ where: { address: body.list }, include: { owner: true } });
-		if (!list) throw new HttpException('Please specify a valid list.', HttpStatus.NOT_FOUND);
-		if (!list.active) throw new HttpException('The queried list is not active.', HttpStatus.FORBIDDEN);
-		if (!list.memberAddresses.includes(body.sender)) throw new HttpException('The sender is not a member of this list.', HttpStatus.FORBIDDEN);
+		if (!list) throw new NotFoundException('Please specify a valid list.');
+		if (!list.active) throw new NotFoundException('The queried list is not active.');
+		if (!list.memberAddresses.includes(body.sender)) throw new NotFoundException('The sender is not a member of this list.');
 
 		const transport = createTransport({ auth: { user: list.address } });
 
