@@ -15,9 +15,10 @@ export class HttpThrottlerGuard extends ThrottlerGuard {
 
 			response.header('X-Ratelimit-Limit', limit.toString());
 			response.header('X-Ratelimit-Remaining', (limit - ttls.length).toString());
-			const startedAt = ttls[0];
+			const [startedAt] = ttls;
 			const last = ttls[ttls.length - 1];
-			const within = Math.round((startedAt - last) / 1e3);
+			const processingTime = Date.now() - last;
+			const within = Math.round((startedAt - last - processingTime) / 1e3);
 			const retryAfter = ttl - within;
 			response.header('X-Ratelimit-Retry-After', retryAfter.toString());
 
