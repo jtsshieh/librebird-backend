@@ -1,4 +1,4 @@
-import { Body, Controller, Headers, HttpStatus, Post, HttpException } from '@nestjs/common';
+import { Body, Controller, Headers, Post, UnauthorizedException } from '@nestjs/common';
 import { ListPostDto } from 'src/api/lists/dto/list-post.dto';
 import { ListsService } from './lists.service';
 
@@ -8,7 +8,7 @@ export class ListsController {
 
 	@Post('message')
 	async post(@Headers('Authorization') token: string, @Body() post: ListPostDto) {
-		if (token !== this.service.token) throw new HttpException('Please provide a valid authentication token.', HttpStatus.UNAUTHORIZED);
+		if (token !== this.service.token) throw new UnauthorizedException('Please provide a valid authentication token.');
 
 		await this.service.post(post);
 	}
