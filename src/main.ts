@@ -1,4 +1,4 @@
-import { NestFactory } from '@nestjs/core';
+import { NestContainer, NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import cookieParser from 'cookie-parser';
 import { NestExpressApplication } from '@nestjs/platform-express';

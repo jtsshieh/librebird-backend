@@ -3,7 +3,7 @@ import { BotService } from './bot.service';
 import { BotConfig } from './bot.config';
 
 @Module({
-	providers: [BotService, BotConfig],
-	exports: [BotService, BotConfig],
+	providers: [BotConfig, BotService],
+	exports: [BotConfig, BotService],
 })
 export class BotModule { }
