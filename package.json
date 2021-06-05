@@ -32,6 +32,7 @@
 		"cookie-parser": "^1.4.5",
 		"discord-oauth2": "^2.6.0",
 		"eris": "^0.15.1",
+		"helmet": "^4.6.0",
 		"js-yaml": "^3.14.1",
 		"ms": "^2.1.2",
 		"nodemailer": "^6.6.0",
