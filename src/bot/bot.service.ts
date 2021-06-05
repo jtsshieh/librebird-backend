@@ -7,13 +7,15 @@ export class BotService extends Client implements OnModuleInit {
 	private logger = new Logger(BotService.name);
 
 	constructor(private readonly config: ConfigService) {
-		super();
+		super({ ws: { intents: ['GUILDS', 'GUILD_MEMBERS', 'GUILD_PRESENCES'] } });
 	}
 
 	onModuleInit() {
 		return new Promise<void>((res) => {
 			this.once('ready', () => {
-				this.logger.log('Bot is connected and ready');
+				this.logger.log(`Librebird is now connected to the Discord gateway as ${this.user.tag}.`);
+				this.logger.debug(`Users: ${this.users.cache.size}`);
+				this.logger.debug(`Guilds: ${this.guilds.cache.size}`);
 				res();
 			});
 
