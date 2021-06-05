@@ -79,17 +79,14 @@ export class InfractionsService {
 			case InfractionType.GENERIC:
 				break;
 			case InfractionType.LOCK:
-				validateCondition(target.locked, ['This account is already locked.', HttpStatus.FORBIDDEN] );
 				validateCondition(duration < ms('12h'), ['You may not lock accounts for under the duration of 12 hours.', HttpStatus.FORBIDDEN]);
 				break;
 
 			case InfractionType.UNLOCK:
-				validateCondition(!target.locked, ['This account is not locked.', HttpStatus.FORBIDDEN]);
 				disallowDuration();
 				break;
 
 			case InfractionType.FREEZE:
-				validateCondition(target.locked, ['This account is already locked.', HttpStatus.FORBIDDEN]);
 				break;
 
 			case InfractionType.CREATE:
@@ -97,7 +94,6 @@ export class InfractionsService {
 				break;
 
 			case InfractionType.DELETE:
-				validateCondition(!target.active, ['This account is not active.', HttpStatus.FORBIDDEN]);
 				disallowDuration();
 				break;
 
@@ -108,12 +104,10 @@ export class InfractionsService {
 
 			case InfractionType.BAN:
 				validateCondition(!reason, ['You must include a reason when banning accounts.', HttpStatus.FORBIDDEN]);
-				validateCondition(target.banned, ['This account is already banned.', HttpStatus.FORBIDDEN]);
 				validateCondition(duration < ms('7d'), ['You may not lock accounts for under the duration of 1 week.', HttpStatus.FORBIDDEN]);
 				break;
 
 			case InfractionType.UNBAN:
-				validateCondition(!target.banned, ['This account is not banned.', HttpStatus.FORBIDDEN]);
 				disallowDuration();
 				break;
 
