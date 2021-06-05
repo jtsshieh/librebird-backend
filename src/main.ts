@@ -2,8 +2,9 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import cookieParser from 'cookie-parser';
 import { NestExpressApplication } from '@nestjs/platform-express';
-import { HttpException, HttpStatus, ValidationPipe } from '@nestjs/common';
+import { BadRequestException, ValidationPipe } from '@nestjs/common';
 import { HttpExceptionFilter } from './exceptions/exception.filter';
+import helmet from 'helmet';
 
 (async () => {
 	await import('./exceptions/process.exceptions');
@@ -12,6 +13,13 @@ import { HttpExceptionFilter } from './exceptions/exception.filter';
 
 	app.set('trust proxy', 'loopback');
 	app.enableCors();
+	app.use(helmet({
+		contentSecurityPolicy: true,
+		hidePoweredBy: true,
+		xssFilter: true,
+		referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+		noSniff: true,
+	}));
 	app.use(cookieParser());
 	app.useGlobalFilters(new HttpExceptionFilter());
 	app.useGlobalPipes(new ValidationPipe({
@@ -26,10 +34,10 @@ import { HttpExceptionFilter } from './exceptions/exception.filter';
 				}
 			}
 
-			return new HttpException({
+			return new BadRequestException({
 				message: 'Please verify the validity of your request payload.',
 				errors: constraints,
-			}, HttpStatus.BAD_REQUEST);
+			});
 		},
 	}));
 

@@ -7,7 +7,7 @@ import { JwtPayload } from '../jwt-payload.interface';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
-	constructor(config: ConfigService, private readonly accounts: AccountsService) {
+	constructor(readonly config: ConfigService, private readonly accounts: AccountsService) {
 		super({
 			jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
 			ignoreExpiration: false,
@@ -17,7 +17,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 
 	async validate(payload: JwtPayload) {
 		const user = await this.accounts.find(payload.sub);
-		if (!user) throw new UnauthorizedException('You are not authorized to access this endpoint.');
+		if (!user) throw new UnauthorizedException('You are missing the required authorization to access this endpoint.');
 		return user;
 	}
 }

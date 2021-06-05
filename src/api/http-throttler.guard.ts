@@ -6,6 +6,7 @@ export class HttpThrottlerGuard extends ThrottlerGuard {
 	async handleRequest(context: ExecutionContext, limit: number, ttl: number) {
 		const request = context.switchToHttp().getRequest<Request>();
 		const { ip } = request;
+		if (['127.0.0.1', 'localhost'.includes(ip)]) return true;
 
 		const ttls = await this.storageService.getRecord(ip);
 

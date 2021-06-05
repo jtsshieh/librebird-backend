@@ -2,8 +2,8 @@ import {
 	Body,
 	Controller,
 	Delete,
+	ForbiddenException,
 	Get,
-	HttpException, HttpStatus,
 	Param,
 	Patch,
 	Post,
@@ -19,7 +19,7 @@ import { ListInfractionDto } from './dto/list-infraction.dto';
 
 @Controller('infractions')
 export class InfractionsController {
-	constructor(private infractionsService: InfractionsService) {}
+	constructor(private infractionsService: InfractionsService) { }
 
 	@Post('')
 	@Auth(Permission.ADMINISTRATOR)
@@ -32,7 +32,7 @@ export class InfractionsController {
 	@Auth()
 	list(@User() user: Account, @Query() listInfractionDto: ListInfractionDto) {
 		if (listInfractionDto.targetId) {
-			if (!user.permissions.includes(Permission.ADMINISTRATOR)) throw new HttpException('You need to be an administrator to view other people\'s infractions', HttpStatus.UNAUTHORIZED);
+			if (!user.permissions.some((permission) => ([Permission.ADMINISTRATOR, Permission.MANAGE_ACCOUNTS] as string[]).includes(permission))) throw new ForbiddenException('You don\'t have the required permission to view others\' infractions.');
 		} else {
 			listInfractionDto.targetId = user.id;
 		}
