@@ -2,7 +2,7 @@ import { Logger, OnApplicationBootstrap } from '@nestjs/common';
 import ms from 'ms';
 
 export abstract class Interval implements OnApplicationBootstrap {
-	logger = new Logger(this.name);
+	logger = new Logger(Interval.name);
 
 	constructor(public name: string, public interval: number) { }
 
