@@ -1,11 +1,16 @@
 import { Permission } from '@prisma/client';
-import { ExecutionContext, Injectable } from '@nestjs/common';
+import { ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { Request } from 'express';
 import { AuthGuard } from '@nestjs/passport';
 
 @Injectable()
 export class JwtAuthGuard extends AuthGuard('jwt') {
+	private errors = {
+		unauthorized: 'You are missing the required permissions to access this endpoint.',
+		accountLocked: 'Your account is locked.',
+	};
+
 	constructor(private reflector: Reflector) {
 		super();
 	}
@@ -14,18 +19,18 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
 		const roles = this.reflector.get<Permission[]>('roles', context.getHandler());
 
 		if (!roles) return true;
-		if (!await super.canActivate(context)) return false;
+		await super.canActivate(context);
 
 		const request = context.switchToHttp().getRequest<Request>();
 		const account = request.user;
 
-		if (!account || (account.locked && !account.permissions.includes(Permission.ADMINISTRATOR))) return false;
+		if (account.locked && !account.permissions.includes(Permission.ADMINISTRATOR)) throw new UnauthorizedException(this.errors.accountLocked);
 		if (account.permissions.includes(Permission.ADMINISTRATOR)) return true;
 
-		if (roles.includes(Permission.ADMINISTRATOR)) return false;
-		if (roles.includes(Permission.MANAGE_ACCOUNTS) && !account.permissions.includes(Permission.MANAGE_ACCOUNTS)) return false;
-		if (roles.includes(Permission.MANAGE_DOMAINS) && !account.permissions.includes(Permission.MANAGE_DOMAINS)) return false;
-		if (roles.includes(Permission.MANAGE_MAILBOXES) && !account.permissions.includes(Permission.MANAGE_MAILBOXES)) return false;
+		if (roles.includes(Permission.ADMINISTRATOR)) throw new UnauthorizedException(this.errors.unauthorized);
+		if (roles.includes(Permission.MANAGE_ACCOUNTS) && !account.permissions.includes(Permission.MANAGE_ACCOUNTS)) throw new UnauthorizedException(this.errors.unauthorized);
+		if (roles.includes(Permission.MANAGE_DOMAINS) && !account.permissions.includes(Permission.MANAGE_DOMAINS)) throw new UnauthorizedException(this.errors.unauthorized);
+		if (roles.includes(Permission.MANAGE_MAILBOXES) && !account.permissions.includes(Permission.MANAGE_MAILBOXES)) throw new UnauthorizedException(this.errors.unauthorized);
 
 		return true;
 	}

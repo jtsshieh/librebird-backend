@@ -16,16 +16,6 @@ export class HttpExceptionFilter implements ExceptionFilter {
 					response.status(statusCode).send({ message: 'The requested endpoint was not found.' });
 					break;
 
-				case HttpStatus.FORBIDDEN:
-					response.status(statusCode).send({ message: 'You are missing the required permissions to access this endpoint.' });
-					break;
-
-				case HttpStatus.BAD_REQUEST: {
-					const { message, errors } = exception.getResponse() as Record<string, string | string[]>;
-					response.status(statusCode).send({ message, errors });
-					break;
-				}
-
 				case HttpStatus.INTERNAL_SERVER_ERROR:
 					response.status(statusCode).send({ message: 'An internal server error occurred. Please try again later.' });
 					break;
