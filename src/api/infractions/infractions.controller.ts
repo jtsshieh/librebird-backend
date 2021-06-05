@@ -15,6 +15,7 @@ import { Auth } from '../auth/decorators/auth.decorator';
 import { Account, Permission } from '@prisma/client';
 import { CreateInfractionDto } from './dto/create-infraction.dto';
 import { User } from '../auth/decorators/user.decorator';
+import { ListInfractionDto } from './dto/list-infraction.dto';
 
 @Controller('infractions')
 export class InfractionsController {
@@ -23,18 +24,20 @@ export class InfractionsController {
 	@Post('')
 	@Auth(Permission.ADMINISTRATOR)
 	create(@Body() createInfractionDto: CreateInfractionDto) {
-		const { target, mod, type, reason, duration } = createInfractionDto;
-		return this.infractionsService.create(target, mod, type, reason, duration);
+		const { targetId, modId, type, reason, duration } = createInfractionDto;
+		return this.infractionsService.create(targetId, modId, type, reason, duration);
 	}
 
 	@Get('')
 	@Auth()
-	list(@User() user: Account, @Query('account_id') accountId?: string) {
-		if (accountId) {
+	list(@User() user: Account, @Query() listInfractionDto: ListInfractionDto) {
+		if (listInfractionDto.targetId) {
 			if (!user.permissions.includes(Permission.ADMINISTRATOR)) throw new HttpException('You need to be an administrator to view other people\'s infractions', HttpStatus.UNAUTHORIZED);
-			return this.infractionsService.list(accountId);
+		} else {
+			listInfractionDto.targetId = user.id;
 		}
-		return this.infractionsService.list(user.id);
+
+		return this.infractionsService.list(listInfractionDto);
 	}
 
 	@Get(':id')

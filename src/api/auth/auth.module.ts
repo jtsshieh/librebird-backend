@@ -1,4 +1,4 @@
-import { forwardRef, Module } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import ms from 'ms';
@@ -24,7 +24,7 @@ import { DiscordStrategy } from './strategies/discord.strategy';
 		},
 	],
 	imports: [
-		forwardRef(() => AccountsModule),
+		AccountsModule,
 		PrismaModule,
 		PassportModule,
 		JwtModule.registerAsync({
