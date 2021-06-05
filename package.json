@@ -28,6 +28,7 @@
 		"bull": "^3.22.6",
 		"class-transformer": "^0.4.0",
 		"class-validator": "^0.13.1",
+		"cli-color": "^2.0.0",
 		"convert-size": "^1.1.5",
 		"cookie-parser": "^1.4.5",
 		"discord-oauth2": "^2.6.0",

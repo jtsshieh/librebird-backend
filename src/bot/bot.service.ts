@@ -4,7 +4,7 @@ import { Client } from 'discord.js';
 
 @Injectable()
 export class BotService extends Client implements OnModuleInit {
-	private logger = new Logger(BotService.name);
+	private logger = new Logger(BotService.name, true);
 
 	constructor(private readonly config: ConfigService) {
 		super({ ws: { intents: ['GUILDS', 'GUILD_MEMBERS', 'GUILD_PRESENCES'] } });

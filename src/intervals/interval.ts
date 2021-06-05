@@ -1,8 +1,10 @@
 import { Logger, OnApplicationBootstrap } from '@nestjs/common';
 import ms from 'ms';
+import { clc } from '@nestjs/common/utils/cli-colors.util';
 
 export abstract class Interval implements OnApplicationBootstrap {
-	logger = new Logger(Interval.name);
+	private logger = new Logger(Interval.name);
+	private startedAt: number;
 
 	constructor(public name: string, public interval: number) { }
 
@@ -15,15 +17,15 @@ export abstract class Interval implements OnApplicationBootstrap {
 
 	private async start() {
 		this.logger.log(`Initialising interval ${this.name}...`);
-		let startedAt = Date.now();
-		await this.execute();
-		this.logger.log(`Successfully executed interval ${this.name} which took ${ms(Date.now() - startedAt, { long: true })}.`);
 
-		setInterval(async () => {
-			startedAt = Date.now();
-			await this.execute();
-			this.logger.log(`Successfully executed interval ${this.name} which took ${ms(Date.now() - startedAt, { long: true })}.`);
-		}, this.interval);
+		await this.executeInterval();
+		setInterval(this.executeInterval, this.interval);
+	}
+
+	private async executeInterval() {
+		this.startedAt = Date.now();
+		await this.execute();
+		this.logger.log(`Successfully executed interval ${this.name} ${clc.yellow(`+${ms(Date.now() - this.startedAt)}`)}`);
 	}
 
 	abstract execute(): Promise<void> | void;
