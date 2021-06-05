@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import ms from 'ms';
+import ms from 'ms.macro';
 import { Interval } from 'src/intervals/interval';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { BotConfig } from '../../bot/bot.config';

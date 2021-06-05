@@ -1,6 +1,6 @@
 import { Permission } from '.prisma/client';
 import { Injectable } from '@nestjs/common';
-import ms from 'ms';
+import ms from 'ms.macro';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { Interval } from '../../intervals/interval';
 import { ConfigService } from '@nestjs/config';
