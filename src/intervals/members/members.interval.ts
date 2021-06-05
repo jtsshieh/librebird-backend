@@ -1,13 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import ms from 'ms';
 import { Interval } from 'src/intervals/interval';
-import { BotService } from 'src/bot/bot.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { BotConfig } from '../../bot/bot.config';
 
 @Injectable()
 export class MembersInterval extends Interval {
-	constructor(private readonly db: PrismaService, private readonly bot: BotService, private readonly botConfig: BotConfig) {
+	constructor(private readonly db: PrismaService, private readonly botConfig: BotConfig) {
 		super('members', ms('5m'));
 	}
 
