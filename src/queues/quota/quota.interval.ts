@@ -19,10 +19,10 @@ export class QuotaInterval extends Interval {
 	}
 
 	async execute() {
-		const accounts = (await this.db.account.findMany({
-			where: { locked: false, active: true },
+		const accounts = await this.db.account.findMany({
+			where: { locked: false, active: true, NOT: { permissions: { has: Permission.ADMINISTRATOR } } },
 			include: { domains: true, mailboxes: true },
-		})).filter((account) => !account.permissions.includes(Permission.ADMINISTRATOR));
+		});
 
 		for (const account of accounts) {
 			const job = await this.quotaQueue.add({
