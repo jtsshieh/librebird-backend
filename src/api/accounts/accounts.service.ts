@@ -17,18 +17,18 @@ export class AccountsService {
 	}
 
 	find(query: string, active = true) {
-		return this.db.account.findFirst({ where: { OR: [{ id: query, discordId: query }], active } });
+		return this.db.account.findFirst({ where: { OR: [{ id: query }, { discordId: query }], active } });
 	}
 
 	async create(username: string, discordId: string, email: string) {
-		let account = await this.db.account.findFirst({ where: { OR: [{ email }, { discordId }] } });
-		if (account) {
-			if (account.banned) throw new HttpException('An account linked to this Discord account or email address is banned.', HttpStatus.FORBIDDEN);
-			if (account.active) throw new HttpException('An account linked to this Discord account or email address already exists.', HttpStatus.FORBIDDEN);
+		const existingAccount = await this.db.account.findFirst({ where: { OR: [{ email }, { discordId }] } });
+		if (existingAccount) {
+			if (existingAccount.banned) throw new HttpException('An account linked to this Discord account or email address is banned.', HttpStatus.FORBIDDEN);
+			if (existingAccount.active) throw new HttpException('An account linked to this Discord account or email address already exists.', HttpStatus.FORBIDDEN);
 		}
 		if (username.toUpperCase() === 'SYSTEM') throw new HttpException('You cannot create an account with this name.', HttpStatus.FORBIDDEN);
 
-		account = await this.db.account.upsert({
+		const account = await this.db.account.upsert({
 			create: {
 				discordId,
 				email,
@@ -45,6 +45,8 @@ export class AccountsService {
 	}
 
 	async delete(account: Account, mod: Account | string, reason?: string) {
+		if (!account.active) throw new HttpException('This account is not active.', HttpStatus.FORBIDDEN);
+
 		const infraction = await this.infractionsService.create(account, mod, InfractionType.DELETE, reason);
 
 		await this.db.account.update({ where: { id: account.id }, data: { active: false } });
@@ -69,6 +71,7 @@ export class AccountsService {
 	}
 
 	async lock(account: Account, mod: Account | string, reason: string, freeze = false, duration?: number) {
+		if (account.locked) throw new HttpException('This account is already locked.', HttpStatus.FORBIDDEN);
 		const infraction = await this.infractionsService.create(account, mod, freeze ? InfractionType.FREEZE : InfractionType.LOCK, reason, duration);
 
 		await this.db.account.update({ where: { id: account.id }, data: { locked: true } });
@@ -86,6 +89,8 @@ export class AccountsService {
 	}
 
 	async unlock(account: Account, mod: Account | string, reason: string) {
+		if (!account.locked) throw new HttpException('This account is not locked.', HttpStatus.FORBIDDEN);
+
 		const infraction = await this.infractionsService.create(account, mod, InfractionType.UNLOCK, reason);
 
 		await this.db.account.update({ where: { id: account.id }, data: { locked: false } });

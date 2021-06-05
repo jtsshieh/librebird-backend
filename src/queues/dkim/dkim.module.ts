@@ -9,8 +9,7 @@ import { DKIMService } from './dkim.service';
 		BullModule.registerQueue({
 			name: 'dkim',
 			processors: [join(__dirname, 'dkim.processor.js')],
-		},
-		),
+		}),
 	],
 	exports: [DKIMService],
 })

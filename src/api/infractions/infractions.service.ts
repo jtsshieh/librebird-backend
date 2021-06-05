@@ -7,6 +7,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { InfractionsInfo } from './infractions-info.constants';
 import { AccountsService } from '../accounts/accounts.service';
 import { UpdateInfractionDto } from './dto/update-infraction.dto';
+import { ListInfractionDto } from './dto/list-infraction.dto';
 
 @Injectable()
 export class InfractionsService {
@@ -36,13 +37,22 @@ export class InfractionsService {
 			},
 		});
 
-		await this.log(resolvedTarget, resolvedMod, infraction, reason, duration);
+		await this.log(resolvedTarget, resolvedMod, infraction, reason, infraction.expiryDate);
 
 		return infraction;
 	}
 
-	list(accountId: string) {
-		return this.db.infraction.findMany({ where: { targetId: accountId } });
+	list(listInfractionDto: ListInfractionDto) {
+		const { targetId, modId, type, issuedBefore, issuedAfter, expiresBefore, expiresAfter } = listInfractionDto;
+		return this.db.infraction.findMany({
+			where: {
+				targetId,
+				modId,
+				type,
+				issuedAt: { lt: issuedBefore, gt: issuedAfter },
+				expiryDate: { lt: expiresBefore, gt: expiresAfter },
+			},
+		});
 	}
 
 	get(infractionId: string) {
@@ -69,17 +79,14 @@ export class InfractionsService {
 			case InfractionType.GENERIC:
 				break;
 			case InfractionType.LOCK:
-				validateCondition(target.locked, ['This account is already locked.', HttpStatus.FORBIDDEN] );
 				validateCondition(duration < ms('12h'), ['You may not lock accounts for under the duration of 12 hours.', HttpStatus.FORBIDDEN]);
 				break;
 
 			case InfractionType.UNLOCK:
-				validateCondition(!target.locked, ['This account is not locked.', HttpStatus.FORBIDDEN]);
 				disallowDuration();
 				break;
 
 			case InfractionType.FREEZE:
-				validateCondition(target.locked, ['This account is already locked.', HttpStatus.FORBIDDEN]);
 				break;
 
 			case InfractionType.CREATE:
@@ -87,7 +94,6 @@ export class InfractionsService {
 				break;
 
 			case InfractionType.DELETE:
-				validateCondition(!target.active, ['This account is not active.', HttpStatus.FORBIDDEN]);
 				disallowDuration();
 				break;
 
@@ -98,12 +104,10 @@ export class InfractionsService {
 
 			case InfractionType.BAN:
 				validateCondition(!reason, ['You must include a reason when banning accounts.', HttpStatus.FORBIDDEN]);
-				validateCondition(target.banned, ['This account is already banned.', HttpStatus.FORBIDDEN]);
 				validateCondition(duration < ms('7d'), ['You may not lock accounts for under the duration of 1 week.', HttpStatus.FORBIDDEN]);
 				break;
 
 			case InfractionType.UNBAN:
-				validateCondition(!target.banned, ['This account is not banned.', HttpStatus.FORBIDDEN]);
 				disallowDuration();
 				break;
 
@@ -111,7 +115,7 @@ export class InfractionsService {
 		}
 	}
 
-	async log(target: Account, mod: Account, infraction: Infraction, reason?: string, duration?: number ) {
+	async log(target: Account, mod: Account, infraction: Infraction, reason?: string, expiration?: Date ) {
 		const { title, color } = InfractionsInfo[infraction.type];
 
 		const embed: EmbedOptions = {
@@ -132,8 +136,8 @@ export class InfractionsService {
 			],
 			footer: { text: infraction.id },
 		};
-		if (duration || reason) embed.fields.push({ name: '\u200B', value: '\u200B' });
-		if (duration) embed.fields.push({ name: 'Duration', value: `${ms(duration, { long: true })} (expires at ${new Date(Date.now() + duration).toUTCString()})`, inline: true });
+		if (expiration || reason) embed.fields.push({ name: '\u200B', value: '\u200B' });
+		if (expiration) embed.fields.push({ name: 'Duration', value: `${ms(expiration.getTime() - Date.now(), { long: true })} (expires at ${expiration.toUTCString()})`, inline: true });
 		if (reason) embed.fields.push({ name: 'Reason', value: reason, inline: true });
 
 		await this.bot.createMessage(this.bot.channels.actions, { embed }).catch();

@@ -27,6 +27,7 @@ import helmet from 'helmet';
 	app.useGlobalFilters(new HttpExceptionFilter());
 	app.useGlobalPipes(new ValidationPipe({
 		whitelist: true,
+		transform: true,
 		exceptionFactory: (errors) => {
 			const constraints: string[] = [];
 			for (const error of errors) {

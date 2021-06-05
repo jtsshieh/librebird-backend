@@ -14,6 +14,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
 import { InfractionsModule } from './api/infractions/infractions.module';
 import { HttpThrottlerGuard } from './api/http-throttler.guard';
+import { PrismaSeederModule } from './prisma/seeder/prisma-seeder.module';
 
 @Module({
 	imports: [
@@ -32,6 +33,9 @@ import { HttpThrottlerGuard } from './api/http-throttler.guard';
 			ttl: 60,
 			limit: 15,
 		}),
+
+		PrismaSeederModule,
+
 		AccountsModule,
 		InfractionsModule,
 		AuthModule,
