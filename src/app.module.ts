@@ -14,7 +14,6 @@ import { PrismaSeederModule } from './prisma/seeder/prisma-seeder.module';
 import { validate } from 'class-validator';
 import { ConfigSchema } from './config.schema';
 import { plainToClass } from 'class-transformer';
-import { BotModule } from './bot/bot.module';
 import { ApiModule } from './api/api.module';
 
 @Module({
