@@ -23,8 +23,8 @@ export class InfractionsController {
 
 	@Post('')
 	@Auth(Permission.ADMINISTRATOR)
-	create(@Body() createInfractionDto: CreateInfractionDto) {
-		const { targetId, modId, type, reason, duration } = createInfractionDto;
+	create(@Body() body: CreateInfractionDto) {
+		const { targetId, modId, type, reason, duration } = body;
 		return this.infractions.create(targetId, modId, type, reason, duration);
 	}
 

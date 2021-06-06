@@ -30,7 +30,7 @@ export class InfractionsService {
 		const infraction = await this.db.infraction.create({
 			data: {
 				targetId: target.id,
-				modId: target.id,
+				modId: mod.id,
 				type,
 				expiryDate: duration && new Date(Date.now() + duration),
 				reason,
