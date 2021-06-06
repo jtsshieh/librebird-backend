@@ -3,19 +3,19 @@ import ms from 'ms';
 import { Interval } from 'src/intervals/interval';
 import { BotService } from 'src/bot/bot.service';
 import { PrismaService } from 'src/prisma/prisma.service';
-import { BotConfig } from '../../bot/bot.config';
+import { BotSettings } from '../../bot/bot.settings';
 
 @Injectable()
 export class MembersInterval extends Interval {
-	constructor(private readonly db: PrismaService, private readonly bot: BotService, private readonly botConfig: BotConfig) {
+	constructor(private readonly db: PrismaService, private readonly bot: BotService, private readonly botSettings: BotSettings) {
 		super('members', ms('5m'));
 	}
 
 	async execute() {
 		const accountHolders = await this.db.account.findMany({ where: { active: true, username: { not: 'SYSTEM' } } });
 
-		const guild = await this.bot.guilds.fetch(this.botConfig.guild);
-		const role = await guild.roles.fetch(this.botConfig.roles.user);
+		const guild = await this.bot.guilds.fetch(this.botSettings.guild);
+		const role = await guild.roles.fetch(this.botSettings.roles.user);
 		if (!role) throw new Error('Unable to find users role.');
 		await guild.members.fetch();
 

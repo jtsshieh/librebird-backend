@@ -1,25 +1,22 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { Client } from 'discord.js';
+import { BotSettings } from './bot.settings';
 
 @Injectable()
 export class BotService extends Client implements OnModuleInit {
-	private logger = new Logger(BotService.name);
+	readonly logger = new Logger(BotService.name);
 
-	constructor(private readonly config: ConfigService) {
+	constructor(public readonly config: BotSettings) {
 		super({ ws: { intents: ['GUILDS', 'GUILD_MEMBERS', 'GUILD_PRESENCES'] } });
 	}
 
 	onModuleInit() {
 		return new Promise<void>((res) => {
 			this.once('ready', () => {
-				this.logger.log(`Librebird is now connected to the Discord gateway as ${this.user.tag}.`);
-				this.logger.debug(`Users: ${this.users.cache.size}`);
-				this.logger.debug(`Guilds: ${this.guilds.cache.size}`);
 				res();
 			});
 
-			this.login(this.config.get('bot.token'));
+			this.login(this.config.token);
 		});
 	}
 }

@@ -1,7 +1,7 @@
-import { Logger, OnApplicationBootstrap } from '@nestjs/common';
+import { Logger } from '@nestjs/common';
 import ms from 'ms';
 
-export abstract class Interval implements OnApplicationBootstrap {
+export abstract class Interval {
 	logger = new Logger(this.name);
 
 	constructor(public name: string, public interval: number) { }
