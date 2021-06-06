@@ -1,18 +1,18 @@
 import { BadRequestException, ForbiddenException, forwardRef, HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { Account, Infraction, InfractionType, Permission } from '@prisma/client';
-import ms from 'ms';
+import msm from 'ms.macro';
 import { BotService } from '../../bot/bot.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { InfractionsInfo } from './infractions-info.constants';
-import { AccountsService } from '../accounts/accounts.service';
 import { UpdateInfractionDto } from './dto/update-infraction.dto';
 import { ListInfractionDto } from './dto/list-infraction.dto';
 import { MessageEmbed } from 'discord.js';
-import { BotSettings } from '../../bot/bot.settings';
+import ms from 'ms';
+import { AccountsService } from '../accounts/accounts.service';
 
 @Injectable()
 export class InfractionsService {
-	constructor(private db: PrismaService, private bot: BotService, @Inject(forwardRef(() => AccountsService)) private accountsService: AccountsService, private botSettings: BotSettings) { }
+	constructor(private db: PrismaService, private bot: BotService, @Inject(forwardRef(() => AccountsService)) private accounts: AccountsService) { }
 
 	async create(
 		target: Account | string,
@@ -21,24 +21,23 @@ export class InfractionsService {
 		reason?: string,
 		duration?: number,
 	) {
-		const resolvedTarget = await this.accountsService.resolve(target);
-		const resolvedMod = await this.accountsService.resolve(mod);
+		if (typeof target === 'string') target = await this.accounts.find(target);
+		if (!target) throw new Error('Unable to resolve supplied account.');
+		if (typeof mod === 'string') mod = await this.accounts.find(mod);
+		if (!mod) throw new Error('Unable to resolve supplied moderator.');
 
-		if (!resolvedTarget) throw new Error('Unable to resolve supplied account.');
-		if (!resolvedMod) throw new Error('Unable to resolve supplied moderator.');
-
-		this.validate(resolvedTarget, resolvedMod, type, reason, duration);
+		this.validate(target, mod, type, reason, duration);
 		const infraction = await this.db.infraction.create({
 			data: {
-				targetId: resolvedTarget.id,
-				modId: resolvedMod.id,
+				targetId: target.id,
+				modId: target.id,
 				type,
 				expiryDate: duration && new Date(Date.now() + duration),
 				reason,
 			},
 		});
 
-		await this.log(resolvedTarget, resolvedMod, infraction, reason, infraction.expiryDate);
+		await this.log(target, target, infraction, reason, infraction.expiryDate);
 
 		return infraction;
 	}
@@ -80,7 +79,7 @@ export class InfractionsService {
 			case InfractionType.GENERIC:
 				break;
 			case InfractionType.LOCK:
-				validateCondition(duration < ms('12h'), ['You may not lock accounts for under the duration of 12 hours.', HttpStatus.FORBIDDEN]);
+				validateCondition(duration < msm('12h'), ['You may not lock accounts for under the duration of 12 hours.', HttpStatus.FORBIDDEN]);
 				break;
 
 			case InfractionType.UNLOCK:
@@ -105,7 +104,7 @@ export class InfractionsService {
 
 			case InfractionType.BAN:
 				validateCondition(!reason, ['You must include a reason when banning accounts.', HttpStatus.FORBIDDEN]);
-				validateCondition(duration < ms('7d'), ['You may not lock accounts for under the duration of 1 week.', HttpStatus.FORBIDDEN]);
+				validateCondition(duration < msm('7d'), ['You may not lock accounts for under the duration of 1 week.', HttpStatus.FORBIDDEN]);
 				break;
 
 			case InfractionType.UNBAN:
@@ -116,7 +115,7 @@ export class InfractionsService {
 		}
 	}
 
-	async log(target: Account, mod: Account, infraction: Infraction, reason?: string, expiration?: Date) {
+	private async log(target: Account, mod: Account, infraction: Infraction, reason?: string, expiration?: Date) {
 		const { title, color } = InfractionsInfo[infraction.type];
 
 		const embed = new MessageEmbed()
@@ -131,8 +130,8 @@ export class InfractionsService {
 		if (expiration) embed.addField('Duration', `${ms(expiration.getTime() - Date.now(), { long: true })} (expires at ${expiration.toUTCString()})`, true);
 		if (reason) embed.addField('Reason', reason, true);
 
-		const actionChannel = await this.bot.channels.resolve(this.botSettings.channels.actions);
-		if (actionChannel.isText()) actionChannel.send(embed);
+		const channel = this.bot.settings.channels.actions;
+		await channel.send(embed);
 
 		await this.bot.users.resolve(target.discordId).send(embed);
 	}

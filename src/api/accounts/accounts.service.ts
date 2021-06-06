@@ -1,6 +1,5 @@
-import { Injectable, forwardRef, Inject, ForbiddenException } from '@nestjs/common';
+import { Injectable, ForbiddenException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-import { BotService } from '../../bot/bot.service';
 import { InfractionType, Account } from '@prisma/client';
 import { rmdir, unlink } from 'fs/promises';
 import { Queue } from 'bull';
@@ -12,7 +11,7 @@ import { InfractionsService } from '../infractions/infractions.service';
 export class AccountsService {
 	private dkimQueue: Queue<DKIMJob>;
 
-	constructor(private db: PrismaService, private bot: BotService, dkimService: DKIMService, @Inject(forwardRef(() => InfractionsService)) private infractionsService: InfractionsService) {
+	constructor(private db: PrismaService, dkimService: DKIMService, private infractionsService: InfractionsService) {
 		this.dkimQueue = dkimService.queue;
 	}
 
@@ -103,12 +102,6 @@ export class AccountsService {
 		}
 
 		return infraction;
-	}
-
-	async resolve(account: Account | string): Promise<Account | false> {
-		if (typeof account === 'string') return await this.db.account.findFirst({ where: { OR: [{ username: account }, { id: account }, { email: account }] } });
-		if (!account || Array.isArray(account) || typeof account !== 'object') return false;
-		return account;
 	}
 
 	private generatePIN() {

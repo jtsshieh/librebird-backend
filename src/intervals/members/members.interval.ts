@@ -1,22 +1,21 @@
 import { Injectable } from '@nestjs/common';
-import ms from 'ms';
-import { Interval } from 'src/intervals/interval';
+import ms from 'ms.macro';
 import { BotService } from 'src/bot/bot.service';
+import { Interval } from 'src/intervals/interval';
 import { PrismaService } from 'src/prisma/prisma.service';
-import { BotSettings } from '../../bot/bot.settings';
 
 @Injectable()
 export class MembersInterval extends Interval {
-	constructor(private readonly db: PrismaService, private readonly bot: BotService, private readonly botSettings: BotSettings) {
+	constructor(private readonly db: PrismaService, private readonly bot: BotService) {
 		super('members', ms('5m'));
 	}
 
 	async execute() {
 		const accountHolders = await this.db.account.findMany({ where: { active: true, username: { not: 'SYSTEM' } } });
 
-		const guild = await this.bot.guilds.fetch(this.botSettings.guild);
-		const role = await guild.roles.fetch(this.botSettings.roles.user);
-		if (!role) throw new Error('Unable to find users role.');
+		const { guild } = this.bot.settings;
+		const role = this.bot.settings.roles.user;
+
 		await guild.members.fetch();
 
 		for (const accountHolder of accountHolders) {

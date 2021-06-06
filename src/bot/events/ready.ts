@@ -9,7 +9,8 @@ export class Ready extends Event {
 		this.signal = 'ready';
 	}
 
-	execute() {
+	async execute() {
+		await this.client.settings.initialize();
 		this.client.logger.log(`Connected to the Discord gateway as ${this.client.user.tag}.`);
 		this.client.logger.debug(`Users: ${this.client.users.cache.size}`);
 		this.client.logger.debug(`Guilds: ${this.client.guilds.cache.size}`);

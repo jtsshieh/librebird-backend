@@ -1,26 +1,36 @@
-import { Logger } from '@nestjs/common';
-import ms from 'ms';
+import { Logger, OnApplicationBootstrap } from '@nestjs/common';
+import { clc } from '@nestjs/common/utils/cli-colors.util';
 
-export abstract class Interval {
-	logger = new Logger(this.name);
+export abstract class Interval implements OnApplicationBootstrap {
+	readonly logger = new Logger(Interval.name);
 
 	constructor(public name: string, public interval: number) { }
 
-	async onApplicationBootstrap() {
-		await this.start();
+	onApplicationBootstrap() {
+		const initialize = async () => {
+			const startedAt = Date.now();
+
+			await this.start();
+			const remaining = Date.now() - startedAt;
+
+			if (remaining > this.interval) {
+				setTimeout(() => {
+					initialize();
+				}, remaining);
+			} else {
+				initialize();
+			}
+		};
+
+		initialize();
 	}
 
 	private async start() {
-		this.logger.log(`Initialising interval ${this.name}...`);
-		let startedAt = Date.now();
+		const startedAt = Date.now();
 		await this.execute();
-		this.logger.log(`Successfully executed interval ${this.name} which took ${ms(Date.now() - startedAt, { long: true })}.`);
+		const duration = Date.now() - startedAt;
 
-		setInterval(async () => {
-			startedAt = Date.now();
-			await this.execute();
-			this.logger.log(`Successfully executed interval ${this.name} which took ${ms(Date.now() - startedAt, { long: true })}.`);
-		}, this.interval);
+		console.log(`Successfully executed interval ${this.name}. ${clc.yellow(`+${duration} ms`)}`);
 	}
 
 	abstract execute(): Promise<void> | void;
