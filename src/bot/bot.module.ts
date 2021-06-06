@@ -1,9 +1,10 @@
 import { Module } from '@nestjs/common';
 import { BotService } from './bot.service';
-import { BotConfig } from './bot.config';
+import { BotSettings } from './bot.settings';
+import { Events } from './events';
 
 @Module({
-	providers: [BotService, BotConfig],
-	exports: [BotService, BotConfig],
+	providers: [BotService, BotSettings, ...Events.register()],
+	exports: [BotService, BotSettings],
 })
 export class BotModule { }

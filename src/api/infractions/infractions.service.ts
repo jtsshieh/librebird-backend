@@ -8,11 +8,11 @@ import { AccountsService } from '../accounts/accounts.service';
 import { UpdateInfractionDto } from './dto/update-infraction.dto';
 import { ListInfractionDto } from './dto/list-infraction.dto';
 import { MessageEmbed } from 'discord.js';
-import { BotConfig } from '../../bot/bot.config';
+import { BotSettings } from '../../bot/bot.settings';
 
 @Injectable()
 export class InfractionsService {
-	constructor(private db: PrismaService, private bot: BotService,	@Inject(forwardRef(() => AccountsService)) private accountsService: AccountsService, private botConfig: BotConfig) {}
+	constructor(private db: PrismaService, private bot: BotService, @Inject(forwardRef(() => AccountsService)) private accountsService: AccountsService, private botSettings: BotSettings) { }
 
 	async create(
 		target: Account | string,
@@ -127,13 +127,13 @@ export class InfractionsService {
 			.setFooter(infraction.id)
 			.setTimestamp();
 
-		if (expiration || reason) embed.addField('\u200B', '\u200B' );
-		if (expiration) embed.addField( 'Duration', `${ms(expiration.getTime() - Date.now(), { long: true })} (expires at ${expiration.toUTCString()})`, true );
-		if (reason) embed.addField( 'Reason', reason, true );
+		if (expiration || reason) embed.addField('\u200B', '\u200B');
+		if (expiration) embed.addField('Duration', `${ms(expiration.getTime() - Date.now(), { long: true })} (expires at ${expiration.toUTCString()})`, true);
+		if (reason) embed.addField('Reason', reason, true);
 
-		const actionChannel = await this.bot.channels.resolve(this.botConfig.channels.actions);
-		if (actionChannel.isText()) actionChannel.send( embed );
+		const actionChannel = await this.bot.channels.resolve(this.botSettings.channels.actions);
+		if (actionChannel.isText()) actionChannel.send(embed);
 
-		await this.bot.users.resolve(target.discordId).send(embed );
+		await this.bot.users.resolve(target.discordId).send(embed);
 	}
 }
