@@ -25,7 +25,6 @@
 		"@prisma/client": "^2.24.1",
 		"axios": "^0.21.1",
 		"bull": "^3.22.6",
-		"circular-dependency-plugin": "^5.2.2",
 		"class-transformer": "^0.4.0",
 		"class-validator": "^0.13.1",
 		"cli-color": "^2.0.0",
