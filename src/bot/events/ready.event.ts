@@ -1,7 +1,7 @@
 import { BotService } from '../bot.service';
 import { Event } from '../event';
 
-export default class ReadyEvent extends Event {
+export class ReadyEvent extends Event {
 	constructor(client: BotService) {
 		super(client);
 
