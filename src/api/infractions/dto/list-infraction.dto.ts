@@ -1,32 +1,32 @@
-import { IsDateString, IsIn, IsOptional, IsString } from 'class-validator';
+import { IsIn, IsISO8601, IsOptional, IsString } from 'class-validator';
 import { InfractionType } from '@prisma/client';
 
 export class ListInfractionDto {
 	@IsString()
 	@IsOptional()
-	targetId?: string;
+	target?: string;
 
 	@IsString()
 	@IsOptional()
-	modId?: string;
+	mod?: string;
 
 	@IsIn(Object.keys(InfractionType))
 	@IsOptional()
 	type?: InfractionType;
 
-	@IsDateString()
+	@IsISO8601()
 	@IsOptional()
 	issuedBefore?: string;
 
-	@IsDateString()
+	@IsISO8601()
 	@IsOptional()
 	issuedAfter?: string;
 
-	@IsDateString()
+	@IsISO8601()
 	@IsOptional()
 	expiresBefore?: string;
 
-	@IsDateString()
+	@IsISO8601()
 	@IsOptional()
 	expiresAfter?: string;
 }
