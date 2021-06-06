@@ -30,7 +30,7 @@ export class InfractionsService {
 		const infraction = await this.db.infraction.create({
 			data: {
 				targetId: target.id,
-				modId: target.id,
+				modId: mod.id,
 				type,
 				expiryDate: duration && new Date(Date.now() + duration),
 				reason,
@@ -42,12 +42,12 @@ export class InfractionsService {
 		return infraction;
 	}
 
-	list(listInfractionDto: ListInfractionDto) {
-		const { targetId, modId, type, issuedBefore, issuedAfter, expiresBefore, expiresAfter } = listInfractionDto;
+	list(body: ListInfractionDto) {
+		const { target, mod, type, issuedBefore, issuedAfter, expiresBefore, expiresAfter } = body;
 		return this.db.infraction.findMany({
 			where: {
-				targetId,
-				modId,
+				targetId: target,
+				modId: mod,
 				type,
 				issuedAt: { lt: issuedBefore, gt: issuedAfter },
 				expiryDate: { lt: expiresBefore, gt: expiresAfter },
@@ -55,16 +55,16 @@ export class InfractionsService {
 		});
 	}
 
-	get(infractionId: string) {
-		return this.db.infraction.findUnique({ where: { id: infractionId } });
+	get(id: string) {
+		return this.db.infraction.findUnique({ where: { id } });
 	}
 
-	update(infractionId: string, updateInfractionDto: UpdateInfractionDto) {
-		return this.db.infraction.update({ where: { id: infractionId }, data: updateInfractionDto });
+	update(id: string, body: UpdateInfractionDto) {
+		return this.db.infraction.update({ where: { id }, data: body });
 	}
 
-	async delete(infractionId: string) {
-		await this.db.infraction.delete({ where: { id: infractionId } });
+	async delete(id: string) {
+		await this.db.infraction.delete({ where: { id } });
 	}
 
 	validate(target: Account, mod: Account, infractionType: InfractionType, reason?: string, duration?: number) {
@@ -133,6 +133,6 @@ export class InfractionsService {
 		const channel = this.bot.settings.channels.actions;
 		await channel.send(embed);
 
-		await this.bot.users.resolve(target.discordId).send(embed);
+		(await this.bot.users.fetch(target.discordId))?.send(embed).catch();
 	}
 }
