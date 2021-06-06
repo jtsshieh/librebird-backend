@@ -2,7 +2,7 @@ import { Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { clc } from '@nestjs/common/utils/cli-colors.util';
 
 export abstract class Interval implements OnApplicationBootstrap {
-	readonly logger = new Logger(Interval.name);
+	readonly logger = new Logger(this.name);
 
 	constructor(public name: string, public interval: number) { }
 
@@ -11,12 +11,12 @@ export abstract class Interval implements OnApplicationBootstrap {
 			const startedAt = Date.now();
 
 			await this.start();
-			const remaining = Date.now() - startedAt;
+			const duration = Date.now() - startedAt;
 
-			if (remaining > this.interval) {
+			if (duration < this.interval) {
 				setTimeout(() => {
 					initialize();
-				}, remaining);
+				}, this.interval - duration);
 			} else {
 				initialize();
 			}
@@ -27,10 +27,14 @@ export abstract class Interval implements OnApplicationBootstrap {
 
 	private async start() {
 		const startedAt = Date.now();
-		await this.execute();
-		const duration = Date.now() - startedAt;
 
-		console.log(`Successfully executed interval ${this.name}. ${clc.yellow(`+${duration} ms`)}`);
+		try {
+			await this.execute();
+			const duration = Date.now() - startedAt;
+			this.logger.log(`Successfully executed ${this.name}. ${clc.yellow(`+${duration} ms`)}`);
+		} catch (error) {
+			this.logger.error(error);
+		}
 	}
 
 	abstract execute(): Promise<void> | void;
