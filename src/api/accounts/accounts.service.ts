@@ -1,4 +1,4 @@
-import { Injectable, forwardRef, Inject, ForbiddenException } from '@nestjs/common';
+import { Injectable, ForbiddenException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { BotService } from '../../bot/bot.service';
 import { InfractionType, Account } from '@prisma/client';
