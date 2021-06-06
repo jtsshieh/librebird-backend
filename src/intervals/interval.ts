@@ -19,11 +19,12 @@ export abstract class Interval implements OnApplicationBootstrap {
 		this.logger.log(`Initialising interval ${this.name}...`);
 
 		await this.executeInterval();
-		setInterval(this.executeInterval, this.interval);
+		setInterval(() => this.executeInterval(), this.interval);
 	}
 
 	private async executeInterval() {
 		this.startedAt = Date.now();
+		this.logger.debug(`Executing interval ${this.name}...`);
 		await this.execute();
 		this.logger.log(`Successfully executed interval ${this.name} ${clc.yellow(`+${ms(Date.now() - this.startedAt)}`)}`);
 	}
