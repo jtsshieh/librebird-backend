@@ -3,15 +3,15 @@ import { BotService } from './bot.service';
 
 @Injectable()
 export abstract class Event implements OnModuleInit {
-	listener: string;
+	listener: 'on' | 'once';
 
 	signal: string;
 
 	constructor(public client: BotService) { }
 
 	onModuleInit() {
-		this.client[this.listener](this.signal, () => {
-			this.execute();
+		this.client[this.listener](this.signal, (...args) => {
+			this.execute(...args);
 		});
 
 		this.client.logger.debug(`Event ${this.signal} bound.`);
@@ -21,5 +21,5 @@ export abstract class Event implements OnModuleInit {
 		});
 	}
 
-	abstract execute();
+	abstract execute(...args: any[]);
 }
