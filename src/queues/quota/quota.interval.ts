@@ -15,7 +15,7 @@ export class QuotaInterval extends Interval {
 	private quota = <number>(this.config.get('quota')) || 1e10;
 
 	constructor(private db: PrismaService, private config: ConfigService, private accounts: AccountsService, @InjectQueue('quota') private quotaQueue: Queue<QuotaJob>) {
-		super('quota', ms('10m'));
+		super(QuotaInterval.name, ms('10m'));
 	}
 
 	async execute() {

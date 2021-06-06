@@ -1,4 +1,3 @@
-import { forwardRef, Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { BotService } from './bot.service';
 import { Guild, Role, TextChannel } from 'discord.js';
@@ -7,7 +6,6 @@ import { BotChannels, BotRoles } from '../config.schema';
 type ChannelNames = keyof BotChannels;
 type RoleNames = keyof BotRoles;
 
-@Injectable()
 export class BotSettings {
 	guild: Guild;
 
@@ -17,7 +15,7 @@ export class BotSettings {
 
 	readonly token = this.config.get<string>('bot.token');
 
-	constructor(private readonly config: ConfigService, @Inject(forwardRef(() => BotService)) private readonly bot: BotService) { }
+	constructor(private readonly bot: BotService, private readonly config: ConfigService) { }
 
 	async initialize() {
 		const guildId = this.config.get<string>('bot.guild');

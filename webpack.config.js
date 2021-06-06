@@ -15,6 +15,13 @@ module.exports = (options) => {
 		const name = processor.split('/').pop().slice(0, -3);
 		newOptions.entry[name] = processor;
 	}
-	newOptions.module.rules[0].use.unshift({ loader: 'babel-loader', options: { plugins: ['macros', '@babel/plugin-transform-modules-commonjs'] } });
+	newOptions.module.rules[0].use.unshift({
+		loader: 'babel-loader', options: {
+			plugins: [
+				'macros',
+				'@babel/plugin-transform-modules-commonjs',
+			],
+		},
+	});
 	return newOptions;
 };

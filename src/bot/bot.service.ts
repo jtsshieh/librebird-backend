@@ -1,4 +1,5 @@
-import { forwardRef, Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Client } from 'discord.js';
 import { BotSettings } from './bot.settings';
 
@@ -6,8 +7,12 @@ import { BotSettings } from './bot.settings';
 export class BotService extends Client implements OnModuleInit {
 	readonly logger = new Logger(BotService.name, true);
 
-	constructor(@Inject(forwardRef(() => BotSettings)) public readonly settings: BotSettings) {
+	readonly settings: BotSettings;
+
+	constructor(config: ConfigService) {
 		super({ ws: { intents: ['GUILDS', 'GUILD_MEMBERS', 'GUILD_PRESENCES'] }, messageCacheMaxSize: 0 });
+
+		this.settings = new BotSettings(this, config);
 	}
 
 	onModuleInit() {
