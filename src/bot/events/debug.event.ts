@@ -1,0 +1,15 @@
+import { Event } from './event.base';
+import { BotService } from '../bot.service';
+
+export class DebugEvent extends Event {
+	constructor(client: BotService) {
+		super(client);
+
+		this.listener = 'on';
+		this.signal = 'debug';
+	}
+
+	execute(message: string) {
+		this.client.logger.debug(message);
+	}
+}
