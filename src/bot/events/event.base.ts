@@ -1,5 +1,5 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
-import { BotService } from './bot.service';
+import { BotService } from '../bot.service';
 
 @Injectable()
 export abstract class Event implements OnModuleInit {

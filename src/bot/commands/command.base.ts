@@ -1,4 +1,4 @@
-import { BotService } from './bot.service';
+import { BotService } from '../bot.service';
 
 export abstract class Command {
 	name: string;
