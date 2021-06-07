@@ -1,11 +1,10 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { BotService } from './bot.service';
-import importAll from 'import-all.macro';
-
-const events = Object.values(importAll.sync('./events/*.event.ts')).map((mod) => Object.values(mod)[0]);
+import { EventModule } from './events/event.module';
 
 @Module({
-	providers: [BotService, ...events],
+	imports: [forwardRef(() => EventModule)],
+	providers: [BotService],
 	exports: [BotService],
 })
 export class BotModule { }
