@@ -6,7 +6,7 @@ If you have discovered a security vulnerability within one of our software or ap
 
 # Disclosure
 
-Please do not share or disclose unfixed security vulnerabilities you've discovered.
+Please do not share or disclose unfixed security vulnerabilities you've discovered. Reports should only be accessed by authorized personnel from our team. Disclosing an unfixed security vulnerability may result in the abuse and exploitation of the vulnerability.
 
 # Eligibility
 
