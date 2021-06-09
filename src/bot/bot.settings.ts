@@ -1,7 +1,7 @@
 import { ConfigService } from '@nestjs/config';
 import { BotService } from './bot.service';
 import { Guild, Role, TextChannel } from 'discord.js';
-import { BotChannels, BotRoles } from '../config.schema';
+import { BotChannels, BotRoles } from '../config/config.schema';
 
 type ChannelNames = keyof BotChannels;
 type RoleNames = keyof BotRoles;
