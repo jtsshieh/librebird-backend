@@ -1,5 +1,5 @@
 import { ExecutionContext, HttpStatus } from '@nestjs/common';
-import { ThrottlerGuard } from '@nestjs/throttler';
+import { ThrottlerException, ThrottlerGuard } from '@nestjs/throttler';
 import { Request, Response } from 'express';
 
 export class HttpThrottlerGuard extends ThrottlerGuard {
@@ -21,8 +21,7 @@ export class HttpThrottlerGuard extends ThrottlerGuard {
 			const within = Math.round((startedAt - last - processingTime) / 1e3);
 			const retryAfter = ttl - within;
 			response.header('X-Ratelimit-Retry-After', retryAfter.toString());
-
-			response.status(HttpStatus.TOO_MANY_REQUESTS).send({ message: 'You are being ratelimited.' });
+			throw new ThrottlerException('You are being ratelimited.');
 		} else {
 			await this.storageService.addRecord(ip, ttl);
 			return true;

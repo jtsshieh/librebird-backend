@@ -48,7 +48,7 @@ export class AuthController {
 			.catch(() => {
 				throw new UnauthorizedException('Unable to fetch user information. Please provide new authentication credentials.');
 			});
-
+		if (!user.email) throw new ForbiddenException('There was no email on the discord account.');
 		if (!user.verified) throw new ForbiddenException('Your linked Discord account email address is unverified.');
 
 		const account = await this.accounts.create(onboardingDto.username, user.id, user.email);

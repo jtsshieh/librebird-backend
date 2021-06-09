@@ -24,5 +24,5 @@ export abstract class Event<T extends keyof ClientEvents> implements OnModuleIni
 		});
 	}
 
-	abstract execute(...args: ClientEvents[T]);
+	abstract execute(...args: ClientEvents[T]): unknown;
 }

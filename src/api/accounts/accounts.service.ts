@@ -12,7 +12,7 @@ export class AccountsService {
 	constructor(private readonly db: PrismaService, @InjectQueue('dkim') private readonly dkimQueue: Queue<DKIMJob>, private readonly infractions: InfractionsService) { }
 
 	find(query: string, active = true) {
-		return this.db.account.findFirst({ where: { OR: [{ id: query }, { discordId: query }], active } });
+		return this.db.account.findFirst({ where: { OR: [{ id: query }, { discordId: query }, { username: query }], active } });
 	}
 
 	async create(username: string, discordId: string, email: string) {
@@ -98,6 +98,11 @@ export class AccountsService {
 		}
 
 		return infraction;
+	}
+
+	async resolve(account: Account | string) {
+		if (typeof account === 'string') return await this.find(account);
+		return account;
 	}
 
 	private generatePIN() {

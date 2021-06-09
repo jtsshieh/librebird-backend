@@ -14,7 +14,7 @@ export class PingCommand extends Command {
 	}
 
 	async execute(message: Message) {
-		const latencies = {
+		const latencies: {api: number[]; ws: number; db: number[]} = {
 			api: [],
 			ws: this.client.ws.ping,
 			db: [],
