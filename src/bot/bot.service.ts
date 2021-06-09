@@ -28,8 +28,8 @@ export class BotService extends Client implements OnModuleInit {
 	onModuleInit() {
 		return new Promise<void>((res) => {
 			this.once('ready', async () => {
-				res();
 				await this.settings.initialize();
+				res();
 			});
 
 			this.login(this.settings.token);

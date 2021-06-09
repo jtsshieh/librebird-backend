@@ -23,6 +23,7 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
 
 		const request = context.switchToHttp().getRequest<Request>();
 		const account = request.user;
+		if (!account) throw new UnauthorizedException('Not logged in');
 
 		if (account.locked && !account.permissions.includes(Permission.ADMINISTRATOR)) throw new UnauthorizedException(this.errors.accountLocked);
 		if (account.permissions.includes(Permission.ADMINISTRATOR)) return true;

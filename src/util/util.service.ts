@@ -12,7 +12,7 @@ export class UtilService {
 	private readonly logger = new Logger(UtilService.name);
 
 	constructor(@Inject(forwardRef(() => BotService)) private readonly client: BotService, readonly config: ConfigService) {
-		this.hastebinServer = config.get('hastebinServer');
+		this.hastebinServer = config.get('hastebinServer') as string;
 	}
 
 	exec<T>(command: string) {
@@ -20,23 +20,18 @@ export class UtilService {
 			let output = '';
 
 			const execution = exec(command);
-			execution.stdout.on('data', (chunk) => {
+			const listener = (chunk: any) => {
 				output += chunk;
-			});
-			execution.stderr.on('data', (chunk) => {
-				output += chunk;
-			});
-			execution.on('error', (error) => {
-				output += error;
-			});
+			};
+
+			if (execution.stdout) execution.stdout.on('data', listener);
+			if (execution.stderr) execution.stderr.on('data', listener);
+
+			execution.on('error', listener);
 
 			execution.once('close', (code) => {
-				execution.stdout.off('data', (chunk) => {
-					output += chunk;
-				});
-				execution.stderr.off('data', (chunk) => {
-					output += chunk;
-				});
+				if (execution.stdout) execution.stdout.off('data', listener);
+				if (execution.stderr) execution.stderr.off('data', listener);
 				if (code !== 0) rej(new Error(output));
 				res(output);
 			});
@@ -53,7 +48,7 @@ export class UtilService {
 			.setTimestamp();
 
 		let stack = `\`\`\`${error.stack}\`\`\``;
-		if (error.stack?.length > 2048) {
+		if (error.stack && error.stack.length > 2048) {
 			stack = await hastebin(stack, {
 				extension: 'txt',
 				url: this.hastebinServer,

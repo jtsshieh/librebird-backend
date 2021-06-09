@@ -14,7 +14,7 @@ generator client {
 model Account {
   id          String       @id @default(cuid())
   username    String       @unique
-  email       String?      @unique
+  email       String      @unique
   pin         String
   createdAt   DateTime     @default(now()) @map("created_at")
   locked      Boolean      @default(false)

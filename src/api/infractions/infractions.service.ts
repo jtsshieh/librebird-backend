@@ -1,5 +1,5 @@
 import { BadRequestException, ForbiddenException, forwardRef, HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
-import { Account, Infraction, InfractionType, Permission } from '@prisma/client';
+import { Account, Infraction, InfractionType, Permission, Prisma } from '@prisma/client';
 import msm from 'ms.macro';
 import { BotService } from '../../bot/bot.service';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -21,23 +21,25 @@ export class InfractionsService {
 		reason?: string,
 		duration?: number,
 	) {
-		if (typeof target === 'string') target = await this.accounts.find(target);
-		if (!target) throw new Error('Unable to resolve supplied account.');
-		if (typeof mod === 'string') mod = await this.accounts.find(mod);
-		if (!mod) throw new Error('Unable to resolve supplied moderator.');
+		const resolvedTarget = await this.accounts.resolve(target);
+		if (!resolvedTarget) throw new Error('Unable to resolve supplied target account.');
+		const resolvedMod = await this.accounts.resolve(mod);
+		if (!resolvedMod) throw new Error('Unable to resolve supplied mod account');
 
-		this.validate(target, mod, type, reason, duration);
-		const infraction = await this.db.infraction.create({
-			data: {
-				targetId: target.id,
-				modId: mod.id,
-				type,
-				expiryDate: duration && new Date(Date.now() + duration),
-				reason,
-			},
-		});
+		this.validate(resolvedTarget, resolvedMod, type, reason, duration);
 
-		await this.log(target, target, infraction, reason, infraction.expiryDate);
+		const data: Prisma.InfractionCreateInput = {
+			target: { connect: { id: resolvedTarget.id } },
+			mod: { connect: { id: resolvedMod.id } },
+			type,
+			reason,
+		};
+
+		if (duration) data.expiryDate = new Date(Date.now() + duration);
+
+		const infraction = await this.db.infraction.create({ data });
+
+		await this.log(resolvedTarget, resolvedMod, infraction, reason, infraction.expiryDate ?? undefined);
 
 		return infraction;
 	}
@@ -79,7 +81,7 @@ export class InfractionsService {
 			case InfractionType.GENERIC:
 				break;
 			case InfractionType.LOCK:
-				validateCondition(duration < msm('12h'), ['You may not lock accounts for under the duration of 12 hours.', HttpStatus.FORBIDDEN]);
+				validateCondition(duration !== undefined && duration < msm('12h'), ['You may not lock accounts for under the duration of 12 hours.', HttpStatus.FORBIDDEN]);
 				break;
 
 			case InfractionType.UNLOCK:
@@ -104,7 +106,7 @@ export class InfractionsService {
 
 			case InfractionType.BAN:
 				validateCondition(!reason, ['You must include a reason when banning accounts.', HttpStatus.FORBIDDEN]);
-				validateCondition(duration < msm('7d'), ['You may not lock accounts for under the duration of 1 week.', HttpStatus.FORBIDDEN]);
+				validateCondition( duration !== undefined && duration < msm('7d'), ['You may not lock accounts for under the duration of 1 week.', HttpStatus.FORBIDDEN]);
 				break;
 
 			case InfractionType.UNBAN:

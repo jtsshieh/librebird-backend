@@ -35,7 +35,7 @@ export class MessageEvent extends Event<'message'> {
 		try {
 			await command.execute(message, args);
 		} catch (error) {
-			this.util.handleError(error);
+			await this.util.handleError(error);
 		}
 	}
 }

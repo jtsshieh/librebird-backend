@@ -4,6 +4,8 @@
 		"lib": ["ESNext"],
 		"module": "ESNext",
 		"outDir": "./dist",
+		"strict": true,
+		"strictPropertyInitialization": false,
 		"target": "ESNext",
 
 		"baseUrl": "./",

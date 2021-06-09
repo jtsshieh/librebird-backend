@@ -9,34 +9,43 @@ type RoleNames = keyof BotRoles;
 export class BotSettings {
 	guild: Guild;
 
-	readonly channels: Partial<Record<ChannelNames, TextChannel>> = {};
+	// @ts-ignore no no
+	readonly channels: Record<ChannelNames, TextChannel> = {};
 
-	readonly roles: Partial<Record<RoleNames, Role>> = {};
+	// @ts-ignore no no
+	readonly roles: Record<RoleNames, Role> = {};
 
-	readonly token = this.config.get<string>('bot.token');
+	readonly token = this.config.get('bot.token') as string;
 
-	readonly prefix = this.config.get<string>('bot.prefix');
+	readonly prefix = this.config.get('bot.prefix') as string;
 
 	constructor(private readonly bot: BotService, private readonly config: ConfigService) { }
 
 	async initialize() {
-		const guildId = this.config.get<string>('bot.guild');
-		this.guild = await this.bot.guilds.fetch(this.config.get<string>('bot.guild'));
+		const guildId = this.config.get('bot.guild') as string;
+
+		this.guild = await this.bot.guilds.fetch(guildId);
 		if (!this.guild) throw new Error(`Unable to resolve your bots' guild using the specified ID (${guildId}).`);
 
-		const channels = this.config.get<Record<ChannelNames, string>>('bot.channels');
-		for (const [channelName, channelId] of Object.entries(channels)) {
-			this.channels[channelName] = await this.bot.channels.fetch(channelId) as TextChannel;
-			if (!this.channels[channelName]) throw new Error(`Unable to find your bot's ${channelName} channel using the specified ID (${channelId}).`);
-			if (!this.channels[channelName].isText()) throw new Error(`Your bot's ${channelName} channel was not a text channel.`);
+		const me = await this.guild.members.fetch(this.bot.user?.id as string);
+
+		const channels = this.config.get('bot.channels') as Record<ChannelNames, string>;
+		for (const [channelName, channelId] of Object.entries(channels) as [ChannelNames, string][]) {
+			const channel = await this.guild.channels.resolve(channelId);
+			if (!channel) throw new Error(`Unable to find your bot's ${channelName} channel using the specified ID (${channelId}).`);
+			if (channel.type !== 'text') throw new Error(`Your bot's ${channelName} channel was not a text channel.`);
+
+			this.channels[channelName] = channel as TextChannel;
 		}
 
-		const roles = this.config.get<Record<RoleNames, string>>('bot.roles');
-		for (const [roleName, roleId] of Object.entries(roles)) {
-			this.roles[roleName] = await this.guild.roles.fetch(roleId);
+		const roles = this.config.get('bot.roles') as Record<RoleNames, string>;
+		for (const [roleName, roleId] of Object.entries(roles) as [RoleNames, string][]) {
+			const role = await this.guild.roles.fetch(roleId);
 
-			if (!this.roles[roleName]) throw new Error(`Unable to find your bot's ${roleName} role using the specified ID (${roleId}).`);
-			if (this.roles[roleName].comparePositionTo(this.guild.me.roles.highest) >= 0) throw new Error(`Your bot's ${roleName} role is higher or equal than the bots' highest role.`);
+			if (!role) throw new Error(`Unable to find your bot's ${roleName} role using the specified ID (${roleId}).`);
+			if (role.comparePositionTo(me.roles.highest) >= 0) throw new Error(`Your bot's ${roleName} role is higher or equal than the bots' highest role.`);
+
+			this.roles[roleName] = role;
 		}
 	}
 }

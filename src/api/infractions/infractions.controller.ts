@@ -42,19 +42,19 @@ export class InfractionsController {
 
 	@Get(':id')
 	@Auth(Permission.ADMINISTRATOR)
-	get(@Param('id') id) {
+	get(@Param('id') id: string) {
 		return this.infractions.get(id);
 	}
 
 	@Patch(':id')
 	@Auth(Permission.ADMINISTRATOR)
-	update(@Param('id') id, @Body() body: UpdateInfractionDto) {
+	update(@Param('id') id: string, @Body() body: UpdateInfractionDto) {
 		return this.infractions.update(id, body);
 	}
 
 	@Delete(':id')
 	@Auth(Permission.ADMINISTRATOR)
-	delete(@Param('id') id) {
+	delete(@Param('id') id: string) {
 		return this.infractions.delete(id);
 	}
 }

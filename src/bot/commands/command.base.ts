@@ -19,7 +19,7 @@ export abstract class Command implements OnModuleInit {
 
 	constructor(public readonly client: BotService) { }
 
-	static validatePrivileges(account: Account, privilege: Privilege) {
+	static validatePrivileges(account: Account | null, privilege: Privilege) {
 		if (!account) return false;
 
 		switch (privilege) {
@@ -41,7 +41,7 @@ export abstract class Command implements OnModuleInit {
 		this.client.logger.debug(`Loaded ${this.name} command.`);
 	}
 
-	abstract execute(message: Message, args?: string[]);
+	abstract execute(message: Message, args?: string[]): unknown;
 }
 
 export enum Privilege {
