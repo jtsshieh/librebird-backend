@@ -15,6 +15,8 @@ export class BotSettings {
 
 	readonly token = this.config.get<string>('bot.token');
 
+	readonly prefix = this.config.get<string>('bot.prefix');
+
 	constructor(private readonly bot: BotService, private readonly config: ConfigService) { }
 
 	async initialize() {

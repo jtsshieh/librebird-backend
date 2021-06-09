@@ -7,9 +7,9 @@ import { readFile } from 'fs/promises';
 
 @Injectable()
 export class ListsService {
-	token = this.config.get<string>('lists.token');
+	readonly token = this.config.get<string>('lists.token');
 
-	constructor(private db: PrismaService, private config: ConfigService) { }
+	constructor(private readonly db: PrismaService, private readonly config: ConfigService) { }
 
 	async post(body: ListPostDto) {
 		const list = await this.db.list.findFirst({ where: { address: body.list }, include: { owner: true } });

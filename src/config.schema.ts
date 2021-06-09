@@ -1,10 +1,14 @@
-import { IsDefined, IsNotEmpty, IsNumberString, IsString, ValidateNested } from 'class-validator';
+import { IsDefined, IsFQDN, IsNotEmpty, IsNumberString, IsString, MaxLength, ValidateNested } from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class BotChannels {
 	@IsNumberString()
 	@IsNotEmpty()
 	actions: string;
+
+	@IsNumberString()
+	@IsNotEmpty()
+	errors: string;
 }
 
 export class BotRoles {
@@ -27,6 +31,10 @@ export class OAuthSettings {
 export class BotSettings {
 	@IsString()
 	token: string;
+
+	@IsString()
+	@MaxLength(3)
+	prefix: string;
 
 	@IsNumberString()
 	guild: string;
@@ -55,4 +63,8 @@ export class ConfigSchema {
 
 	@IsString()
 	jwtSecret: string;
+
+	@IsString()
+	@IsFQDN()
+	hastebinServer: string;
 }

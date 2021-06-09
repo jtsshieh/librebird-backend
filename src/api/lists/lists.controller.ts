@@ -4,7 +4,7 @@ import { ListsService } from './lists.service';
 
 @Controller('lists')
 export class ListsController {
-	constructor(private service: ListsService) { }
+	constructor(private readonly service: ListsService) { }
 
 	@Post('message')
 	async post(@Headers('Authorization') token: string, @Body() post: ListPostDto) {

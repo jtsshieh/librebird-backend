@@ -1,7 +1,9 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Client } from 'discord.js';
+import { Client, ClientEvents } from 'discord.js';
 import { BotSettings } from './bot.settings';
+import { Command } from './commands/command.base';
+import { Event } from './events/event.base';
 
 @Injectable()
 export class BotService extends Client implements OnModuleInit {
@@ -9,16 +11,25 @@ export class BotService extends Client implements OnModuleInit {
 
 	readonly settings: BotSettings;
 
+	readonly events = new Map<string, Event<keyof ClientEvents>>();
+
+	readonly commands = new Map<string, Command>();
+
 	constructor(config: ConfigService) {
-		super({ ws: { intents: ['GUILDS', 'GUILD_MEMBERS', 'GUILD_PRESENCES'] }, messageCacheMaxSize: 0 });
+		super({
+			ws: { intents: ['GUILDS', 'GUILD_MEMBERS', 'GUILD_PRESENCES', 'GUILD_MESSAGES'] },
+			messageCacheMaxSize: 0,
+			http: { version: 8 },
+		});
 
 		this.settings = new BotSettings(this, config);
 	}
 
 	onModuleInit() {
 		return new Promise<void>((res) => {
-			this.once('ready', () => {
+			this.once('ready', async () => {
 				res();
+				await this.settings.initialize();
 			});
 
 			this.login(this.settings.token);
