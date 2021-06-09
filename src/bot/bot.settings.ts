@@ -22,12 +22,13 @@ export class BotSettings {
 	async initialize() {
 		const guildId = this.config.get<string>('bot.guild');
 		this.guild = await this.bot.guilds.fetch(this.config.get<string>('bot.guild'));
-		if (!this.guild) throw new Error(`Unable to resolve your bot's guild using the specified ID (${guildId}).`);
+		if (!this.guild) throw new Error(`Unable to resolve your bots' guild using the specified ID (${guildId}).`);
 
 		const channels = this.config.get<Record<ChannelNames, string>>('bot.channels');
 		for (const [channelName, channelId] of Object.entries(channels)) {
 			this.channels[channelName] = await this.bot.channels.fetch(channelId) as TextChannel;
 			if (!this.channels[channelName]) throw new Error(`Unable to find your bot's ${channelName} channel using the specified ID (${channelId}).`);
+			if (!this.channels[channelName].isText()) throw new Error(`Your bot's ${channelName} channel was not a text channel.`);
 		}
 
 		const roles = this.config.get<Record<RoleNames, string>>('bot.roles');
@@ -35,6 +36,7 @@ export class BotSettings {
 			this.roles[roleName] = await this.guild.roles.fetch(roleId);
 
 			if (!this.roles[roleName]) throw new Error(`Unable to find your bot's ${roleName} role using the specified ID (${roleId}).`);
+			if (this.roles[roleName].comparePositionTo(this.guild.me.roles.highest) >= 0) throw new Error(`Your bot's ${roleName} role is higher or equal than the bots' highest role.`);
 		}
 	}
 }
