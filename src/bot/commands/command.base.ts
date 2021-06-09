@@ -1,4 +1,4 @@
-import { Account, Permission } from '.prisma/client';
+import { Account, Permission } from '@prisma/client';
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { Message } from 'discord.js';
 import { BotService } from '../bot.service';

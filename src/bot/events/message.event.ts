@@ -1,6 +1,6 @@
 import { Message } from 'discord.js';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { UtilService } from 'src/util/util.service';
+import { PrismaService } from '../../prisma/prisma.service';
+import { UtilService } from '../../util/util.service';
 import { BotService } from '../bot.service';
 import { Command } from '../commands/command.base';
 import { Event } from './event.base';

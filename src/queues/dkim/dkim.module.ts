@@ -1,6 +1,6 @@
 import { BullModule } from '@nestjs/bull';
 import { Module } from '@nestjs/common';
-import { UtilModule } from 'src/util/util.module';
+import { UtilModule } from '../../util/util.module';
 import { DKIMProcessor } from './dkim.processor';
 
 @Module({

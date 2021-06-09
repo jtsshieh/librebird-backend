@@ -1,5 +1,5 @@
 import { forwardRef, Module } from '@nestjs/common';
-import { BotModule } from 'src/bot/bot.module';
+import { BotModule } from '../bot/bot.module';
 import { UtilService } from './util.service';
 
 @Module({
