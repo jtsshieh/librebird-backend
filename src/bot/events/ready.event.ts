@@ -9,7 +9,7 @@ export class ReadyEvent extends Event<'ready'> {
 		this.signal = 'ready';
 	}
 
-	async execute() {
+	execute() {
 		if (!this.client.user) throw new Error('Bot user isn\'t filled');
 		this.client.logger.log(`Connected to the Discord gateway as ${this.client.user.tag}.`);
 		this.client.logger.debug(`Users: ${this.client.users.cache.size}`);
