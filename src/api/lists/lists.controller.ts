@@ -1,5 +1,5 @@
 import { Body, Controller, Headers, Post, UnauthorizedException } from '@nestjs/common';
-import { ListPostDto } from 'src/api/lists/dto/list-post.dto';
+import { ListPostDto } from './dto/list-post.dto';
 import { ListsService } from './lists.service';
 
 @Controller('lists')

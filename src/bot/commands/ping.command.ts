@@ -1,6 +1,6 @@
 import { forwardRef, Inject } from '@nestjs/common';
 import { Message, MessageEmbed } from 'discord.js';
-import { PrismaService } from 'src/prisma/prisma.service';
+import { PrismaService } from '../../prisma/prisma.service';
 import { BotService } from '../bot.service';
 import { Command } from './command.base';
 

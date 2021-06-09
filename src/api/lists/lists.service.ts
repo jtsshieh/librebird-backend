@@ -1,9 +1,9 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { ListPostDto } from 'src/api/lists/dto/list-post.dto';
-import { PrismaService } from 'src/prisma/prisma.service';
 import { createTransport } from 'nodemailer';
 import { readFile } from 'fs/promises';
+import { PrismaService } from '../../prisma/prisma.service';
+import { ListPostDto } from './dto/list-post.dto';
 
 @Injectable()
 export class ListsService {

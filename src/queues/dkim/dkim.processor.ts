@@ -1,7 +1,7 @@
 import { Process, Processor } from '@nestjs/bull';
 import { Job } from 'bull';
 import { chown, mkdir, readFile, rmdir, writeFile } from 'fs/promises';
-import { UtilService } from 'src/util/util.service';
+import { UtilService } from '../../util/util.service';
 import { DKIMJob } from './dkim-job.interface';
 
 @Processor('dkim')

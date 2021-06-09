@@ -3,9 +3,9 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { InfractionType, Account } from '@prisma/client';
 import { rmdir, unlink } from 'fs/promises';
 import { Queue } from 'bull';
-import { DKIMJob } from 'src/queues/dkim/dkim-job.interface';
 import { InfractionsService } from '../infractions/infractions.service';
 import { InjectQueue } from '@nestjs/bull';
+import { DKIMJob } from '../../queues/dkim/dkim-job.interface';
 
 @Injectable()
 export class AccountsService {
