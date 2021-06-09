@@ -1,9 +1,11 @@
 import { forwardRef, Module } from '@nestjs/common';
+import { UtilModule } from 'src/util/util.module';
 import { BotService } from './bot.service';
-import { EventModule } from './events/event.module';
+import { CommandsModule } from './commands/commands.module';
+import { EventsModule } from './events/events.module';
 
 @Module({
-	imports: [forwardRef(() => EventModule)],
+	imports: [forwardRef(() => EventsModule), forwardRef(() => CommandsModule), UtilModule],
 	providers: [BotService],
 	exports: [BotService],
 })

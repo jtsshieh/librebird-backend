@@ -12,9 +12,9 @@ import { QuotaJob } from './quota-job.interface';
 
 @Injectable()
 export class QuotaInterval extends Interval {
-	private quota = <number>(this.config.get('quota')) || 1e10;
+	private readonly quota = <number>(this.config.get('quota')) || 1e10;
 
-	constructor(private db: PrismaService, private config: ConfigService, private accounts: AccountsService, @InjectQueue('quota') private quotaQueue: Queue<QuotaJob>) {
+	constructor(private readonly db: PrismaService, private readonly config: ConfigService, private readonly accounts: AccountsService, @InjectQueue('quota') private quotaQueue: Queue<QuotaJob>) {
 		super(QuotaInterval.name, ms('10m'));
 	}
 

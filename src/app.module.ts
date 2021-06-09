@@ -1,7 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { queues } from './queues/queues.modules';
-import { intervals } from './intervals/intervals.modules';
+import { IntervalsModule } from './intervals/intervals.modules';
 import { BullModule } from '@nestjs/bull';
 import { BullConfigService } from './queues/bull-config/bull-config.service';
 import yaml from 'js-yaml';
@@ -15,6 +14,7 @@ import { validate } from 'class-validator';
 import { ConfigSchema } from './config.schema';
 import { plainToClass } from 'class-transformer';
 import { ApiModule } from './api/api.module';
+import { QueuesModule } from './queues/queues.module';
 
 @Module({
 	imports: [
@@ -22,11 +22,11 @@ import { ApiModule } from './api/api.module';
 			isGlobal: true,
 			load: [
 				async () => {
-					const file = await readFile(join(process.cwd(), './config.yaml'));
-					const config = yaml.load(file.toString());
+					const configFile = await readFile(join(process.cwd(), './config.yaml'), { encoding: 'utf8' });
+					const config = yaml.load(configFile);
 					const configClass = plainToClass(ConfigSchema, config);
 					const validationErrors = await validate(configClass);
-					if (validationErrors.length > 0) throw new Error(`Config did not pass validation: ${validationErrors}`);
+					if (validationErrors.length) throw new Error(`Configuration did not pass schematic validation. ${validationErrors}`);
 
 					return configClass;
 				},
@@ -40,8 +40,8 @@ import { ApiModule } from './api/api.module';
 		}),
 		ApiModule,
 		PrismaSeederModule,
-		...queues,
-		...intervals,
+		QueuesModule,
+		IntervalsModule,
 	],
 	providers: [
 		{

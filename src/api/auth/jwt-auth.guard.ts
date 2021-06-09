@@ -6,12 +6,12 @@ import { AuthGuard } from '@nestjs/passport';
 
 @Injectable()
 export class JwtAuthGuard extends AuthGuard('jwt') {
-	private errors = {
+	private readonly errors = {
 		unauthorized: 'You are missing the required permissions to access this endpoint.',
 		accountLocked: 'Your account is locked.',
 	};
 
-	constructor(private reflector: Reflector) {
+	constructor(private readonly reflector: Reflector) {
 		super();
 	}
 

@@ -5,9 +5,9 @@ import { BotService } from '../../bot/bot.service';
 
 @Injectable()
 export class PrismaSeederService implements OnApplicationBootstrap {
-	private logger = new Logger(PrismaSeederService.name);
+	private readonly logger = new Logger(PrismaSeederService.name);
 
-	constructor(private db: PrismaService, private bot: BotService) { }
+	constructor(private readonly db: PrismaService, private readonly bot: BotService) { }
 
 	async onApplicationBootstrap() {
 		this.logger.debug('Seeding database...');

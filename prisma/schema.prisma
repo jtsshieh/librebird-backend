@@ -77,7 +77,7 @@ model Domain {
   ownerId   String   @map("owner_id")
   boundedAt DateTime @default(now()) @map("bounded_at")
 
-  owner     Account       @relation("domains", fields: [ownerId], references: [id])
+  owner     Account @relation("domains", fields: [ownerId], references: [id])
   aliases   DomainAlias[]
   mailboxes Mailbox[]
 
@@ -105,9 +105,9 @@ model Mailbox {
   encrypted  Boolean
   createdAt  DateTime @default(now()) @map("created_at")
 
-  owner   Account        @relation("mailboxes", fields: [ownerId], references: [id])
-  domain  Domain         @relation(fields: [address], references: [name])
-  aliases MailboxAlias[]
+  owner      Account @relation("mailboxes", fields: [ownerId], references: [id])
+  domain     Domain @relation(fields: [address], references: [name])
+  aliases    MailboxAlias[]
 
   @@map("mailbox")
 }

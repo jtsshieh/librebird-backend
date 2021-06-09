@@ -12,7 +12,7 @@ import { AccountsService } from '../accounts/accounts.service';
 
 @Injectable()
 export class InfractionsService {
-	constructor(private db: PrismaService, private bot: BotService, @Inject(forwardRef(() => AccountsService)) private accounts: AccountsService) { }
+	constructor(private readonly db: PrismaService, private readonly bot: BotService, @Inject(forwardRef(() => AccountsService)) private readonly accounts: AccountsService) { }
 
 	async create(
 		target: Account | string,

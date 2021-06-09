@@ -4,7 +4,7 @@ import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class BullConfigService implements SharedBullConfigurationFactory {
-	constructor(private config: ConfigService) { }
+	constructor(private readonly config: ConfigService) { }
 
 	createSharedConfiguration() {
 		return {

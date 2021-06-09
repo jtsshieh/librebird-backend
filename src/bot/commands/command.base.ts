@@ -1,25 +1,50 @@
+import { Account, Permission } from '.prisma/client';
+import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Message } from 'discord.js';
 import { BotService } from '../bot.service';
 
-export abstract class Command {
+@Injectable()
+export abstract class Command implements OnModuleInit {
 	name: string;
 
 	aliases?: string[];
 
 	description: string;
 
-	permission = Permission.Public;
+	privilege?: Privilege;
 
 	enabled: boolean;
 
 	subcommands?: Command[];
 
-	constructor(public client: BotService) { }
+	constructor(public readonly client: BotService) { }
 
-	abstract execute();
+	static validatePrivileges(account: Account, privilege: Privilege) {
+		if (!account) return false;
+
+		switch (privilege) {
+			case Privilege.Administrator:
+				return account.permissions.includes(Permission.ADMINISTRATOR);
+
+			case Privilege.Moderator:
+				return account.permissions.some((permission) => Object.keys(Permission).includes(permission));
+
+			default:
+				return true;
+		}
+	}
+
+	onModuleInit() {
+		this.client.commands.set(this.name, this);
+		if (this.aliases?.length) for (const alias of this.aliases) this.client.commands.set(alias, this);
+
+		this.client.logger.debug(`Loaded ${this.name} command.`);
+	}
+
+	abstract execute(message: Message, args?: string[]);
 }
 
-export enum Permission {
-	Public,
+export enum Privilege {
 	User,
 	Moderator,
 	Administrator,

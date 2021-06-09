@@ -3,17 +3,13 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { InfractionType, Account } from '@prisma/client';
 import { rmdir, unlink } from 'fs/promises';
 import { Queue } from 'bull';
-import { DKIMJob, DKIMJobAction } from 'src/queues/dkim/dkim-job.interface';
-import { DKIMService } from 'src/queues/dkim/dkim.service';
+import { DKIMJob } from 'src/queues/dkim/dkim-job.interface';
 import { InfractionsService } from '../infractions/infractions.service';
+import { InjectQueue } from '@nestjs/bull';
 
 @Injectable()
 export class AccountsService {
-	private dkimQueue: Queue<DKIMJob>;
-
-	constructor(private db: PrismaService, dkimService: DKIMService, private infractionsService: InfractionsService) {
-		this.dkimQueue = dkimService.queue;
-	}
+	constructor(private readonly db: PrismaService, @InjectQueue('dkim') private readonly dkimQueue: Queue<DKIMJob>, private readonly infractions: InfractionsService) { }
 
 	find(query: string, active = true) {
 		return this.db.account.findFirst({ where: { OR: [{ id: query }, { discordId: query }], active } });
@@ -38,7 +34,7 @@ export class AccountsService {
 			update: { active: true, pin: this.generatePIN() },
 			where: { discordId },
 		});
-		await this.infractionsService.create(account, 'SYSTEM', InfractionType.CREATE);
+		await this.infractions.create(account, 'SYSTEM', InfractionType.CREATE);
 
 		return account;
 	}
@@ -46,7 +42,7 @@ export class AccountsService {
 	async delete(account: Account, mod: Account | string, reason?: string) {
 		if (!account.active) throw new ForbiddenException('This account is not active.');
 
-		const infraction = await this.infractionsService.create(account, mod, InfractionType.DELETE, reason);
+		const infraction = await this.infractions.create(account, mod, InfractionType.DELETE, reason);
 
 		await this.db.account.update({ where: { id: account.id }, data: { active: false } });
 
@@ -54,7 +50,7 @@ export class AccountsService {
 		for (const domain of domains) {
 			await this.db.domainAlias.deleteMany({ where: { target: domain.name } });
 			await rmdir(`/var/vmail/${domain.name}`);
-			this.dkimQueue.add({ action: DKIMJobAction.Delete, domain: domain.name });
+			await this.dkimQueue.add('delete', { domain: domain.name });
 		}
 
 		const mailboxes = await this.db.mailbox.findMany({ where: { ownerId: account.id } });
@@ -71,7 +67,7 @@ export class AccountsService {
 
 	async lock(account: Account, mod: Account | string, reason: string, freeze = false, duration?: number) {
 		if (account.locked) throw new ForbiddenException('This account is already locked.');
-		const infraction = await this.infractionsService.create(account, mod, freeze ? InfractionType.FREEZE : InfractionType.LOCK, reason, duration);
+		const infraction = await this.infractions.create(account, mod, freeze ? InfractionType.FREEZE : InfractionType.LOCK, reason, duration);
 
 		await this.db.account.update({ where: { id: account.id }, data: { locked: true } });
 		await this.db.mailbox.updateMany({ where: { ownerId: account.id }, data: { active: false } });
@@ -90,7 +86,7 @@ export class AccountsService {
 	async unlock(account: Account, mod: Account | string, reason: string) {
 		if (!account.locked) throw new ForbiddenException('This account is not locked.');
 
-		const infraction = await this.infractionsService.create(account, mod, InfractionType.UNLOCK, reason);
+		const infraction = await this.infractions.create(account, mod, InfractionType.UNLOCK, reason);
 
 		await this.db.account.update({ where: { id: account.id }, data: { locked: false } });
 		await this.db.mailbox.updateMany({ where: { ownerId: account.id }, data: { active: true } });
