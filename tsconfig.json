@@ -1,17 +1,18 @@
 {
 	"compilerOptions": {
-		"module": "ESNext",
+		"incremental": true,
 		"lib": ["ESNext"],
+		"module": "ESNext",
+		"outDir": "./dist",
+		"target": "ESNext",
+
+		"baseUrl": "./",
+		"esModuleInterop": true,
 		"moduleResolution": "Node",
-		"removeComments": true,
+
 		"emitDecoratorMetadata": true,
 		"experimentalDecorators": true,
-		"allowSyntheticDefaultImports": true,
-		"target": "ESNext",
-		"outDir": "./dist",
-		"baseUrl": "./",
-		"incremental": true,
-		"esModuleInterop": true,
+
 		"skipLibCheck": true
 	}
 }
