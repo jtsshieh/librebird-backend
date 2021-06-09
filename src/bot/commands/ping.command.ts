@@ -47,7 +47,9 @@ export class PingCommand extends Command {
 		let color = 0x58ce8b;
 		if (averageLatency > 350) color = 0xff2956;
 		else if (averageLatency > 200) color = 0xffce00;
+
 		pingEmbed.setColor(color);
+		pingEmbed.setDescription('An overview of Librebird\'s latencies and response times to different services.');
 
 		response.edit(pingEmbed);
 	}
