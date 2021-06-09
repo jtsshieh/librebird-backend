@@ -29,6 +29,10 @@ The application was vulnerable to security threats, such as SQL injection, or fo
 
 Librebird aims to resolve all of the aforementioned issues by developing a scalable and secure architecture out of the box that allows for effortless installation, maintenance, migration, and usage.
 
+# Support
+
+You can email <incoming+rubellite-librebird-server-25845278-issue-@incoming.gitlab.com> to create a new service desk ticket. You can request technical support, advice, and assistance using our service desk, or you can reach out to the Core Team. For general questions and inquiries, you may join our [Discord](https://discord.gg/nHf2hEZ8FV).
+
 # Licensing
 
 This project is maintained by [Team Rubellite](https://gitlab.com/rubellite). This project is licensed under the terms of the [GNU Affero General Public License 3.0](https://www.gnu.org/licenses/agpl-3.0.html). You are bound to this licence when using this project. You may be subject to legal repercussions for failing to follow the terms of the licence.

@@ -18,7 +18,7 @@ export class DKIMProcessor {
 
 		let { trustedHosts, signingTable, keyTable } = await this.getStaticFiles();
 		trustedHosts += `\n${domain}`;
-		signingTable += `\n*@${domain}    dkim._domainkey.${domain}`;
+		signingTable += `\n*@${domain} dkim._domainkey.${domain}`;
 		keyTable += `\ndkim._domainkey.${domain} ${domain}:dkim:/etc/opendkim/keys/${domain}/dkim.private`;
 
 		await this.updateStaticFiles(trustedHosts, signingTable, keyTable);
@@ -33,7 +33,7 @@ export class DKIMProcessor {
 
 		let { trustedHosts, signingTable, keyTable } = await this.getStaticFiles();
 		trustedHosts = trustedHosts.replace(`\n${domain}`, '');
-		signingTable = signingTable.replace(`\n*@${domain}    dkim._domainkey.${domain}`, '');
+		signingTable = signingTable.replace(`\n*@${domain} dkim._domainkey.${domain}`, '');
 		keyTable = keyTable.replace(`._domainkey.${domain} ${domain}:dkim:/etc/opendkim/keys/${domain}/dkim.private`, '');
 		await this.updateStaticFiles(trustedHosts, signingTable, keyTable);
 

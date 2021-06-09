@@ -1,4 +1,3 @@
-import { forwardRef, Inject } from '@nestjs/common';
 import { Message } from 'discord.js';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { UtilService } from 'src/util/util.service';
@@ -7,7 +6,7 @@ import { Command } from '../commands/command.base';
 import { Event } from './event.base';
 
 export class MessageEvent extends Event<'message'> {
-	constructor(readonly client: BotService, private readonly db: PrismaService, @Inject(forwardRef(() => UtilService)) public readonly util: UtilService) {
+	constructor(readonly client: BotService, private readonly db: PrismaService, public readonly util: UtilService) {
 		super(client);
 
 		this.listener = 'on';
@@ -15,7 +14,7 @@ export class MessageEvent extends Event<'message'> {
 	}
 
 	async execute(message: Message) {
-		if (message.channel.type !== 'text') return;
+		if (!message.channel.isText()) return;
 
 		const { prefix } = this.client.settings;
 		if (!message.content.startsWith(prefix)) return;
