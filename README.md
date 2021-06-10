@@ -1,5 +1,5 @@
 <div align="center">
-	<div><img src="https://static.rubellite.ml/librebird_accent.png" width="320" alt="Librebird"></div>
+	<div><img src="https://static.rubellite.ml/librebird_accent.png" width="100" height="100" alt="Librebird"></div>
 	<h1>Librebird</h1>
 	<p align="center">A modern and advanced open-source solution for managing and administrating an on-premise email server.</p>
 			<a href="https://gitlab.com/rubellite/librebird/server/badges/master/pipeline.svg"><img src="https://gitlab.com/rubellite/librebird/server/badges/master/pipeline.svg" alt="Pipeline Badge"/></a>
