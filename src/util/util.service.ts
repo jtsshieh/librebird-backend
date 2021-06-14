@@ -48,15 +48,19 @@ export class UtilService {
 			.setTimestamp();
 
 		let stack = `\`\`\`${error.stack}\`\`\``;
-		if (error.stack && error.stack.length > 2048) {
-			stack = await hastebin(stack, {
-				extension: 'txt',
-				url: this.hastebinServer,
-			});
-		}
+		if (error.stack && error.stack.length > 2048) stack = await this.upload(stack);
+
 		errorEmbed.setDescription(stack);
 
 		const channel = this.client.settings.channels.errors;
 		await channel.send(errorEmbed);
+	}
+
+	async upload(text: string, extension = 'txt') {
+		const url = await hastebin(text, {
+			extension,
+			url: this.hastebinServer,
+		});
+		return url;
 	}
 }
