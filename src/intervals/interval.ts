@@ -2,9 +2,11 @@ import { Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { clc } from '@nestjs/common/utils/cli-colors.util';
 
 export abstract class Interval implements OnApplicationBootstrap {
-	readonly logger = new Logger(this.name);
+	readonly logger: Logger;
 
-	constructor(public name: string, public interval: number) { }
+	constructor(public name: string, public interval: number) {
+		this.logger = new Logger(name);
+	}
 
 	onApplicationBootstrap() {
 		const initialize = async () => {

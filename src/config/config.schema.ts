@@ -64,7 +64,9 @@ export class ConfigSchema {
 	@IsString()
 	jwtSecret: string;
 
-	@IsString()
 	@IsFQDN()
 	hastebinServer: string;
+
+	@IsFQDN({}, { each: true })
+	mxHosts: string[];
 }

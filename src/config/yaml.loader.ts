@@ -6,7 +6,7 @@ import { ConfigSchema } from './config.schema';
 import { validate } from 'class-validator';
 
 export const yamlLoader = async () => {
-	const configFile = await readFile(join(process.cwd(), './config.yaml'), { encoding: 'utf8' });
+	const configFile = await readFile(join(process.cwd(), './config.yaml'), 'utf8');
 	const config = yaml.load(configFile);
 	const configClass = plainToClass(ConfigSchema, config);
 	const validationErrors = await validate(configClass);

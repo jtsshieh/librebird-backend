@@ -7,20 +7,27 @@ import { JwtPayload } from './jwt-payload.interface';
 
 @Injectable()
 export class AuthService {
-	oauth = {
-		clientID: this.config.get<string>('oauth.clientID'),
-		clientSecret: this.config.get<string>('oauth.clientSecret'),
-		redirectURI: this.config.get<string>('oauth.redirectURI'),
+	readonly oauth: {
+		clientID: string;
+		clientSecret: string;
+		redirectURI: string;
 	};
 
-	oauthClient = new DiscordOauth2({
-		version: 'v8',
-		clientId: this.oauth.clientID,
-		clientSecret: this.oauth.clientSecret,
-		redirectUri: this.oauth.redirectURI,
-	});
+	oauthClient: DiscordOauth2;
 
-	constructor(private readonly config: ConfigService, private readonly jwt: JwtService) { }
+	constructor(private readonly config: ConfigService, private readonly jwt: JwtService) {
+		this.oauth = {
+			clientID: this.config.get('oauth.clientID') as string,
+			clientSecret: this.config.get('oauth.clientSecret') as string,
+			redirectURI: this.config.get('oauth.redirectURI') as string,
+		};
+		this.oauthClient = new DiscordOauth2({
+			version: 'v8',
+			clientId: this.oauth.clientID,
+			clientSecret: this.oauth.clientSecret,
+			redirectUri: this.oauth.redirectURI,
+		});
+	}
 
 	async login(account: Account) {
 		const payload: JwtPayload = { sub: account.id };

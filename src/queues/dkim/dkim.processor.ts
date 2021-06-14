@@ -41,9 +41,9 @@ export class DKIMProcessor {
 	}
 
 	private async getStaticFiles() {
-		const trustedHosts = await readFile('/etc/opendkim/trusted.hosts', { encoding: 'utf8' });
-		const signingTable = await readFile('/etc/opendkim/signing.table', { encoding: 'utf8' });
-		const keyTable = await readFile('/etc/opendkim/key.table', { encoding: 'utf8' });
+		const trustedHosts = await readFile('/etc/opendkim/trusted.hosts', 'utf8');
+		const signingTable = await readFile('/etc/opendkim/signing.table', 'utf8');
+		const keyTable = await readFile('/etc/opendkim/key.table', 'utf8');
 
 		return { trustedHosts, signingTable, keyTable };
 	}

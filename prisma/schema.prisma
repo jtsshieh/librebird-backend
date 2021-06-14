@@ -14,7 +14,7 @@ generator client {
 model Account {
   id          String       @id @default(cuid())
   username    String       @unique
-  email       String      @unique
+  email       String       @unique
   pin         String
   createdAt   DateTime     @default(now()) @map("created_at")
   locked      Boolean      @default(false)
@@ -75,7 +75,8 @@ model Domain {
   name      String   @id
   active    Boolean  @default(true)
   ownerId   String   @map("owner_id")
-  boundedAt DateTime @default(now()) @map("bounded_at")
+  boundedAt DateTime @map("bounded_at")
+  verified  Boolean  @default(false)
 
   owner     Account       @relation("domains", fields: [ownerId], references: [id])
   aliases   DomainAlias[]
