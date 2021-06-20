@@ -1,4 +1,4 @@
-import { Injectable, ForbiddenException } from '@nestjs/common';
+import { Injectable, ForbiddenException, Inject, forwardRef } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { InfractionType, Account } from '@prisma/client';
 import { rmdir, unlink } from 'fs/promises';
@@ -9,7 +9,7 @@ import { DKIMJob } from '../../queues/dkim/dkim-job.interface';
 
 @Injectable()
 export class AccountsService {
-	constructor(private readonly db: PrismaService, @InjectQueue('dkim') private readonly dkimQueue: Queue<DKIMJob>, private readonly infractions: InfractionsService) { }
+	constructor(private readonly db: PrismaService, @InjectQueue('dkim') private readonly dkimQueue: Queue<DKIMJob>, @Inject(forwardRef(() => InfractionsService)) private readonly infractions: InfractionsService) { }
 
 	find(query: string, active = true) {
 		return this.db.account.findFirst({ where: { OR: [{ id: query }, { discordId: query }, { username: query }], active } });

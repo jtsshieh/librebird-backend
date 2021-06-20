@@ -7,7 +7,7 @@ import { InfractionsModule } from '../infractions/infractions.module';
 import { DKIMModule } from '../../queues/dkim/dkim.module';
 
 @Module({
-	imports: [PrismaModule, BotModule, DKIMModule, forwardRef(() => InfractionsModule)],
+	imports: [forwardRef(() => PrismaModule), BotModule, DKIMModule, forwardRef(() => InfractionsModule)],
 	providers: [AccountsService],
 	exports: [AccountsService],
 	controllers: [AccountsController],

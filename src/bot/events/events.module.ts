@@ -7,7 +7,7 @@ import { BotModule } from '../bot.module';
 const events = Object.values(importAll.sync<Record<string, Type>>('./*.event.ts')).map((mod) => Object.values(mod)[0]);
 
 @Module({
-	imports: [PrismaModule, forwardRef(() => BotModule), UtilModule],
+	imports: [forwardRef(() => PrismaModule), forwardRef(() => BotModule), UtilModule],
 	providers: events,
 })
 export class EventsModule { }
