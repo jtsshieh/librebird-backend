@@ -1,6 +1,12 @@
 import { Module } from '@nestjs/common';
-import { ExpireModule } from './expire/expire.module';
-import { MembersModule } from './members/members.module';
+import { InfractionsModule } from '../api/infractions/infractions.module';
+import { BotModule } from '../bot/bot.module';
+import { PrismaModule } from '../prisma/prisma.module';
+import { ExpireInterval } from './expire.interval';
+import { MembersInterval } from './members.interval';
 
-@Module({ imports: [MembersModule, ExpireModule] })
+@Module({
+	imports: [PrismaModule, BotModule, InfractionsModule],
+	providers: [MembersInterval, ExpireInterval],
+})
 export class IntervalsModule { }
