@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { IntervalsModule } from './intervals/intervals.modules';
+import { IntervalsModule } from './intervals/intervals.module';
 import { BullModule } from '@nestjs/bull';
 import { BullConfigService } from './queues/bull-config/bull-config.service';
 import { ThrottlerModule } from '@nestjs/throttler';

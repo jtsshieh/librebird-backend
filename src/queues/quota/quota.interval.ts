@@ -1,7 +1,7 @@
 import { Permission } from '@prisma/client';
 import { Injectable } from '@nestjs/common';
 import ms from 'ms.macro';
-import { Interval } from '../../intervals/interval';
+import { Interval } from '../../intervals/interval.base';
 import { ConfigService } from '@nestjs/config';
 import convertSize from 'convert-size';
 import { InjectQueue } from '@nestjs/bull';
