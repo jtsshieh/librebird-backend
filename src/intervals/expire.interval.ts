@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { InfractionType } from '@prisma/client';
 import ms from 'ms';
-import { InfractionsService } from '../../api/infractions/infractions.service';
-import { PrismaService } from '../../prisma/prisma.service';
-import { Interval } from '../interval.base';
+import { InfractionsService } from '../api/infractions/infractions.service';
+import { PrismaService } from '../prisma/prisma.service';
+import { Interval } from './interval.base';
 
 @Injectable()
 export class ExpireInterval extends Interval {
