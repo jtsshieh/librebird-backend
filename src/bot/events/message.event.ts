@@ -1,12 +1,11 @@
 import { Message } from 'discord.js';
 import { PrismaService } from '../../prisma/prisma.service';
-import { UtilService } from '../../util/util.service';
 import { BotService } from '../bot.service';
 import { Command } from '../commands/command.base';
 import { Event } from './event.base';
 
 export class MessageEvent extends Event<'message'> {
-	constructor(readonly client: BotService, private readonly db: PrismaService, public readonly util: UtilService) {
+	constructor(readonly client: BotService, private readonly db: PrismaService) {
 		super(client);
 
 		this.listener = 'on';
@@ -32,10 +31,6 @@ export class MessageEvent extends Event<'message'> {
 			if (!hasPrivileges) return;
 		}
 
-		try {
-			await command.execute(message, args);
-		} catch (error) {
-			await this.util.handleError(error);
-		}
+		command.execute(message, args);
 	}
 }

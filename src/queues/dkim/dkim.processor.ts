@@ -1,20 +1,18 @@
 import { Process, Processor } from '@nestjs/bull';
 import { Job } from 'bull';
+import { Util } from '../../util';
 import { chown, mkdir, readFile, rmdir, writeFile } from 'fs/promises';
-import { UtilService } from '../../util/util.service';
 import { DKIMJob } from './dkim-job.interface';
 
 @Processor('dkim')
 export class DKIMProcessor {
-	constructor(private readonly util: UtilService) { }
-
 	@Process('create')
 	async create(job: Job<DKIMJob>) {
 		const { domain } = job.data;
 
 		await mkdir(`/etc/opendkim/keys/${domain}`);
 		await chown('/etc/opendkim/keys', 112, 119);
-		await this.util.exec(`opendkim-genkey -b 2048 -d ${domain} -D /etc/opendkim/keys/${domain} -s dkim -v`);
+		await Util.exec(`opendkim-genkey -b 2048 -d ${domain} -D /etc/opendkim/keys/${domain} -s dkim -v`);
 
 		let { trustedHosts, signingTable, keyTable } = await this.getStaticFiles();
 		trustedHosts += `\n${domain}`;
@@ -55,6 +53,6 @@ export class DKIMProcessor {
 	}
 
 	private async reloadOpenDkim() {
-		await this.util.exec('pkill -SIGUSR1 opendkim');
+		await Util.exec('pkill -SIGUSR1 opendkim');
 	}
 }
