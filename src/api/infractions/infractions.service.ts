@@ -21,16 +21,16 @@ export class InfractionsService {
 		reason?: string,
 		duration?: number,
 	) {
-		const resolvedTarget = await this.accounts.resolve(target);
-		if (!resolvedTarget) throw new Error('Unable to resolve supplied target account.');
-		const resolvedMod = await this.accounts.resolve(mod);
-		if (!resolvedMod) throw new Error('Unable to resolve supplied mod account');
+		target = await this.accounts.resolve(target) as Account;
+		if (!target) throw new Error('Unable to resolve supplied target.');
+		mod = await this.accounts.resolve(mod) as Account;
+		if (!mod) throw new Error('Unable to resolve supplied moderator.');
 
-		this.validate(resolvedTarget, resolvedMod, type, reason, duration);
+		this.validate(target, mod, type, reason, duration);
 
 		const data: Prisma.InfractionCreateInput = {
-			target: { connect: { id: resolvedTarget.id } },
-			mod: { connect: { id: resolvedMod.id } },
+			target: { connect: { id: target.id } },
+			mod: { connect: { id: mod.id } },
 			type,
 			reason,
 		};
@@ -39,7 +39,7 @@ export class InfractionsService {
 
 		const infraction = await this.db.infraction.create({ data });
 
-		await this.log(resolvedTarget, resolvedMod, infraction, reason, infraction.expiryDate ?? undefined);
+		await this.log(target, mod, infraction, reason, infraction.expiryDate ?? undefined);
 
 		return infraction;
 	}

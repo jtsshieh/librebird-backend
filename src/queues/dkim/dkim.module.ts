@@ -1,13 +1,9 @@
 import { BullModule } from '@nestjs/bull';
 import { Module } from '@nestjs/common';
-import { UtilModule } from '../../util/util.module';
 import { DKIMProcessor } from './dkim.processor';
 
 @Module({
-	imports: [
-		BullModule.registerQueue({ name: 'dkim' }),
-		UtilModule,
-	],
+	imports: [BullModule.registerQueue({ name: 'dkim' })],
 	providers: [DKIMProcessor],
 	exports: [BullModule],
 })

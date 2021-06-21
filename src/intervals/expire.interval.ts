@@ -7,7 +7,7 @@ import { Interval } from './interval.base';
 
 @Injectable()
 export class ExpireInterval extends Interval {
-	constructor(private db: PrismaService, private infractions: InfractionsService) {
+	constructor(private readonly db: PrismaService, private readonly infractions: InfractionsService) {
 		super('expire', ms('30s'));
 	}
 
