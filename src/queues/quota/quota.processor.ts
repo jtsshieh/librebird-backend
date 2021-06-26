@@ -10,7 +10,7 @@ export default async function (job: Job<QuotaJob>) {
 		usedSpace += domainStats.size;
 	}
 
-	for (const mailbox of job.data.mailboxAddresses) {
+	for (const mailbox of job.data.mailboxes) {
 		const mailboxStats = await stat(`/var/mail/${mailbox}`);
 		usedSpace += mailboxStats.size;
 	}

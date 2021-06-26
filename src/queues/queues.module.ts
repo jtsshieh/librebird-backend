@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { DKIMModule } from './dkim/dkim.module';
+import { DKIMQueue } from './dkim/dkim.module';
 import { QuotaModule } from './quota/quota.module';
 
-@Module({ imports: [QuotaModule, DKIMModule] })
-export class QueuesModule { }
+@Module({ imports: [QuotaModule, DKIMQueue] })
+export class Queues { }

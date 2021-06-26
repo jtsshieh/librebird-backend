@@ -29,12 +29,13 @@ export class QuotaInterval extends Interval {
 		for (const account of accounts) {
 			const job = await this.quotaQueue.add({
 				domains: account.domains.map((domain) => domain.name),
-				mailboxAddresses: account.mailboxes.map((mailbox) => mailbox.address),
+				mailboxes: account.mailboxes.map((mailbox) => mailbox.address),
 			});
 
-			job.finished().then(async (usedSpace: number) => {
+			(async () => {
+				const usedSpace: number = await job.finished();
 				if (usedSpace > this.quota) await this.accounts.lock(account, 'SYSTEM', `Account exceeded maximum storage quota (${convertSize(this.quota, 'GB')}).`);
-			});
+			})();
 		}
 	}
 }
