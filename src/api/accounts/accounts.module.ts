@@ -4,10 +4,10 @@ import { PrismaModule } from '../../prisma/prisma.module';
 import { BotModule } from '../../bot/bot.module';
 import { AccountsController } from './accounts.controller';
 import { InfractionsModule } from '../infractions/infractions.module';
-import { DKIMModule } from '../../queues/dkim/dkim.module';
+import { DKIMQueue } from '../../queues/dkim/dkim.module';
 
 @Module({
-	imports: [forwardRef(() => PrismaModule), BotModule, DKIMModule, forwardRef(() => InfractionsModule)],
+	imports: [forwardRef(() => PrismaModule), BotModule, forwardRef(() => InfractionsModule), DKIMQueue],
 	providers: [AccountsService],
 	exports: [AccountsService],
 	controllers: [AccountsController],

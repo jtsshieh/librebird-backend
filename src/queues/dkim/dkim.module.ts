@@ -7,4 +7,4 @@ import { DKIMProcessor } from './dkim.processor';
 	providers: [DKIMProcessor],
 	exports: [BullModule],
 })
-export class DKIMModule { }
+export class DKIMQueue { }

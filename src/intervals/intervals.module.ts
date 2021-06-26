@@ -9,4 +9,4 @@ import { MembersInterval } from './members.interval';
 	imports: [PrismaModule, BotModule, InfractionsModule],
 	providers: [MembersInterval, ExpireInterval],
 })
-export class IntervalsModule { }
+export class Intervals { }

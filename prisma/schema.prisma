@@ -69,11 +69,11 @@ enum InfractionType {
 }
 
 model Domain {
-  name     String   @id
-  active   Boolean  @default(true)
-  ownerId  String   @map("owner_id")
-  verified Boolean  @default(false)
-  queuedAt DateTime @default(now())
+  name      String   @id
+  active    Boolean  @default(true)
+  ownerId   String   @map("owner_id")
+  verified  Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
 
   owner     Account       @relation("domains", fields: [ownerId], references: [id])
   aliases   DomainAlias[]

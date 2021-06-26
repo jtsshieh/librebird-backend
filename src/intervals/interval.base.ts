@@ -4,7 +4,7 @@ import { clc } from '@nestjs/common/utils/cli-colors.util';
 export abstract class Interval implements OnApplicationBootstrap {
 	readonly logger: Logger;
 
-	constructor(public name: string, public interval: number) {
+	constructor(readonly name: string, readonly interval: number) {
 		this.logger = new Logger(name);
 	}
 
