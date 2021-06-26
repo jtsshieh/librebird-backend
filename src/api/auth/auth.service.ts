@@ -17,9 +17,9 @@ export class AuthService {
 
 	constructor(private readonly config: ConfigService, private readonly jwt: JwtService) {
 		this.oauth = {
-			clientID: this.config.get('oauth.clientID') as string,
+			clientID: this.config.get('oauth.clientId') as string,
 			clientSecret: this.config.get('oauth.clientSecret') as string,
-			redirectURI: this.config.get('oauth.redirectURI') as string,
+			redirectURI: this.config.get('oauth.redirectUri') as string,
 		};
 		this.oauthClient = new DiscordOauth2({
 			version: 'v8',
