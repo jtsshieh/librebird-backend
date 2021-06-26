@@ -9,8 +9,9 @@ export class BullConfigService implements SharedBullConfigurationFactory {
 	createSharedConfiguration() {
 		return {
 			redis: {
-				host: this.config.get('redis.host') as string,
-				password: this.config.get('redis.password') as string,
+				host: this.config.get('redis.host'),
+				port: this.config.get('redis.port'),
+				password: this.config.get('redis.password'),
 			},
 		};
 	}

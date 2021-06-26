@@ -1,7 +1,3 @@
-// © 2021 Team Rubellite, Faculty of Engineering
-// Prisma Schema Definition (with PostgreSQL) (https://pris.ly/d/prisma-schema)
-// Licensed under the GNU Affero General Public License v3.0
-
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
@@ -22,6 +18,7 @@ model Account {
   active      Boolean      @default(true)
   banned      Boolean      @default(false)
   permissions Permission[]
+  ip          String
 
   infractions       Infraction[] @relation("infractions")
   issuedInfractions Infraction[] @relation("issued_infractions")
@@ -72,11 +69,11 @@ enum InfractionType {
 }
 
 model Domain {
-  name      String   @id
-  active    Boolean  @default(true)
-  ownerId   String   @map("owner_id")
-  boundedAt DateTime @map("bounded_at")
-  verified  Boolean  @default(false)
+  name     String   @id
+  active   Boolean  @default(true)
+  ownerId  String   @map("owner_id")
+  verified Boolean  @default(false)
+  queuedAt DateTime @default(now())
 
   owner     Account       @relation("domains", fields: [ownerId], references: [id])
   aliases   DomainAlias[]

@@ -6,26 +6,20 @@ export class HttpExceptionFilter implements ExceptionFilter {
 	catch(exception: HttpException, host: ArgumentsHost) {
 		const ctx = host.switchToHttp();
 		const response = ctx.getResponse<Response>();
-		if (response.headersSent) return;
+		const statusCode = exception.getStatus();
 
-		if (exception instanceof HttpException) {
-			const statusCode = exception.getStatus();
+		switch (statusCode) {
+			case HttpStatus.NOT_FOUND:
+				response.status(statusCode).send({ message: 'The requested endpoint was not found.' });
+				break;
 
-			switch (statusCode) {
-				case HttpStatus.NOT_FOUND:
-					response.status(statusCode).send({ message: 'The requested endpoint was not found.' });
-					break;
+			case HttpStatus.INTERNAL_SERVER_ERROR:
+				response.status(statusCode).send({ message: 'An internal server error occurred. Please try again later.' });
+				break;
 
-				case HttpStatus.INTERNAL_SERVER_ERROR:
-					response.status(statusCode).send({ message: 'An internal server error occurred. Please try again later.' });
-					break;
-
-				default:
-					response.status(statusCode).send({ message: exception.message });
-					break;
-			}
-		} else {
-			throw exception;
+			default:
+				response.status(statusCode).send({ message: exception.message });
+				break;
 		}
 	}
 }

@@ -4,12 +4,12 @@ import { ExceptionsSchema } from '../config/exceptions.schema';
 import { Util } from '../util';
 
 const exceptionConfig = new ExceptionsSchema();
-exceptionConfig.id = process.env.ERROR_WEBHOOK_ID as string;
-exceptionConfig.token = process.env.ERROR_WEBHOOK_TOKEN as string;
+exceptionConfig.id = process.env.EXCEPTION_WEBHOOK_ID as string;
+exceptionConfig.token = process.env.EXCEPTION_WEBHOOK_TOKEN as string;
 validateOrReject(exceptionConfig)
 	.catch((errors: ValidationError[]) => {
-		console.error('Validating error configuration failed.');
-		for (const error of errors) console.error(error);
+		console.error('Schematically validating exception configuration failed.');
+		console.error(errors.map((error) => Object.values(error.constraints!)));
 		process.exit(1);
 	})
 	.then(() => {

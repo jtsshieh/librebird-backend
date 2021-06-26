@@ -11,17 +11,19 @@ export class PrismaSeederService implements OnApplicationBootstrap {
 
 	async onApplicationBootstrap() {
 		this.logger.debug('Seeding database...');
-		if (!this.bot.user) throw new Error('Bot user isn\'t filled');
+		const bot = this.bot.user!;
 		await this.db.account.upsert({
 			create: {
 				username: 'SYSTEM',
-				discordId: this.bot.user.id,
+				discordId: bot.id,
 				pin: '000-00-0000',
 				permissions: [Permission.ADMINISTRATOR],
 				email: 'librebird-system',
+				ip: '127.0.0.1',
 			},
-			update: { discordId: this.bot.user.id },
+			update: { discordId: bot.id },
 			where: { username: 'SYSTEM' },
 		});
+		this.logger.debug('Database seeded.');
 	}
 }
