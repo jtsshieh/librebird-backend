@@ -7,7 +7,12 @@ import { LibrebirdConfigModule } from '@librebird/config';
 import { BotController } from './bot.controller';
 
 @Module({
-	imports: [forwardRef(() => EventsModule), forwardRef(() => CommandsModule), PrismaModule, LibrebirdConfigModule],
+	imports: [
+		LibrebirdConfigModule,
+		PrismaModule,
+		forwardRef(() => EventsModule),
+		forwardRef(() => CommandsModule),
+	],
 	providers: [BotService],
 	exports: [BotService],
 	controllers: [BotController],

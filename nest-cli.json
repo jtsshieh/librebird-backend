@@ -1,20 +1,23 @@
 {
   "collection": "@nestjs/schematics",
-  "sourceRoot": "apps/librebird/src",
+  "sourceRoot": "apps/api/src",
+  "monorepo": true,
+  "root": "apps/api",
   "compilerOptions": {
     "webpack": true,
-    "tsConfigPath": "apps/librebird/tsconfig.app.json"
+    "tsConfigPath": "apps/api/tsconfig.app.json"
   },
-  "monorepo": true,
-  "root": "apps/librebird",
+  "generateOptions": {
+    "spec": false
+  },
   "projects": {
-    "librebird": {
+    "api": {
       "type": "application",
-      "root": "apps/librebird",
+      "root": "apps/api",
       "entryFile": "main",
-      "sourceRoot": "apps/librebird/src",
+      "sourceRoot": "apps/api/src",
       "compilerOptions": {
-        "tsConfigPath": "apps/librebird/tsconfig.app.json"
+        "tsConfigPath": "apps/api/tsconfig.app.json"
       }
     },
     "bot": {
@@ -26,13 +29,13 @@
         "tsConfigPath": "apps/bot/tsconfig.app.json"
       }
     },
-    "prisma": {
-      "type": "library",
-      "root": "libs/prisma",
-      "entryFile": "index",
-      "sourceRoot": "libs/prisma/src",
+    "queue-processor": {
+      "type": "application",
+      "root": "apps/queue-processor",
+      "entryFile": "main",
+      "sourceRoot": "apps/queue-processor/src",
       "compilerOptions": {
-        "tsConfigPath": "libs/prisma/tsconfig.lib.json"
+        "tsConfigPath": "apps/queue-processor/tsconfig.app.json"
       }
     },
     "config": {
@@ -44,13 +47,13 @@
         "tsConfigPath": "libs/config/tsconfig.lib.json"
       }
     },
-    "queue-processor": {
-      "type": "application",
-      "root": "apps/queue-processor",
-      "entryFile": "main",
-      "sourceRoot": "apps/queue-processor/src",
+    "prisma": {
+      "type": "library",
+      "root": "libs/prisma",
+      "entryFile": "index",
+      "sourceRoot": "libs/prisma/src",
       "compilerOptions": {
-        "tsConfigPath": "apps/queue-processor/tsconfig.app.json"
+        "tsConfigPath": "libs/prisma/tsconfig.lib.json"
       }
     },
     "queues": {
