@@ -1,6 +1,5 @@
 import {
 	IsDefined,
-	IsFQDN,
 	IsInt,
 	IsNotEmpty,
 	IsNumberString,
@@ -76,7 +75,7 @@ export class BotSettings {
 }
 
 export class Redis {
-	@IsFQDN({}, { message: 'Please ensure that your Redis host is a fully-qualified domain name (FQDN).' })
+	@IsNotEmpty( { message: 'Please specify that your Redis host.' })
 	host: string;
 
 	@IsInt({ message: 'Please ensure that your Redis port is a number.' })
@@ -84,6 +83,7 @@ export class Redis {
 	port: number;
 
 	@IsString({ message: 'Please specify a Redis password.' })
+	@IsOptional()
 	password: string;
 }
 

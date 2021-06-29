@@ -17,8 +17,9 @@
 
 		"skipLibCheck": true,
 
-        "paths": {
-          "@librebird/prisma": ["libs/prisma/src"]
+		"paths": {
+          "@librebird/prisma": ["libs/prisma/src"],
+          "@librebird/config": ["libs/config/src"]
         }
     }
 }
