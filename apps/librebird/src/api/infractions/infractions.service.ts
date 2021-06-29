@@ -1,18 +1,18 @@
 import { BadRequestException, ForbiddenException, forwardRef, HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
-import { Account, Infraction, InfractionType, Permission, Prisma } from '@prisma/client';
+import { Account, InfractionType, Permission, Prisma } from '@prisma/client';
 import msm from 'ms.macro';
-import { BotService } from '../../bot/bot.service';
-import { InfractionsInfo } from './infractions-info.constants';
 import { UpdateInfractionDto } from './dto/update-infraction.dto';
 import { ListInfractionDto } from './dto/list-infraction.dto';
-import { MessageEmbed } from 'discord.js';
-import ms from 'ms';
 import { AccountsService } from '../accounts/accounts.service';
 import { PrismaService } from '@librebird/prisma';
+import { Client, ClientProxy, Transport } from '@nestjs/microservices';
 
 @Injectable()
 export class InfractionsService {
-	constructor(private readonly db: PrismaService, private readonly bot: BotService, @Inject(forwardRef(() => AccountsService)) private readonly accounts: AccountsService) { }
+	@Client({ transport: Transport.TCP })
+	bot: ClientProxy;
+
+	constructor(private readonly db: PrismaService, @Inject(forwardRef(() => AccountsService)) private readonly accounts: AccountsService) { }
 
 	async create(
 		target: Account | string,
@@ -39,7 +39,7 @@ export class InfractionsService {
 
 		const infraction = await this.db.infraction.create({ data });
 
-		await this.log(target, mod, infraction, reason, infraction.expiryDate ?? undefined);
+		this.bot.emit('log_infraction', { target, mod, infraction, reason, expiration: infraction.expiryDate?.getTime() ?? undefined });
 
 		return infraction;
 	}
@@ -115,26 +115,5 @@ export class InfractionsService {
 
 			default: throw new BadRequestException('Please supply a valid infraction type.');
 		}
-	}
-
-	private async log(target: Account, mod: Account, infraction: Infraction, reason?: string, expiration?: Date) {
-		const { title, color } = InfractionsInfo[infraction.type];
-
-		const embed = new MessageEmbed()
-			.setTitle(title)
-			.setColor(color)
-			.addField('Account', `${target.username} (<@!${target.discordId}>)`, true)
-			.addField('Moderator', `${mod.username} (<@!${mod.discordId}>)`, true)
-			.setFooter(infraction.id)
-			.setTimestamp();
-
-		if (expiration || reason) embed.addField('\u200B', '\u200B');
-		if (expiration) embed.addField('Duration', `${ms(expiration.getTime() - Date.now(), { long: true })} (expires at ${expiration.toUTCString()})`, true);
-		if (reason) embed.addField('Reason', reason, true);
-
-		const channel = this.bot.settings.channels.actions;
-		await channel.send(embed);
-
-		(await this.bot.users.fetch(target.discordId))?.send(embed).catch();
 	}
 }

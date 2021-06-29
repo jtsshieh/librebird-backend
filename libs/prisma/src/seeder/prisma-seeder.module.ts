@@ -1,4 +1,4 @@
-import { DynamicModule, FactoryProvider, Module, ModuleMetadata, Provider, Type } from '@nestjs/common';
+import { DynamicModule, FactoryProvider, Module, Type } from '@nestjs/common';
 import { PrismaModule } from '@librebird/prisma';
 import { PrismaSeederService } from './prisma-seeder.service';
 

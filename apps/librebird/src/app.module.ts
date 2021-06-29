@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ConfigService } from '@nestjs/config';
 import { Intervals } from './intervals/intervals.module';
 import { BullModule } from '@nestjs/bull';
 import { BullConfigService } from './queues/bull-config/bull-config.service';
@@ -8,16 +8,12 @@ import { APP_GUARD } from '@nestjs/core';
 import { HttpThrottlerGuard } from './api/http-throttler.guard';
 import { ApiModule } from './api/api.module';
 import { Queues } from './queues/queues.module';
-import { yamlLoader } from './config/yaml.loader';
 import { PrismaSeederModule } from '@librebird/prisma';
+import { LibrebirdConfigModule } from '@librebird/config';
 
 @Module({
 	imports: [
-		ConfigModule.forRoot({
-			isGlobal: true,
-			load: [yamlLoader],
-			cache: true,
-		}),
+		LibrebirdConfigModule,
 		BullModule.forRootAsync({ useClass: BullConfigService }),
 		ThrottlerModule.forRoot({
 			ttl: 60,

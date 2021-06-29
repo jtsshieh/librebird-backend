@@ -1,6 +1,6 @@
 import { validateOrReject, ValidationError } from 'class-validator';
 import { MessageEmbed, WebhookClient } from 'discord.js';
-import { ExceptionsSchema } from '../config/exceptions.schema';
+import { ExceptionsSchema } from '../../../../libs/config/src/config/exceptions.schema';
 import { Util } from '../util';
 
 const exceptionConfig = new ExceptionsSchema();
