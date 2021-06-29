@@ -1,10 +1,9 @@
-import { BullModule } from '@nestjs/bull';
 import { Module } from '@nestjs/common';
 import { DKIMProcessor } from './dkim.processor';
+import { DkimQueueModule } from '@librebird/queues';
 
 @Module({
-	imports: [BullModule.registerQueue({ name: 'dkim' })],
+	imports: [DkimQueueModule],
 	providers: [DKIMProcessor],
-	exports: [BullModule],
 })
 export class DKIMQueue { }

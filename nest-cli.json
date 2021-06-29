@@ -43,6 +43,24 @@
       "compilerOptions": {
         "tsConfigPath": "libs/config/tsconfig.lib.json"
       }
+    },
+    "queue-processor": {
+      "type": "application",
+      "root": "apps/queue-processor",
+      "entryFile": "main",
+      "sourceRoot": "apps/queue-processor/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/queue-processor/tsconfig.app.json"
+      }
+    },
+    "queues": {
+      "type": "library",
+      "root": "libs/queues",
+      "entryFile": "index",
+      "sourceRoot": "libs/queues/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/queues/tsconfig.lib.json"
+      }
     }
   }
 }

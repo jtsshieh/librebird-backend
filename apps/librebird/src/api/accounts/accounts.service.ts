@@ -4,8 +4,8 @@ import { rmdir, unlink } from 'fs/promises';
 import { Queue } from 'bull';
 import { InfractionsService } from '../infractions/infractions.service';
 import { InjectQueue } from '@nestjs/bull';
-import { DKIMJob } from '../../queues/dkim/dkim-job.interface';
 import { PrismaService } from '@librebird/prisma';
+import { DKIMJob } from '@librebird/queues';
 
 @Injectable()
 export class AccountsService {
@@ -31,6 +31,7 @@ export class AccountsService {
 				createdAt: new Date(),
 				username,
 				ip,
+				permissions: [],
 			},
 			update: { active: true, pin: this.generatePIN() },
 			where: { discordId },

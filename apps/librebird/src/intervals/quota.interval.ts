@@ -1,14 +1,14 @@
 import { Permission } from '@prisma/client';
 import { Injectable } from '@nestjs/common';
 import ms from 'ms.macro';
-import { Interval } from '../../intervals/interval.base';
+import { Interval } from './interval.base';
 import { ConfigService } from '@nestjs/config';
 import convertSize from 'convert-size';
 import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
-import { QuotaJob } from './quota-job.interface';
-import { AccountsService } from '../../api/accounts/accounts.service';
+import { AccountsService } from '../api/accounts/accounts.service';
 import { PrismaService } from '@librebird/prisma';
+import { QuotaJob } from '@librebird/queues';
 
 @Injectable()
 export class QuotaInterval extends Interval {
