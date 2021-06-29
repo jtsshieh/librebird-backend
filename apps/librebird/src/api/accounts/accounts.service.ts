@@ -1,11 +1,11 @@
 import { Injectable, ForbiddenException, Inject, forwardRef } from '@nestjs/common';
-import { PrismaService } from '../../prisma/prisma.service';
 import { InfractionType, Account } from '@prisma/client';
 import { rmdir, unlink } from 'fs/promises';
 import { Queue } from 'bull';
 import { InfractionsService } from '../infractions/infractions.service';
 import { InjectQueue } from '@nestjs/bull';
 import { DKIMJob } from '../../queues/dkim/dkim-job.interface';
+import { PrismaService } from '@librebird/prisma';
 
 @Injectable()
 export class AccountsService {

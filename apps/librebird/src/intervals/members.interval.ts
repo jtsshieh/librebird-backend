@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import ms from 'ms.macro';
 import { BotService } from '../bot/bot.service';
-import { PrismaService } from '../prisma/prisma.service';
 import { Interval } from './interval.base';
+import { PrismaService } from '@librebird/prisma';
 
 @Injectable()
 export class MembersInterval extends Interval {

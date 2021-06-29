@@ -2,13 +2,13 @@ import { BadRequestException, ForbiddenException, forwardRef, HttpException, Htt
 import { Account, Infraction, InfractionType, Permission, Prisma } from '@prisma/client';
 import msm from 'ms.macro';
 import { BotService } from '../../bot/bot.service';
-import { PrismaService } from '../../prisma/prisma.service';
 import { InfractionsInfo } from './infractions-info.constants';
 import { UpdateInfractionDto } from './dto/update-infraction.dto';
 import { ListInfractionDto } from './dto/list-infraction.dto';
 import { MessageEmbed } from 'discord.js';
 import ms from 'ms';
 import { AccountsService } from '../accounts/accounts.service';
+import { PrismaService } from '@librebird/prisma';
 
 @Injectable()
 export class InfractionsService {

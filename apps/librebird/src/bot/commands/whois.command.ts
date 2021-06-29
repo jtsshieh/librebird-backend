@@ -1,13 +1,12 @@
-import { forwardRef, Inject } from '@nestjs/common';
 import { Account } from '@prisma/client';
 import { Message, MessageEmbed } from 'discord.js';
 import ms from 'ms';
-import { PrismaService } from '../../prisma/prisma.service';
 import { BotService } from '../bot.service';
 import { Command } from './command.base';
+import { PrismaService } from '@librebird/prisma';
 
 export class WhoisCommand extends Command {
-	constructor(readonly client: BotService, @Inject(forwardRef(() => PrismaService)) private readonly db: PrismaService) {
+	constructor(readonly client: BotService, private readonly db: PrismaService) {
 		super(client);
 
 		this.name = 'whois';

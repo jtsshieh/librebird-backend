@@ -5,12 +5,12 @@ import ms from 'ms.macro';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { AccountsModule } from '../accounts/accounts.module';
-import { PrismaModule } from '../../prisma/prisma.module';
 import { PassportModule } from '@nestjs/passport';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { DiscordStrategy } from './strategies/discord.strategy';
+import { PrismaModule } from '@librebird/prisma';
 
 
 @Module({
@@ -26,7 +26,6 @@ import { DiscordStrategy } from './strategies/discord.strategy';
 	],
 	imports: [
 		AccountsModule,
-		PrismaModule,
 		PassportModule,
 		JwtModule.registerAsync({
 			useFactory: (config: ConfigService) => ({

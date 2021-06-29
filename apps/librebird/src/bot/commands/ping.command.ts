@@ -1,8 +1,7 @@
-import { forwardRef, Inject } from '@nestjs/common';
 import { Message, MessageEmbed } from 'discord.js';
-import { PrismaService } from '../../prisma/prisma.service';
 import { BotService } from '../bot.service';
 import { Command } from './command.base';
+import { PrismaService } from '@librebird/prisma';
 
 interface Ping {
 	api: number[];
@@ -11,7 +10,7 @@ interface Ping {
 }
 
 export class PingCommand extends Command {
-	constructor(readonly client: BotService, @Inject(forwardRef(() => PrismaService)) private readonly db: PrismaService) {
+	constructor(readonly client: BotService, private readonly db: PrismaService) {
 		super(client);
 
 		this.name = 'ping';

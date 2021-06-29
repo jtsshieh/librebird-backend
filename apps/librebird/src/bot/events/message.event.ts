@@ -1,8 +1,8 @@
 import { Message } from 'discord.js';
-import { PrismaService } from '../../prisma/prisma.service';
 import { BotService } from '../bot.service';
 import { Command } from '../commands/command.base';
 import { Event } from './event.base';
+import { PrismaService } from '@librebird/prisma';
 
 export class MessageEvent extends Event<'message'> {
 	constructor(readonly client: BotService, private readonly db: PrismaService) {
