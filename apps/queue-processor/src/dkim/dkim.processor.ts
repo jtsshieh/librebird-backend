@@ -1,14 +1,19 @@
 import { Process, Processor } from '@nestjs/bull';
 import { Job } from 'bull';
-import { Util } from '../../util';
+import { Util } from '../../../librebird/src/util';
 import { chown, mkdir, readFile, rmdir, writeFile } from 'fs/promises';
-import { DKIMJob } from './dkim-job.interface';
+import { DKIMJob } from '@librebird/queues';
+import { Logger } from '@nestjs/common';
 
 @Processor('dkim')
 export class DKIMProcessor {
+	private logger = new Logger(DKIMProcessor.name);
+
 	@Process('create')
 	async create(job: Job<DKIMJob>) {
 		const { domain } = job.data;
+
+		this.logger.debug(`Processing job ${job.id} for domain ${domain}.`);
 
 		await mkdir(`/etc/opendkim/keys/${domain}`);
 		await chown('/etc/opendkim/keys', 112, 119);
@@ -26,6 +31,8 @@ export class DKIMProcessor {
 	@Process('delete')
 	async delete(job: Job<DKIMJob>) {
 		const { domain } = job.data;
+
+		this.logger.debug(`Processing job ${job.id} for domain ${domain}.`);
 
 		await rmdir(`/etc/opendkim/keys/${domain}`);
 

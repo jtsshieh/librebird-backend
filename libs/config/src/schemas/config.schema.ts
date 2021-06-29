@@ -76,6 +76,7 @@ export class BotSettings {
 
 export class Redis {
 	@IsNotEmpty( { message: 'Please specify that your Redis host.' })
+	@IsOptional()
 	host: string;
 
 	@IsInt({ message: 'Please ensure that your Redis port is a number.' })
@@ -105,7 +106,6 @@ export class ConfigSchema {
 	bot: BotSettings;
 
 	@ValidateNested()
-	@IsDefined()
 	@Type(() => Redis)
 	redis: Redis;
 

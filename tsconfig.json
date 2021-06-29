@@ -19,7 +19,8 @@
 
 		"paths": {
           "@librebird/prisma": ["libs/prisma/src"],
-          "@librebird/config": ["libs/config/src"]
+          "@librebird/config": ["libs/config/src"],
+          "@librebird/queues": ["libs/queues/src"]
         }
     }
 }

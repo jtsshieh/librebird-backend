@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { yamlLoader } from './config/yaml.loader';
+import { yamlLoader } from './loaders/yaml.loader';
 import { ConfigModule } from '@nestjs/config';
 
 @Module({

@@ -1,12 +1,17 @@
 import { Job } from 'bull';
-import { QuotaJob } from './quota-job.interface';
 import { stat } from 'fs/promises';
 import { Process, Processor } from '@nestjs/bull';
+import { QuotaJob } from '@librebird/queues';
+import { Logger } from '@nestjs/common';
 
 @Processor('quota')
 export class QuotaProcessor {
+	private logger = new Logger(QuotaProcessor.name);
+
 	@Process()
 	async process(job: Job<QuotaJob>) {
+		this.logger.debug(`Processing job ${job.id}.`);
+
 		let usedSpace = 0;
 
 		for (const domain of job.data.domains) {
