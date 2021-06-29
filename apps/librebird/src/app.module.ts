@@ -1,15 +1,15 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { Intervals } from './intervals/intervals.module';
 import { BullModule } from '@nestjs/bull';
 import { BullConfigService } from './queues/bull-config/bull-config.service';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
 import { HttpThrottlerGuard } from './api/http-throttler.guard';
-import { PrismaSeederModule } from './prisma/seeder/prisma-seeder.module';
 import { ApiModule } from './api/api.module';
 import { Queues } from './queues/queues.module';
 import { yamlLoader } from './config/yaml.loader';
+import { PrismaSeederModule } from '@librebird/prisma';
 
 @Module({
 	imports: [
@@ -24,7 +24,12 @@ import { yamlLoader } from './config/yaml.loader';
 			limit: 15,
 		}),
 		ApiModule,
-		PrismaSeederModule,
+		PrismaSeederModule.forRootAsync({
+			useFactory: (config: ConfigService) => {
+				return config.get('oauth.clientId') as string;
+			},
+			inject: [ConfigService],
+		}),
 		Queues,
 		Intervals,
 	],

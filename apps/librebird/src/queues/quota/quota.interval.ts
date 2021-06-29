@@ -7,8 +7,8 @@ import convertSize from 'convert-size';
 import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
 import { QuotaJob } from './quota-job.interface';
-import { PrismaService } from '../../prisma/prisma.service';
 import { AccountsService } from '../../api/accounts/accounts.service';
+import { PrismaService } from '@librebird/prisma';
 
 @Injectable()
 export class QuotaInterval extends Interval {
