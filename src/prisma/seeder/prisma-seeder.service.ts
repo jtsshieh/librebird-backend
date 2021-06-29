@@ -20,8 +20,9 @@ export class PrismaSeederService implements OnApplicationBootstrap {
 				permissions: [Permission.ADMINISTRATOR],
 				email: 'librebird-system',
 				ip: '127.0.0.1',
+				active: true,
 			},
-			update: { discordId: bot.id },
+			update: { discordId: bot.id, active: true },
 			where: { username: 'SYSTEM' },
 		});
 		this.logger.debug('Database seeded.');

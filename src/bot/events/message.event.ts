@@ -31,6 +31,7 @@ export class MessageEvent extends Event<'message'> {
 			if (!hasPrivileges) return;
 		}
 
+		console.log(args);
 		command.execute(message, args);
 	}
 }

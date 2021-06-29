@@ -30,7 +30,7 @@ import { DiscordStrategy } from './strategies/discord.strategy';
 		PassportModule,
 		JwtModule.registerAsync({
 			useFactory: (config: ConfigService) => ({
-				secret: config.get('jwtSecret'),
+				secret: config.get('web.jwtSecret'),
 				signOptions: {
 					expiresIn: ms('1 week'),
 					issuer: 'Librebird Web Trust and Authentication Module',
