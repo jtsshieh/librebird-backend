@@ -1,7 +1,21 @@
 {
-	"collection": "@nestjs/schematics",
-	"sourceRoot": "src",
-	"compilerOptions": {
-		"webpack": true
-	}
+  "collection": "@nestjs/schematics",
+  "sourceRoot": "apps/librebird/src",
+  "compilerOptions": {
+    "webpack": true,
+    "tsConfigPath": "apps/librebird/tsconfig.app.json"
+  },
+  "monorepo": true,
+  "root": "apps/librebird",
+  "projects": {
+    "librebird": {
+      "type": "application",
+      "root": "apps/librebird",
+      "entryFile": "main",
+      "sourceRoot": "apps/librebird/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/librebird/tsconfig.app.json"
+      }
+    }
+  }
 }

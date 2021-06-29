@@ -3,17 +3,14 @@ import { PrismaModule } from '../../prisma/prisma.module';
 import { AccountsModule } from '../../api/accounts/accounts.module';
 import { QuotaInterval } from './quota.interval';
 import { BullModule } from '@nestjs/bull';
-import { join } from 'path';
+import { QuotaProcessor } from './quota.processor';
 
 @Module({
-	providers: [QuotaInterval],
+	providers: [QuotaInterval, QuotaProcessor],
 	imports: [
 		PrismaModule,
 		AccountsModule,
-		BullModule.registerQueue({
-			name: 'quota',
-			processors: [join(__dirname, 'quota.processor.js')],
-		}),
+		BullModule.registerQueue({ name: 'quota' }),
 	],
 })
 export class QuotaModule { }
