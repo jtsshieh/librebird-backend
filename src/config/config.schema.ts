@@ -11,7 +11,7 @@ import {
 } from 'class-validator';
 import { Type } from 'class-transformer';
 
-export class BotChannels {
+export class Channels {
 	@IsNumberString({}, { message: 'Your actions log channel ID must be a snowflake.' })
 	@IsNotEmpty({ message: 'Please specify an action logs channel ID.' })
 	actions: string;
@@ -21,13 +21,13 @@ export class BotChannels {
 	errors: string;
 }
 
-export class BotRoles {
+export class Roles {
 	@IsNumberString({}, { message: 'Your users role must be a snowflake.' })
 	@IsNotEmpty({ message: 'Please specify a users role ID.' })
 	user: string;
 }
 
-export class OAuthSettings {
+export class OAuth {
 	@IsString({ message: 'Your OAuth2 client secret must be a string.' })
 	@IsNotEmpty({ message: 'Please specify a OAuth2 client secret.' })
 	clientSecret: string;
@@ -38,6 +38,14 @@ export class OAuthSettings {
 
 	@IsString({ message: 'Please specify an OAuth2 redirect URI.' })
 	redirectUri: string;
+}
+
+export class Emoji {
+	@IsString({ message: 'Please specify a check emoji.' })
+	check: string;
+
+	@IsString({ message: 'Please specify a cross emoji.' })
+	cross: string;
 }
 
 export class BotSettings {
@@ -53,16 +61,21 @@ export class BotSettings {
 
 	@ValidateNested()
 	@IsDefined()
-	@Type(() => BotChannels)
-	channels: BotChannels;
+	@Type(() => Channels)
+	channels: Channels;
 
 	@ValidateNested()
 	@IsDefined()
-	@Type(() => BotRoles)
-	roles: BotRoles;
+	@Type(() => Roles)
+	roles: Roles;
+
+	@ValidateNested()
+	@IsDefined()
+	@Type(() => Emoji)
+	emoji: Emoji;
 }
 
-export class RedisSettings {
+export class Redis {
 	@IsFQDN({}, { message: 'Please ensure that your Redis host is a fully-qualified domain name (FQDN).' })
 	host: string;
 
@@ -74,11 +87,17 @@ export class RedisSettings {
 	password: string;
 }
 
+export class Web {
+	@IsString({ message: 'Please ensure your JWT secret is a string.' })
+	@IsNotEmpty({ message: 'Please specify a JWT secret.' })
+	jwtSecret: string;
+}
+
 export class ConfigSchema {
 	@ValidateNested()
 	@IsDefined()
-	@Type(() => OAuthSettings)
-	oauth: OAuthSettings;
+	@Type(() => OAuth)
+	oauth: OAuth;
 
 	@ValidateNested()
 	@IsDefined()
@@ -87,14 +106,11 @@ export class ConfigSchema {
 
 	@ValidateNested()
 	@IsDefined()
-	@Type(() => RedisSettings)
-	redis: RedisSettings;
+	@Type(() => Redis)
+	redis: Redis;
 
-	@IsString({ message: 'Please ensure your JWT secret is a string.' })
-	@IsNotEmpty({ message: 'Please specify a JWT secret.' })
-	jwtSecret: string;
-
-	@IsFQDN({}, { each: true, message: 'Please ensure your MX hosts are fully-qualified domain names (FQDNs).' })
-	@IsNotEmpty({ message: 'Please specify valid MX hosts.' })
-	mxHosts: string[];
+	@ValidateNested()
+	@IsDefined()
+	@Type(() => Web)
+	web: Web;
 }
