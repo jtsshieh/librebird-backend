@@ -5,10 +5,9 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 import { BadRequestException, ValidationPipe } from '@nestjs/common';
 import { HttpExceptionFilter } from './exceptions/exception.filter';
 import helmet from 'helmet';
+import './exceptions/process.exceptions';
 
 (async () => {
-	await import('./exceptions/process.exceptions');
-
 	const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
 	app.set('trust proxy', 'loopback');
