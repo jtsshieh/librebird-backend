@@ -12,6 +12,7 @@ import { OnboardingDto } from './dto/onboarding.dto';
 import { AuthService } from './auth.service';
 import { AccountsService } from '../accounts/accounts.service';
 import { AuthGuard } from '@nestjs/passport';
+import { Cookies, SetCookie, SetCookieFunc } from '@nest-extensions/cookies';
 
 @Controller('auth')
 export class AuthController {
@@ -25,10 +26,10 @@ export class AuthController {
 	}
 
 	@Post('onboarding')
-	async onboard(@Req() request: Request) {
-		if (!request.cookies.access_token) throw new ForbiddenException('Please log in with Discord before onboarding.');
+	async onboard(@Cookies('access_token') accessToken: string) {
+		if (!accessToken) throw new ForbiddenException('Please log in with Discord before onboarding.');
 
-		const user = await this.auth.oauthClient.getUser(request.cookies.access_token)
+		const user = await this.auth.oauthClient.getUser(accessToken)
 			.catch(() => {
 				throw new UnauthorizedException('Unable to fetch user information. Please provide new authentication credentials.');
 			});
@@ -41,10 +42,10 @@ export class AuthController {
 	}
 
 	@Post('register')
-	async register(@Req() request: Request, @Res({ passthrough: true }) response: Response, @Body() onboardingDto: OnboardingDto, @Ip() ip: string) {
-		if (!request.cookies.access_token) throw new ForbiddenException('Please log in with Discord before onboarding.');
+	async register(@Cookies('access_token') accessToken: string, @SetCookie() setCookie: SetCookieFunc, @Body() onboardingDto: OnboardingDto, @Ip() ip: string) {
+		if (!accessToken) throw new ForbiddenException('Please log in with Discord before onboarding.');
 
-		const user = await this.auth.oauthClient.getUser(request.cookies.access_token)
+		const user = await this.auth.oauthClient.getUser(accessToken)
 			.catch(() => {
 				throw new UnauthorizedException('Unable to fetch user information. Please provide new authentication credentials.');
 			});
@@ -52,7 +53,7 @@ export class AuthController {
 		if (!user.verified) throw new ForbiddenException('Your linked Discord account email address is unverified.');
 
 		const account = await this.accounts.create(onboardingDto.username, user.id, user.email, ip);
-		response.header('Authorization', await this.auth.login(account));
+		setCookie('Authorization', await this.auth.login(account));
 
 		return { message: 'Account successfully created.' };
 	}
