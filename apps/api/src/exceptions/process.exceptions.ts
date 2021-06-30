@@ -1,7 +1,7 @@
 import { validateOrReject, ValidationError } from 'class-validator';
 import { MessageEmbed, WebhookClient } from 'discord.js';
 import { ExceptionsSchema } from '@librebird/config';
-import { Util } from '../util';
+import { Util } from '@librebird/util';
 
 const exceptionConfig = new ExceptionsSchema();
 exceptionConfig.id = process.env.EXCEPTION_WEBHOOK_ID as string;
