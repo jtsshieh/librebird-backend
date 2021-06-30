@@ -10,9 +10,13 @@
     "start": "npm run start:api",
     "build:api": "nest build",
     "start:api": "nest start",
-    "start-dev:api": "nest start --watch",
-    "start-debug:api": "nest start --debug --watch",
-    "start-prod:api": "node dist/main",
+    "start-prod:api": "node dist/apps/api/main.js",
+    "build:bot": "nest build bot",
+    "start:bot": "nest start bot",
+    "start-prod:bot": "node dist/apps/bot/main.js",
+    "build:queue-processor": "nest build queue-processor",
+    "start:queue-processor": "nest start queue-processor",
+    "start-prod:queue-processor": "node dist/apps/queue-processor/main.js",
     "lint": "eslint \"{src,apps,libs}/**/*.ts\" --fix"
   },
   "dependencies": {
