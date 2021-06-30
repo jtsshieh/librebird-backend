@@ -6,17 +6,11 @@
   "license": "AGPL-3.0",
   "scripts": {
     "prebuild": "rimraf dist",
-    "build": "npm run build:api",
-    "start": "npm run start:api",
-    "build:api": "nest build",
-    "start:api": "nest start",
-    "start-prod:api": "node dist/apps/api/main.js",
-    "build:bot": "nest build bot",
-    "start:bot": "nest start bot",
-    "start-prod:bot": "node dist/apps/bot/main.js",
-    "build:queue-processor": "nest build queue-processor",
-    "start:queue-processor": "nest start queue-processor",
-    "start-prod:queue-processor": "node dist/apps/queue-processor/main.js",
+    "build": "node package-scripts.js build",
+    "start": "node package-scripts.js start",
+    "dev": "node package-scripts.js dev",
+    "debug": "node package-scripts.js debug",
+    "start-prod": "node package-scripts.js start-prod",
     "lint": "eslint \"{src,apps,libs}/**/*.ts\" --fix"
   },
   "dependencies": {
