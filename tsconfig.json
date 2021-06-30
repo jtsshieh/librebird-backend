@@ -15,6 +15,13 @@
 		"emitDecoratorMetadata": true,
 		"experimentalDecorators": true,
 
-		"skipLibCheck": true
-	}
+		"skipLibCheck": true,
+
+		"paths": {
+          "@librebird/prisma": ["libs/prisma/src"],
+          "@librebird/config": ["libs/config/src"],
+          "@librebird/queues": ["libs/queues/src"],
+          "@librebird/util": ["libs/util/src"]
+        }
+    }
 }
