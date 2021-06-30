@@ -3,11 +3,10 @@ import {
 	Controller,
 	Get,
 	Post,
-	Req,
 	Res,
 	UseGuards, Redirect, ForbiddenException, UnauthorizedException, Ip,
 } from '@nestjs/common';
-import { Request, Response } from 'express';
+import { Response } from 'express';
 import { OnboardingDto } from './dto/onboarding.dto';
 import { AuthService } from './auth.service';
 import { AccountsService } from '../accounts/accounts.service';
