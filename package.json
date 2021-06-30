@@ -22,7 +22,7 @@
 		"@nestjs/passport": "^7.1.5",
 		"@nestjs/platform-express": "^7.6.15",
 		"@nestjs/throttler": "^1.1.4",
-		"@prisma/client": "^2.25.0",
+		"@prisma/client": "^2.26.0",
 		"axios": "^0.21.1",
 		"bull": "^3.22.6",
 		"class-transformer": "^0.4.0",
