@@ -83,9 +83,10 @@ model Domain {
 }
 
 model UnverifiedDomain {
-  name    String   @id
-  ownerId String   @map("owner_id")
-  added   DateTime @default(now())
+  name               String   @id
+  ownerId            String   @map("owner_id")
+  added              DateTime @default(now())
+  verificationString String   @default(cuid())
 
   owner Account @relation("unverified_domains", fields: [ownerId], references: [id])
 
