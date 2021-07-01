@@ -7,6 +7,7 @@ import { ClientsModule, Transport } from '@nestjs/microservices';
 import { AccountsModule } from '../api/accounts/accounts.module';
 import { QuotaQueueModule } from '@librebird/queues';
 import { QuotaInterval } from './quota.interval';
+import { DomainsModule } from '../api/domains/domains.module';
 
 @Module({
 	imports: [
@@ -15,6 +16,7 @@ import { QuotaInterval } from './quota.interval';
 		InfractionsModule,
 		ClientsModule.register([{ name: 'BOT_SERVICE', transport: Transport.TCP }]),
 		QuotaQueueModule,
+		DomainsModule,
 	],
 	providers: [MembersInterval, ExpireInterval, QuotaInterval],
 })
