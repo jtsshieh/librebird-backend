@@ -1,4 +1,4 @@
-import { Body, Controller, Param, Post } from '@nestjs/common';
+import { Body, Controller, Post } from '@nestjs/common';
 import { Auth } from '../auth/decorators/auth.decorator';
 import { DomainsService } from './domains.service';
 import { User } from '../auth/decorators/user.decorator';

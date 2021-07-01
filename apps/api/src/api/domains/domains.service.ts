@@ -20,6 +20,8 @@ export class DomainsService {
 		});
 
 		this.bot.emit('log_unverified_domain', { name: domain.name, owner: owner, added: domain.added });
+
+		return { verificationString: domain.verificationString };
 	}
 
 	async verifyDomain(domainName: string) {
