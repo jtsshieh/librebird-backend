@@ -13,4 +13,4 @@ import { DKIMQueue } from './dkim/dkim.module';
 		DKIMQueue,
 	],
 })
-export class QueuesModule { }
+export class AppModule { }
