@@ -19,7 +19,6 @@
 
 		"paths": {
 			"@librebird/config": ["libs/config/src"],
-			"@librebird/errors": ["libs/errors/src"],
 			"@librebird/prisma": ["libs/prisma/src"],
 			"@librebird/queues": ["libs/queues/src"],
 			"@librebird/util": ["libs/util/src"]
