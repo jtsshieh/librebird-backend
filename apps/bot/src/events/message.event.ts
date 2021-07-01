@@ -19,10 +19,11 @@ export class MessageEvent extends Event<'message'> {
 		if (!message.content.startsWith(prefix)) return;
 
 		const args = message.content.slice(prefix.length).split(' ');
-		const commandName = args[0]?.toLowerCase();
+		const commandName = args.shift()?.toLowerCase();
+		if (!commandName) return;
+
 		const command = this.client.commands.get(commandName);
 		if (!command?.enabled) return;
-		args.slice(1);
 
 		if (command.privilege) {
 			const account = await this.db.account.findFirst({ where: { discordId: message.author.id, active: true } });
@@ -31,7 +32,6 @@ export class MessageEvent extends Event<'message'> {
 			if (!hasPrivileges) return;
 		}
 
-		console.log(args);
 		command.execute(message, args);
 	}
 }
