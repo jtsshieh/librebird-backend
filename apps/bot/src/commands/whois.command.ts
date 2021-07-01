@@ -4,7 +4,9 @@ import ms from 'ms';
 import { BotService } from '../bot/bot.service';
 import { Command } from './command.base';
 import { PrismaService } from '@librebird/prisma';
+import { Injectable } from '@nestjs/common';
 
+@Injectable()
 export class WhoisCommand extends Command {
 	constructor(readonly client: BotService, private readonly db: PrismaService) {
 		super(client);
@@ -24,6 +26,7 @@ export class WhoisCommand extends Command {
 			const query = args[0];
 			account = await this.db.account.findFirst({ where: { OR: [{ username: query }, { discordId: query }], active: true } });
 		}
+
 		if (!account) return this.client.util.err('Please specify a valid account.', message.channel);
 
 		const embed = new MessageEmbed()
