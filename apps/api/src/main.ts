@@ -5,8 +5,7 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 import { BadRequestException, ValidationPipe } from '@nestjs/common';
 import { HttpExceptionFilter } from './exceptions/exception.filter';
 import helmet from 'helmet';
-import '../../../libs/errors/src/register-uncaught-exception-handler';
-import { registerUncaughtExceptionHandler } from '@librebird/errors';
+import { registerUncaughtExceptionHandler } from '@librebird/util';
 
 async function bootstrap() {
 	await registerUncaughtExceptionHandler();

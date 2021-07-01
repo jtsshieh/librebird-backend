@@ -1,7 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { QueuesModule } from './queues.module';
 import { Logger } from '@nestjs/common';
-import { registerUncaughtExceptionHandler } from '@librebird/errors';
+import { registerUncaughtExceptionHandler } from '@librebird/util';
 
 async function bootstrap() {
 	await registerUncaughtExceptionHandler();
