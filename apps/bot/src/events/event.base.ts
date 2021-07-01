@@ -1,6 +1,6 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { ClientEvents } from 'discord.js';
-import { BotService } from '../bot.service';
+import { BotService } from '../bot/bot.service';
 
 @Injectable()
 export abstract class Event<T extends keyof ClientEvents> implements OnModuleInit {
