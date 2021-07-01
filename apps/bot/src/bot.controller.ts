@@ -6,6 +6,7 @@ import ms from 'ms';
 import { LogInfraction } from './log-infraction.interface';
 import { InfractionsInfo } from './infractions-info.constants';
 import { PrismaService } from '@librebird/prisma';
+import { LogUnverifiedDomain } from './log-unverified-domain.interface';
 
 @Controller()
 export class BotController {
@@ -64,5 +65,19 @@ export class BotController {
 		await channel.send(embed);
 
 		(await this.bot.users.fetch(target.discordId))?.send(embed).catch();
+	}
+
+	@EventPattern('log_unverified_domain')
+	private async logUnverifiedDomain({ name, added, owner }: LogUnverifiedDomain) {
+		const embed = new MessageEmbed()
+			.setTitle('Domain added to the approval queue')
+			.setColor('green')
+			.addField('Domain', name, true)
+			.addField('Owner', `${owner.username} (<@!${owner.discordId}>`)
+			.setFooter('Added on: ')
+			.setTimestamp(added);
+
+		const channel = this.bot.settings.channels.actions;
+		await channel.send(embed);
 	}
 }

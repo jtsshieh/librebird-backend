@@ -23,9 +23,10 @@ model Account {
   infractions       Infraction[] @relation("infractions")
   issuedInfractions Infraction[] @relation("issued_infractions")
 
-  domains   Domain[]  @relation("domains")
-  mailboxes Mailbox[] @relation("mailboxes")
-  lists     List[]    @relation("lists")
+  domains          Domain[]           @relation("domains")
+  unverifiedDomain UnverifiedDomain[] @relation("unverified_domains")
+  mailboxes        Mailbox[]          @relation("mailboxes")
+  lists            List[]             @relation("lists")
 
   @@map("account")
 }
@@ -72,7 +73,6 @@ model Domain {
   name      String   @id
   active    Boolean  @default(true)
   ownerId   String   @map("owner_id")
-  verified  Boolean  @default(false)
   createdAt DateTime @default(now()) @map("created_at")
 
   owner     Account       @relation("domains", fields: [ownerId], references: [id])
@@ -80,6 +80,16 @@ model Domain {
   mailboxes Mailbox[]
 
   @@map("domain")
+}
+
+model UnverifiedDomain {
+  name    String   @id
+  ownerId String   @map("owner_id")
+  added   DateTime @default(now())
+
+  owner Account @relation("unverified_domains", fields: [ownerId], references: [id])
+
+  @@map("unverified_domain")
 }
 
 model DomainAlias {
