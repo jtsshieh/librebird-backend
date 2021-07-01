@@ -2,6 +2,7 @@ import { Message, MessageEmbed } from 'discord.js';
 import { BotService } from '../bot/bot.service';
 import { Command } from './command.base';
 import { PrismaService } from '@librebird/prisma';
+import { Injectable } from '@nestjs/common';
 
 interface Ping {
 	api: number[];
@@ -9,6 +10,7 @@ interface Ping {
 	db: number[];
 }
 
+@Injectable()
 export class PingCommand extends Command {
 	constructor(readonly client: BotService, private readonly db: PrismaService) {
 		super(client);
