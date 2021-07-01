@@ -3,8 +3,8 @@ import { ConfigService } from '@nestjs/config';
 import { Client, ClientEvents } from 'discord.js';
 import { BotSettings } from './bot.settings';
 import { BotUtil } from './bot.util';
-import { Command } from './commands/command.base';
-import { Event } from './events/event.base';
+import { Command } from '../commands/command.base';
+import { Event } from '../events/event.base';
 
 @Injectable()
 export class BotService extends Client implements OnModuleInit {

@@ -1,5 +1,5 @@
 import { Message, MessageEmbed } from 'discord.js';
-import { BotService } from '../bot.service';
+import { BotService } from '../bot/bot.service';
 import { Command } from './command.base';
 import { PrismaService } from '@librebird/prisma';
 

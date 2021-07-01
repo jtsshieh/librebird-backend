@@ -1,4 +1,4 @@
-import { BotService } from '../bot.service';
+import { BotService } from '../bot/bot.service';
 import { Event } from './event.base';
 
 export class ReadyEvent extends Event<'ready'> {
