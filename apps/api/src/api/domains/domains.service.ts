@@ -14,6 +14,7 @@ export class DomainsService {
 
 	constructor(private db: PrismaService, @InjectQueue('dkim') private dkimQueue: Queue<DKIMJob>) { }
 
+
 	async addToApprovalQueue(domainName: string, owner: Account) {
 		const domain = await this.db.unverifiedDomain.create({
 			data: {
@@ -38,6 +39,17 @@ export class DomainsService {
 		});
 
 		await this.dkimQueue.add('create', { domain: domain.name });
+	}
+
+	getAll() {
+		return this.db.domain.findMany();
+	}
+
+	deactivateDomains(domains: string[]) {
+		return this.db.domain.updateMany({
+			where: { OR: domains.map((domain) => ({ name: domain })) },
+			data: { active: false },
+		});
 	}
 
 	getUnverifiedDomains() {
