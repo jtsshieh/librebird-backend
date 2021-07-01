@@ -10,14 +10,14 @@ const logger = new Logger('YamlLoader');
 
 export const yamlLoader = async () => {
 	const path = join(process.cwd(), './config.yaml');
-	logger.log(`Loading config file located at ${path}.`);
+	logger.log(`Loading configuration file located at ${path}.`);
 
 	const configFile = await readFile(path, 'utf8');
 	const config = yaml.load(configFile);
 	const configClass = plainToClass(ConfigSchema, config);
 	const validationErrors = await validate(configClass);
 	if (validationErrors.length) throw new Error(`Configuration did not pass schematic validation. ${validationErrors}`);
-	logger.log('Config passed validation.');
+	logger.log('Configuration passed validation.');
 
 	return configClass;
 };
