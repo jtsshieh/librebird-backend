@@ -5,9 +5,12 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 import { BadRequestException, ValidationPipe } from '@nestjs/common';
 import { HttpExceptionFilter } from './exceptions/exception.filter';
 import helmet from 'helmet';
-import './exceptions/process.exceptions';
+import '../../../libs/errors/src/register-uncaught-exception-handler';
+import { registerUncaughtExceptionHandler } from '@librebird/errors';
 
-(async () => {
+async function bootstrap() {
+	await registerUncaughtExceptionHandler();
+
 	const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
 	app.set('trust proxy', 'loopback');
@@ -42,4 +45,5 @@ import './exceptions/process.exceptions';
 
 	await app.listen(3000);
 	process.title = 'librebird';
-})();
+}
+bootstrap();
