@@ -12,6 +12,7 @@ import { AuthService } from './auth.service';
 import { AccountsService } from '../accounts/accounts.service';
 import { AuthGuard } from '@nestjs/passport';
 import { Cookies, SetCookie, SetCookieFunc } from '@nest-extensions/cookies';
+import { Constants } from 'discord.js';
 
 @Controller('auth')
 export class AuthController {
@@ -24,7 +25,7 @@ export class AuthController {
 		return { url: res.locals.redirect };
 	}
 
-	@Post('onboarding')
+	@Get('onboarding')
 	async onboard(@Cookies('access_token') accessToken: string) {
 		if (!accessToken) throw new ForbiddenException('Please log in with Discord before onboarding.');
 
@@ -33,10 +34,15 @@ export class AuthController {
 				throw new UnauthorizedException('Unable to fetch user information. Please provide new authentication credentials.');
 			});
 
+		const cdnEndpoint = Constants.Endpoints.CDN('https://cdn.discordapp.com/');
+
 		return {
 			username: user.username,
 			discriminator: user.discriminator,
 			email: user.email,
+			avatar: user.avatar
+				? cdnEndpoint.Avatar(user.id, user.avatar, 'jpeg', 512)
+				: cdnEndpoint.DefaultAvatar(user.discriminator),
 		};
 	}
 
