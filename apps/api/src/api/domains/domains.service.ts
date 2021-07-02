@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { PrismaService } from '@librebird/prisma';
 import ms from 'ms.macro';
 import { Client, ClientProxy, Transport } from '@nestjs/microservices';
@@ -7,6 +7,7 @@ import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
 import { DKIMJob } from '@librebird/queues';
 import { dnsVerificationPrefix } from './domains.constants';
+import { Prisma } from '@prisma/client';
 
 @Injectable()
 export class DomainsService {
@@ -17,12 +18,21 @@ export class DomainsService {
 
 
 	async addToApprovalQueue(domainName: string, owner: Account) {
-		const domain = await this.db.unverifiedDomain.create({
-			data: {
-				name: domainName,
-				ownerId: owner.id,
-			},
-		});
+		const existingDomain = await this.db.domain.findUnique({ where: { name: domainName } });
+		if (existingDomain) throw new BadRequestException('The specified domain already exists');
+
+		let domain;
+		try {
+			domain = await this.db.unverifiedDomain.create({
+				data: {
+					name: domainName,
+					ownerId: owner.id,
+				},
+			});
+		} catch (error) {
+			if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') throw new BadRequestException('The specified domain already exists');
+			else throw error;
+		}
 
 		this.bot.emit('log_unverified_domain', { name: domain.name, owner: owner, added: domain.added });
 
