@@ -8,5 +8,6 @@ import { DkimQueueModule } from '@librebird/queues';
 	controllers: [DomainsController],
 	imports: [PrismaModule, DkimQueueModule],
 	providers: [DomainsService],
+	exports: [DomainsService],
 })
 export class DomainsModule { }
