@@ -1,19 +1,18 @@
 import { Controller } from '@nestjs/common';
-import { EventPattern } from '@nestjs/microservices';
-import { LogInfraction } from './log-infraction.interface';
-import { InfractionsInfo } from './infractions-info.constants';
+import { EventPattern, Payload } from '@nestjs/microservices';
+import { LogInfractionDto } from './dto/log-infraction.dto';
+import { InfractionsInfo } from './constants/infractions-info.constants';
 import { MessageEmbed } from 'discord.js';
 import ms from 'ms';
-import { LogUnverifiedDomain } from './log-unverified-domain.interface';
 import { BotService } from '../bot/bot.service';
-import { PrismaService } from '@librebird/prisma';
+import { LogUnverifiedDomainDto } from './dto/log-unverified-domain.dto';
 
 @Controller()
 export class LoggingController {
-	constructor(private readonly bot: BotService, private db: PrismaService) {}
+	constructor(private readonly bot: BotService) {}
 
 	@EventPattern('log_infraction')
-	private async logInfraction({ target, mod, infraction, expiration, reason }: LogInfraction) {
+	private async logInfraction(@Payload() { target, mod, infraction, expiration, reason }: LogInfractionDto) {
 		const { title, color } = InfractionsInfo[infraction.type];
 
 		const embed = new MessageEmbed()
@@ -35,7 +34,7 @@ export class LoggingController {
 	}
 
 	@EventPattern('log_unverified_domain')
-	private async logUnverifiedDomain({ name, added, owner }: LogUnverifiedDomain) {
+	private async logUnverifiedDomain(@Payload() { name, added, owner }: LogUnverifiedDomainDto) {
 		const embed = new MessageEmbed()
 			.setTitle('Domain added to the approval queue')
 			.setColor('green')
