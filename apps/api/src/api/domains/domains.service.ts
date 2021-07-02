@@ -6,6 +6,7 @@ import { Account } from '@prisma/client';
 import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
 import { DKIMJob } from '@librebird/queues';
+import { dnsVerificationPrefix } from './domains.constants';
 
 @Injectable()
 export class DomainsService {
@@ -25,18 +26,21 @@ export class DomainsService {
 
 		this.bot.emit('log_unverified_domain', { name: domain.name, owner: owner, added: domain.added });
 
-		return { verificationString: domain.verificationString };
+		return { verificationString: dnsVerificationPrefix + domain.verificationString };
 	}
 
 	async verifyDomain(domainName: string) {
-		const domain = await this.db.unverifiedDomain.delete({ where: { name: domainName } });
+		const unverifiedDomain = await this.db.unverifiedDomain.delete({ where: { name: domainName } });
 
-		await this.db.domain.create({
+		const domain = await this.db.domain.create({
 			data: {
-				name: domain.name,
-				ownerId: domain.ownerId,
+				name: unverifiedDomain.name,
+				ownerId: unverifiedDomain.ownerId,
 			},
+			include: { owner: true },
 		});
+
+		this.bot.emit('log_verified_domain', { name: domain.name, owner: domain.owner, created: domain.createdAt });
 
 		await this.dkimQueue.add('create', { domain: domain.name });
 	}
