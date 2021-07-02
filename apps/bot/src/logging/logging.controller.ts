@@ -6,6 +6,7 @@ import { MessageEmbed } from 'discord.js';
 import ms from 'ms';
 import { BotService } from '../bot/bot.service';
 import { LogUnverifiedDomainDto } from './dto/log-unverified-domain.dto';
+import { LogVerifiedDomainDto } from './dto/log-verified-domain.dto';
 
 @Controller()
 export class LoggingController {
@@ -37,13 +38,31 @@ export class LoggingController {
 	private async logUnverifiedDomain(@Payload() { name, added, owner }: LogUnverifiedDomainDto) {
 		const embed = new MessageEmbed()
 			.setTitle('Domain added to the approval queue')
-			.setColor('green')
+			.setColor('GREY')
 			.addField('Domain', name, true)
-			.addField('Owner', `${owner.username} (<@!${owner.discordId}>`)
+			.addField('Owner', `${owner.username} (<@!${owner.discordId}>)`, true)
 			.setFooter('Added on: ')
 			.setTimestamp(added);
 
 		const channel = this.bot.settings.channels.actions;
 		await channel.send(embed);
+
+		(await this.bot.users.fetch(owner.discordId))?.send(embed).catch();
+	}
+
+	@EventPattern('log_verified_domain')
+	private async logVerifiedDomain(@Payload() { name, created, owner }: LogVerifiedDomainDto) {
+		const embed = new MessageEmbed()
+			.setTitle('Domain has been approved')
+			.setColor('GREEN')
+			.addField('Domain', name, true)
+			.addField('Owner', `${owner.username} (<@!${owner.discordId}>)`, true)
+			.setFooter('Added on: ')
+			.setTimestamp(created);
+
+		const channel = this.bot.settings.channels.actions;
+		await channel.send(embed);
+
+		(await this.bot.users.fetch(owner.discordId))?.send(embed).catch();
 	}
 }
