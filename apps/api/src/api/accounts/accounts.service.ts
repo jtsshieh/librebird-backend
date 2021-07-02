@@ -15,7 +15,7 @@ export class AccountsService {
 		return this.db.account.findFirst({ where: { OR: [{ id: query }, { discordId: query }, { username: query }], active } });
 	}
 
-	async create(username: string, discordId: string, email: string, ip: string) {
+	async create(username: string, discordId: string, email: string, pin: string, ip: string) {
 		const existingAccount = await this.db.account.findFirst({ where: { OR: [{ email }, { discordId }] } });
 		if (existingAccount) {
 			if (existingAccount.banned) throw new ForbiddenException('An account linked to this Discord account or email address is banned.');
@@ -27,13 +27,13 @@ export class AccountsService {
 			create: {
 				discordId,
 				email,
-				pin: this.generatePIN(),
+				pin,
 				createdAt: new Date(),
 				username,
 				ip,
 				permissions: [],
 			},
-			update: { active: true, pin: this.generatePIN() },
+			update: { active: true, pin },
 			where: { discordId },
 		});
 		await this.infractions.create(account, 'SYSTEM', InfractionType.CREATE);
@@ -105,9 +105,5 @@ export class AccountsService {
 	async resolve(account: Account | string) {
 		if (typeof account === 'string') return await this.find(account);
 		return account;
-	}
-
-	private generatePIN() {
-		return `${Math.floor(Math.random() * (9e2 - 1e2)) + 1e2}-${Math.floor(Math.random() * (99 - 10)) + 10}-${Math.floor(Math.random() * (9e3 - 1e3)) + 1e3}`;
 	}
 }
