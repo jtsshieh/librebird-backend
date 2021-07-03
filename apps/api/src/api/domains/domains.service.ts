@@ -2,12 +2,11 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { PrismaService } from '@librebird/prisma';
 import ms from 'ms.macro';
 import { Client, ClientProxy, Transport } from '@nestjs/microservices';
-import { Account } from '@prisma/client';
+import { Account, Prisma } from '@prisma/client';
 import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
 import { DKIMJob } from '@librebird/queues';
 import { dnsVerificationPrefix } from './domains.constants';
-import { Prisma } from '@prisma/client';
 
 @Injectable()
 export class DomainsService {
