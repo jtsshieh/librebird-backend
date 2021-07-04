@@ -16,7 +16,6 @@ export class DomainsService {
 
 	constructor(private db: PrismaService, @InjectQueue('dkim') private dkimQueue: Queue<DKIMJob>) { }
 
-	//#region data fetching methods
 	getAll(options?: GetAllDomainsDto) {
 		return this.db.domain.findMany({ where: { ownerId: options?.owner } });
 	}
@@ -28,9 +27,7 @@ export class DomainsService {
 	getUnverifiedDomains() {
 		return this.db.unverifiedDomain.findMany();
 	}
-	//#endregion
 
-	//#region data creating methods
 	async addToApprovalQueue(domainName: string, owner: Account) {
 		const existingDomain = await this.db.domain.findUnique({ where: { name: domainName } });
 		if (existingDomain) throw new BadRequestException('The specified domain already exists');
@@ -68,9 +65,7 @@ export class DomainsService {
 
 		await this.dkimQueue.add('create', { domain: domain.name });
 	}
-	//#endregion
 
-	//#region data updating methods
 	updateOwner(domainName: string, newOwnerId: string) {
 		return this.db.domain.updateMany({
 			where: { name: domainName },
@@ -79,8 +74,6 @@ export class DomainsService {
 	}
 
 	lock(domains: string[] | string) {
-		//TODO: add bot logging and infraction logging
-
 		return this.db.domain.updateMany({
 			where: Array.isArray(domains)
 				? { OR: domains.map((domain) => ({ name: domain })) }
@@ -90,8 +83,6 @@ export class DomainsService {
 	}
 
 	unlock(domains: string[] | string) {
-		//TODO: add bot logging and infraction logging
-
 		return this.db.domain.updateMany({
 			where: Array.isArray(domains)
 				? { OR: domains.map((domain) => ({ name: domain })) }
@@ -99,9 +90,7 @@ export class DomainsService {
 			data: { active: true },
 		});
 	}
-	//#endregion
 
-	//#region data deleting methods
 	delete(domainName: string) {
 		return this.db.domain.delete({ where: { name: domainName } });
 	}
@@ -109,5 +98,4 @@ export class DomainsService {
 	removeExpiredUnverifiedDomains() {
 		return this.db.unverifiedDomain.deleteMany({ where: { added: { lt: new Date(Date.now() - ms('72 hours')) } } });
 	}
-	//#endregion
 }
