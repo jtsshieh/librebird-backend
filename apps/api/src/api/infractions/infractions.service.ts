@@ -6,13 +6,13 @@ import { ListInfractionDto } from './dto/list-infraction.dto';
 import { AccountsService } from '../accounts/accounts.service';
 import { PrismaService } from '@librebird/prisma';
 import { ClientProxy } from '@nestjs/microservices';
-import { InjectBot, LogInfraction } from '@librebird/bot-service';
+import { BotService, LogInfraction } from '@librebird/bot-service';
 
 @Injectable()
 export class InfractionsService {
 	constructor(private readonly db: PrismaService,
 		@Inject(forwardRef(() => AccountsService)) private readonly accounts: AccountsService,
-		@InjectBot() private bot: ClientProxy) { }
+		@Inject(BotService) private bot: ClientProxy) { }
 
 	async create(
 		target: Account | string,
