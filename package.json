@@ -11,7 +11,8 @@
     "dev": "node tools/package-scripts dev",
     "debug": "node tools/package-scripts debug",
     "start-prod": "node tools/package-scripts start-prod",
-    "lint": "eslint \"{src,apps,libs}/**/*.ts\" --fix"
+    "lint": "eslint \"{src,apps,libs}/**/*.ts\" --fix",
+    "seed-db": "node tools/seed-db"
   },
   "dependencies": {
     "@nest-extensions/cookies": "^2.0.0",
