@@ -22,6 +22,6 @@ export class DeactivateDomainInterval extends Interval {
 			if (!hasMxRecord) toDeactivate.push(domain.name);
 		}
 
-		await this.domains.deactivateDomains(toDeactivate);
+		await this.domains.lock(toDeactivate);
 	}
 }
