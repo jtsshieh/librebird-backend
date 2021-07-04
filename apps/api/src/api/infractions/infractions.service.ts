@@ -6,7 +6,7 @@ import { ListInfractionDto } from './dto/list-infraction.dto';
 import { AccountsService } from '../accounts/accounts.service';
 import { PrismaService } from '@librebird/prisma';
 import { ClientProxy } from '@nestjs/microservices';
-import { BotService } from '@librebird/bot-service';
+import { BotService, LogInfraction } from '@librebird/bot-service';
 
 @Injectable()
 export class InfractionsService {
@@ -39,7 +39,10 @@ export class InfractionsService {
 
 		const infraction = await this.db.infraction.create({ data });
 
-		this.bot.emit('log_infraction', { target, mod, infraction, reason, expiration: infraction.expiryDate?.getTime() ?? undefined });
+		this.bot.emit<LogInfraction>(
+			'log_infraction',
+			{ target, mod, infraction, reason, expiration: infraction.expiryDate?.getTime() ?? undefined },
+		);
 
 		return infraction;
 	}
