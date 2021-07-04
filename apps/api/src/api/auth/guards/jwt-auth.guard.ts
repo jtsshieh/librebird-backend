@@ -7,6 +7,7 @@ import { AuthGuard } from '@nestjs/passport';
 @Injectable()
 export class JwtAuthGuard extends AuthGuard('jwt') {
 	private readonly errors = {
+		unauthenticated: 'This endpoint requires authentication.',
 		unauthorized: 'You are missing the required permissions to access this endpoint.',
 		accountLocked: 'Your account is locked.',
 	};
@@ -23,7 +24,7 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
 
 		const request = context.switchToHttp().getRequest<Request>();
 		const account = request.user;
-		if (!account) throw new UnauthorizedException('Not logged in');
+		if (!account) throw new UnauthorizedException(this.errors.unauthenticated);
 
 		if (account.locked && !account.permissions.includes(Permission.ADMINISTRATOR)) throw new UnauthorizedException(this.errors.accountLocked);
 		if (account.permissions.includes(Permission.ADMINISTRATOR)) return true;
