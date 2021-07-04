@@ -6,19 +6,18 @@ import { Client, ClientProxy, Transport } from '@nestjs/microservices';
 
 @Controller('accounts')
 export class AccountsController {
-	@Client({ transport: Transport.TCP })
-	bot: ClientProxy;
+	@Client({ transport: Transport.TCP, options: { port: 3001 } })
+	private readonly bot: ClientProxy;
 
 	@Get('self')
 	@Auth()
 	async self(@User() account: Account) {
-		const discordAccount = await this.bot.send('fetch_user', account.discordId).toPromise();
-
+		const user = await this.bot.send('fetch_user', account.discordId).toPromise();
 		return {
 			id: account.id,
 			createdAt: account.createdAt,
 			locked: account.locked,
-			discordAccount,
+			discord: user,
 		};
 	}
 }
