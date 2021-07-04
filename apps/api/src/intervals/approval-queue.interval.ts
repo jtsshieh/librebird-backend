@@ -8,9 +8,9 @@ import { dnsVerificationPrefix } from '../api/domains/domains.constants';
 const { resolveTxt, resolveMx } = promises;
 
 @Injectable()
-export class ApprovalQueueInterval extends Interval {
+export class ApprovalQueue extends Interval {
 	constructor(private readonly domains: DomainsService) {
-		super(ApprovalQueueInterval.name, ms('5m'));
+		super(ApprovalQueue.name, ms('5m'));
 	}
 
 	async execute() {
@@ -27,7 +27,7 @@ export class ApprovalQueueInterval extends Interval {
 
 				if (hasVerificationString && hasMxRecord) await this.domains.verify(domain.name);
 				// eslint-disable-next-line no-empty
-			} catch {}
+			} catch { }
 		}
 	}
 }
