@@ -12,10 +12,14 @@ import { AuthService } from './auth.service';
 import { AccountsService } from '../accounts/accounts.service';
 import { AuthGuard } from '@nestjs/passport';
 import { Cookies, SetCookie, SetCookieFunc } from '@nest-extensions/cookies';
-import { Constants } from 'discord.js';
+import { Client, ClientProxy, Transport } from '@nestjs/microservices';
+import { User } from '../../../../bot/src/interfaces/user.interface';
 
 @Controller('auth')
 export class AuthController {
+	@Client({ transport: Transport.TCP, options: { port: 3001 } })
+	private readonly bot: ClientProxy;
+
 	constructor(private readonly auth: AuthService, private readonly accounts: AccountsService) { }
 
 	@Get('')
@@ -33,16 +37,13 @@ export class AuthController {
 			.catch(() => {
 				throw new UnauthorizedException('Unable to fetch user information. Please provide new authentication credentials.');
 			});
-
-		const cdnEndpoint = Constants.Endpoints.CDN('https://cdn.discordapp.com/');
+		const { avatarUrl }: User = await this.bot.send('fetch_user', user.id).toPromise();
 
 		return {
 			username: user.username,
 			discriminator: user.discriminator,
 			email: user.email,
-			avatar: user.avatar
-				? cdnEndpoint.Avatar(user.id, user.avatar, 'jpeg', 512)
-				: cdnEndpoint.DefaultAvatar(user.discriminator),
+			avatarUrl,
 		};
 	}
 

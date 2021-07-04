@@ -7,9 +7,14 @@ import { AppModule } from './app.module';
 async function bootstrap() {
 	await registerUncaughtExceptionHandler();
 
-	const app = await NestFactory.createMicroservice(AppModule, { transport: Transport.TCP });
-	const logger = new Logger('Boostrap');
+	const app = await NestFactory.createMicroservice(AppModule, {
+		transport: Transport.TCP,
+		options: { port: 3001 },
+	});
+	const logger = new Logger('Bootstrap');
 
-	app.listen(() => logger.log('Bot microservice has started'));
+	app.listen(() => {
+		logger.log('Bot microservice has started');
+	});
 }
 bootstrap();

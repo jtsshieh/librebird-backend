@@ -5,9 +5,9 @@ import { PrismaService } from '@librebird/prisma';
 
 @Controller()
 export class BotController {
-	constructor(private readonly bot: BotService, private db: PrismaService) {}
+	constructor(private readonly bot: BotService, private db: PrismaService) { }
 
-	@MessagePattern( 'fetch_user')
+	@MessagePattern('fetch_user')
 	async fetchUser(id: string) {
 		const user = await this.bot.users.fetch(id);
 
@@ -15,7 +15,7 @@ export class BotController {
 			username: user.username,
 			discriminator: user.discriminator,
 			id: user.id,
-			avatarURL: user.avatarURL({ size: 4096 }),
+			avatarUrl: user.avatarURL({ size: 4096, dynamic: true }),
 		};
 	}
 
