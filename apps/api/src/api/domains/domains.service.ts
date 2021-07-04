@@ -8,7 +8,7 @@ import { Queue } from 'bull';
 import { DKIMJob } from '@librebird/queues';
 import { dnsVerificationPrefix } from './domains.constants';
 import { GetAllDomainsDto } from './dto/get-all-domains.dto';
-import { BotService } from '@librebird/bot-service';
+import { BotService, LogUnverifiedDomain, LogVerifiedDomain } from '@librebird/bot-service';
 
 @Injectable()
 export class DomainsService {
@@ -45,7 +45,10 @@ export class DomainsService {
 			else throw error;
 		}
 
-		this.bot.emit('log_unverified_domain', { name: domain.name, owner: owner, added: domain.added });
+		this.bot.emit<LogUnverifiedDomain>(
+			'log_unverified_domain',
+			{ name: domain.name, owner: owner, added: domain.added },
+		);
 
 		return { verificationString: dnsVerificationPrefix + domain.verificationString };
 	}
@@ -61,7 +64,10 @@ export class DomainsService {
 			include: { owner: true },
 		});
 
-		this.bot.emit('log_verified_domain', { name: domain.name, owner: domain.owner, created: domain.createdAt });
+		this.bot.emit<LogVerifiedDomain>(
+			'log_verified_domain',
+			{ name: domain.name, owner: domain.owner, created: domain.createdAt },
+		);
 
 		await this.dkimQueue.add('create', { domain: domain.name });
 	}
