@@ -7,6 +7,7 @@ import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
 import { DKIMJob } from '@librebird/queues';
 import { dnsVerificationPrefix } from './domains.constants';
+import { GetAllDomainsDto } from './dto/get-all-domains.dto';
 
 @Injectable()
 export class DomainsService {
@@ -15,7 +16,21 @@ export class DomainsService {
 
 	constructor(private db: PrismaService, @InjectQueue('dkim') private dkimQueue: Queue<DKIMJob>) { }
 
+	//#region data fetching methods
+	getAll(options?: GetAllDomainsDto) {
+		return this.db.domain.findMany({ where: { ownerId: options?.owner } });
+	}
 
+	getByName(name: string) {
+		return this.db.domain.findUnique({ where: { name } });
+	}
+
+	getUnverifiedDomains() {
+		return this.db.unverifiedDomain.findMany();
+	}
+	//#endregion
+
+	//#region data creating methods
 	async addToApprovalQueue(domainName: string, owner: Account) {
 		const existingDomain = await this.db.domain.findUnique({ where: { name: domainName } });
 		if (existingDomain) throw new BadRequestException('The specified domain already exists');
@@ -38,7 +53,7 @@ export class DomainsService {
 		return { verificationString: dnsVerificationPrefix + domain.verificationString };
 	}
 
-	async verifyDomain(domainName: string) {
+	async verify(domainName: string) {
 		const unverifiedDomain = await this.db.unverifiedDomain.delete({ where: { name: domainName } });
 
 		const domain = await this.db.domain.create({
@@ -53,23 +68,46 @@ export class DomainsService {
 
 		await this.dkimQueue.add('create', { domain: domain.name });
 	}
+	//#endregion
 
-	getAll() {
-		return this.db.domain.findMany();
+	//#region data updating methods
+	updateOwner(domainName: string, newOwnerId: string) {
+		return this.db.domain.updateMany({
+			where: { name: domainName },
+			data: { ownerId: newOwnerId },
+		});
 	}
 
-	deactivateDomains(domains: string[]) {
+	lock(domains: string[] | string) {
+		//TODO: add bot logging and infraction logging
+
 		return this.db.domain.updateMany({
-			where: { OR: domains.map((domain) => ({ name: domain })) },
+			where: Array.isArray(domains)
+				? { OR: domains.map((domain) => ({ name: domain })) }
+				: { name: domains },
 			data: { active: false },
 		});
 	}
 
-	getUnverifiedDomains() {
-		return this.db.unverifiedDomain.findMany();
+	unlock(domains: string[] | string) {
+		//TODO: add bot logging and infraction logging
+
+		return this.db.domain.updateMany({
+			where: Array.isArray(domains)
+				? { OR: domains.map((domain) => ({ name: domain })) }
+				: { name: domains },
+			data: { active: true },
+		});
+	}
+	//#endregion
+
+	//#region data deleting methods
+	delete(domainName: string) {
+		return this.db.domain.delete({ where: { name: domainName } });
 	}
 
 	removeExpiredUnverifiedDomains() {
 		return this.db.unverifiedDomain.deleteMany({ where: { added: { lt: new Date(Date.now() - ms('72 hours')) } } });
 	}
+	//#endregion
 }
