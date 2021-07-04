@@ -1,4 +1,4 @@
-import { BadRequestException, Inject, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { PrismaService } from '@librebird/prisma';
 import ms from 'ms.macro';
 import { ClientProxy } from '@nestjs/microservices';
@@ -8,13 +8,13 @@ import { Queue } from 'bull';
 import { DKIMJob } from '@librebird/queues';
 import { dnsVerificationPrefix } from './domains.constants';
 import { GetAllDomainsDto } from './dto/get-all-domains.dto';
-import { BotService, LogUnverifiedDomain, LogVerifiedDomain } from '@librebird/bot-service';
+import { InjectBot, LogUnverifiedDomain, LogVerifiedDomain } from '@librebird/bot-service';
 
 @Injectable()
 export class DomainsService {
 	constructor(private db: PrismaService,
 		@InjectQueue('dkim') private dkimQueue: Queue<DKIMJob>,
-		@Inject(BotService) private bot: ClientProxy) { }
+		@InjectBot() private bot: ClientProxy) { }
 
 	getAll(options?: GetAllDomainsDto) {
 		return this.db.domain.findMany({ where: { ownerId: options?.owner } });
