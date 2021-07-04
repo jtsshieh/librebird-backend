@@ -1,13 +1,13 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Inject } from '@nestjs/common';
 import { Auth } from '../auth/decorators/auth.decorator';
 import { User } from '../auth/decorators/user.decorator';
 import { Account } from '@prisma/client';
-import { Client, ClientProxy, Transport } from '@nestjs/microservices';
+import { ClientProxy } from '@nestjs/microservices';
+import { BotService } from '@librebird/bot-service';
 
 @Controller('accounts')
 export class AccountsController {
-	@Client({ transport: Transport.TCP, options: { port: 3001 } })
-	private readonly bot: ClientProxy;
+	constructor(@Inject(BotService) private bot: ClientProxy) { }
 
 	@Get('self')
 	@Auth()

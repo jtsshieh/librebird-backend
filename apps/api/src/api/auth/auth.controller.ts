@@ -4,7 +4,7 @@ import {
 	Get,
 	Post,
 	Res,
-	UseGuards, Redirect, ForbiddenException, UnauthorizedException, Ip,
+	UseGuards, Redirect, ForbiddenException, UnauthorizedException, Ip, Inject,
 } from '@nestjs/common';
 import { Response } from 'express';
 import { OnboardingDto } from './dto/onboarding.dto';
@@ -12,15 +12,14 @@ import { AuthService } from './auth.service';
 import { AccountsService } from '../accounts/accounts.service';
 import { AuthGuard } from '@nestjs/passport';
 import { Cookies, SetCookie, SetCookieFunc } from '@nest-extensions/cookies';
-import { Client, ClientProxy, Transport } from '@nestjs/microservices';
-import { User } from '../../../../bot/src/interfaces/user.interface';
+import { ClientProxy } from '@nestjs/microservices';
+import { BotService, User } from '@librebird/bot-service';
 
 @Controller('auth')
 export class AuthController {
-	@Client({ transport: Transport.TCP, options: { port: 3001 } })
-	private readonly bot: ClientProxy;
-
-	constructor(private readonly auth: AuthService, private readonly accounts: AccountsService) { }
+	constructor(private readonly auth: AuthService,
+		private readonly accounts: AccountsService,
+		@Inject(BotService) private bot: ClientProxy) { }
 
 	@Get('')
 	@UseGuards(AuthGuard('discord'))

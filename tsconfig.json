@@ -21,7 +21,8 @@
 			"@librebird/config": ["libs/config/src"],
 			"@librebird/prisma": ["libs/prisma/src"],
 			"@librebird/queues": ["libs/queues/src"],
-			"@librebird/util": ["libs/util/src"]
-        }
-    }
+			"@librebird/util": ["libs/util/src"],
+			"@librebird/bot-service": ["libs/bot-service/src"]
+		}
+	}
 }

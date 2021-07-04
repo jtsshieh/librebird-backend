@@ -3,15 +3,15 @@ import { AccountsService } from './accounts.service';
 import { AccountsController } from './accounts.controller';
 import { InfractionsModule } from '../infractions/infractions.module';
 import { PrismaModule } from '@librebird/prisma';
-import { ClientsModule, Transport } from '@nestjs/microservices';
 import { DkimQueueModule } from '@librebird/queues';
+import { BotServiceModule } from '@librebird/bot-service';
 
 @Module({
 	imports: [
 		PrismaModule,
 		forwardRef(() => InfractionsModule),
 		DkimQueueModule,
-		ClientsModule.register([{ name: 'BOT_SERVICE', transport: Transport.TCP }]),
+		BotServiceModule,
 	],
 	providers: [AccountsService],
 	exports: [AccountsService],
