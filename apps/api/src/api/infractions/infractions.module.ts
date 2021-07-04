@@ -3,13 +3,13 @@ import { InfractionsService } from './infractions.service';
 import { InfractionsController } from './infractions.controller';
 import { AccountsModule } from '../accounts/accounts.module';
 import { PrismaModule } from '@librebird/prisma';
-import { ClientsModule, Transport } from '@nestjs/microservices';
+import { BotServiceModule } from '@librebird/bot-service';
 
 @Module({
 	imports: [
 		forwardRef(() => AccountsModule),
 		PrismaModule,
-		ClientsModule.register([{ name: 'BOT_SERVICE', transport: Transport.TCP }]),
+		BotServiceModule,
 	],
 	providers: [InfractionsService],
 	controllers: [InfractionsController],

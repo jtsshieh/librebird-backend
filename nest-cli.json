@@ -73,6 +73,15 @@
       "compilerOptions": {
         "tsConfigPath": "libs/util/tsconfig.lib.json"
       }
+    },
+    "bot-service": {
+      "type": "library",
+      "root": "libs/bot-service",
+      "entryFile": "index",
+      "sourceRoot": "libs/bot-service/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/bot-service/tsconfig.lib.json"
+      }
     }
   }
 }

@@ -10,6 +10,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { DiscordStrategy } from './strategies/discord.strategy';
+import { BotServiceModule } from '@librebird/bot-service';
 
 @Module({
 	controllers: [AuthController],
@@ -35,6 +36,7 @@ import { DiscordStrategy } from './strategies/discord.strategy';
 			}),
 			inject: [ConfigService],
 		}),
+		BotServiceModule,
 	],
 	exports: [AuthService],
 })
