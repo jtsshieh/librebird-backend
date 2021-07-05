@@ -40,7 +40,7 @@ export class InfractionsService {
 		const infraction = await this.db.infraction.create({ data });
 
 		this.bot.emit<LogInfraction>(
-			'log_infraction',
+			'log-infraction',
 			{ target, mod, infraction, reason, expiration: infraction.expiryDate?.getTime() ?? undefined },
 		);
 

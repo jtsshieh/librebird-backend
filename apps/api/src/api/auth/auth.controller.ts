@@ -36,7 +36,7 @@ export class AuthController {
 			.catch(() => {
 				throw new UnauthorizedException('Unable to fetch user information. Please provide new authentication credentials.');
 			});
-		const { avatarUrl }: User = await this.bot.send('fetch_user', user.id).toPromise();
+		const { avatarUrl }: User = await this.bot.send('fetch-user', user.id).toPromise();
 
 		return {
 			username: user.username,

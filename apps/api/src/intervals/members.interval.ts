@@ -13,6 +13,6 @@ export class MembersInterval extends Interval {
 	}
 
 	execute() {
-		this.bot.emit('check_roles', {});
+		this.bot.emit('check-roles', {});
 	}
 }
