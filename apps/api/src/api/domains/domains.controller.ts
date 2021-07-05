@@ -71,13 +71,13 @@ export class DomainsController {
 	}
 
 	@Post(':domain/lock')
-	@Auth(Permission.ADMINISTRATOR, Permission.MANAGE_DOMAINS)
+	@Auth(Permission.MANAGE_DOMAINS)
 	lock(@Param('domain') domainName: string) {
 		return this.domains.lock(domainName);
 	}
 
 	@Post(':domain/unlock')
-	@Auth(Permission.ADMINISTRATOR, Permission.MANAGE_DOMAINS)
+	@Auth(Permission.MANAGE_DOMAINS)
 	unlock(@Param('domain') domainName: string) {
 		return this.domains.unlock(domainName);
 	}
