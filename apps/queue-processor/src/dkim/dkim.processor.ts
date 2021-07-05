@@ -2,10 +2,10 @@ import { Process, Processor } from '@nestjs/bull';
 import { Job } from 'bull';
 import { Util } from '@librebird/util';
 import { chown, mkdir, readFile, rmdir, writeFile } from 'fs/promises';
-import { DKIMJob } from '@librebird/queues';
+import { DKIMJob, DkimQueue } from '@librebird/queues';
 import { Logger } from '@nestjs/common';
 
-@Processor('dkim')
+@Processor(DkimQueue)
 export class DKIMProcessor {
 	private logger = new Logger(DKIMProcessor.name);
 

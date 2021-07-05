@@ -5,11 +5,14 @@ import { Queue } from 'bull';
 import { InfractionsService } from '../infractions/infractions.service';
 import { InjectQueue } from '@nestjs/bull';
 import { PrismaService } from '@librebird/prisma';
-import { DKIMJob } from '@librebird/queues';
+import { DKIMJob, DkimQueue } from '@librebird/queues';
 
 @Injectable()
 export class AccountsService {
-	constructor(private readonly db: PrismaService, @InjectQueue('dkim') private readonly dkimQueue: Queue<DKIMJob>, @Inject(forwardRef(() => InfractionsService)) private readonly infractions: InfractionsService) { }
+	constructor(
+		private readonly db: PrismaService,
+		@InjectQueue(DkimQueue) private readonly dkimQueue: Queue<DKIMJob>,
+		@Inject(forwardRef(() => InfractionsService)) private readonly infractions: InfractionsService) { }
 
 	find(query: string, active = true) {
 		return this.db.account.findFirst({ where: { OR: [{ id: query }, { discordId: query }, { username: query }], active } });

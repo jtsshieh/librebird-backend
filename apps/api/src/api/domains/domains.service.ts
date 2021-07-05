@@ -5,7 +5,7 @@ import { ClientProxy } from '@nestjs/microservices';
 import { Account, Prisma } from '@prisma/client';
 import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
-import { DKIMJob } from '@librebird/queues';
+import { DKIMJob, DkimQueue } from '@librebird/queues';
 import { dnsVerificationPrefix } from './domains.constants';
 import { GetAllDomainsDto } from './dto/get-all-domains.dto';
 import { BotService, LogUnverifiedDomain, LogVerifiedDomain } from '@librebird/bot-service';
@@ -13,7 +13,7 @@ import { BotService, LogUnverifiedDomain, LogVerifiedDomain } from '@librebird/b
 @Injectable()
 export class DomainsService {
 	constructor(private db: PrismaService,
-		@InjectQueue('dkim') private dkimQueue: Queue<DKIMJob>,
+		@InjectQueue(DkimQueue) private dkimQueue: Queue<DKIMJob>,
 		@Inject(BotService) private bot: ClientProxy) { }
 
 	getAll(options?: GetAllDomainsDto) {

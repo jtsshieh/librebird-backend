@@ -8,7 +8,7 @@ import { AccountsModule } from '../api/accounts/accounts.module';
 import { QuotaQueueModule } from '@librebird/queues';
 import { QuotaInterval } from './quota.interval';
 import { DomainsModule } from '../api/domains/domains.module';
-import { ApprovalQueueInterval } from './approval-queue.interval';
+import { ApprovalQueue } from './approval-queue.interval';
 import { DeactivateDomainInterval } from './deactivate-domain.interval';
 
 @Module({
@@ -20,6 +20,6 @@ import { DeactivateDomainInterval } from './deactivate-domain.interval';
 		QuotaQueueModule,
 		DomainsModule,
 	],
-	providers: [MembersInterval, ExpireInterval, QuotaInterval, ApprovalQueueInterval, DeactivateDomainInterval],
+	providers: [MembersInterval, ExpireInterval, QuotaInterval, ApprovalQueue, DeactivateDomainInterval],
 })
 export class Intervals { }
