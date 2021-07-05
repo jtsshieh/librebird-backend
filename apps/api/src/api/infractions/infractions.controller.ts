@@ -16,6 +16,7 @@ import { Account, Permission } from '@prisma/client';
 import { CreateInfractionDto } from './dto/create-infraction.dto';
 import { User } from '../auth/decorators/user.decorator';
 import { ListInfractionDto } from './dto/list-infraction.dto';
+import { hasPermission } from '@librebird/util';
 
 @Controller('infractions')
 export class InfractionsController {
@@ -32,7 +33,7 @@ export class InfractionsController {
 	@Auth()
 	list(@User() user: Account, @Query() body: ListInfractionDto) {
 		if (body.target && ![user.username, user.id].includes(body.target)) {
-			if (!user.permissions.some((permission) => ([Permission.ADMINISTRATOR, Permission.MANAGE_ACCOUNTS] as string[]).includes(permission))) throw new ForbiddenException('You don\'t have the required permission to view others\' infractions.');
+			if (!hasPermission(user, Permission.ADMINISTRATOR)) throw new ForbiddenException('You don\'t have the required permission to view others\' infractions.');
 		} else {
 			body.target = user.id;
 		}
