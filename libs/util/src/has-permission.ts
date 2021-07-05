@@ -7,5 +7,5 @@ export function hasPermission(account: Account, ...roles: Permission[]) {
 	if (roles.includes(Permission.ADMINISTRATOR)) return false;
 
 	// Check that the user has all the roles provided
-	if (!roles.every((role) => account.permissions.includes(role))) return false;
+	return roles.every((role) => account.permissions.includes(role));
 }
