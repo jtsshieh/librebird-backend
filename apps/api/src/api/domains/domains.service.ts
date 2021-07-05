@@ -46,7 +46,7 @@ export class DomainsService {
 		}
 
 		this.bot.emit<LogUnverifiedDomain>(
-			'log_unverified_domain',
+			'log-unverified-domain',
 			{ name: domain.name, owner: owner, added: domain.added },
 		);
 
@@ -65,7 +65,7 @@ export class DomainsService {
 		});
 
 		this.bot.emit<LogVerifiedDomain>(
-			'log_verified_domain',
+			'log-verified-domain',
 			{ name: domain.name, owner: domain.owner, created: domain.createdAt },
 		);
 

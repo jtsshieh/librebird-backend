@@ -10,7 +10,7 @@ import { LogInfraction, LogUnverifiedDomain, LogVerifiedDomain } from '@librebir
 export class LoggingController {
 	constructor(private readonly bot: BotService) {}
 
-	@EventPattern('log_infraction')
+	@EventPattern('log-infraction')
 	private async logInfraction(@Payload() { target, mod, infraction, expiration, reason }: LogInfraction) {
 		const { title, color } = InfractionsInfo[infraction.type];
 
@@ -32,7 +32,7 @@ export class LoggingController {
 		(await this.bot.users.fetch(target.discordId))?.send(embed).catch();
 	}
 
-	@EventPattern('log_unverified_domain')
+	@EventPattern('log-unverified-domain')
 	private async logUnverifiedDomain(@Payload() { name, added, owner }: LogUnverifiedDomain) {
 		const embed = new MessageEmbed()
 			.setTitle('Domain added to the approval queue')
@@ -48,7 +48,7 @@ export class LoggingController {
 		(await this.bot.users.fetch(owner.discordId))?.send(embed).catch();
 	}
 
-	@EventPattern('log_verified_domain')
+	@EventPattern('log-verified-domain')
 	private async logVerifiedDomain(@Payload() { name, created, owner }: LogVerifiedDomain) {
 		const embed = new MessageEmbed()
 			.setTitle('Domain has been approved')

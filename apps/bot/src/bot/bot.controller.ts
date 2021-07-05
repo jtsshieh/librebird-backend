@@ -7,7 +7,7 @@ import { PrismaService } from '@librebird/prisma';
 export class BotController {
 	constructor(private readonly bot: BotService, private db: PrismaService) { }
 
-	@MessagePattern('fetch_user')
+	@MessagePattern('fetch-user')
 	async fetchUser(id: string) {
 		const user = await this.bot.users.fetch(id);
 
@@ -19,7 +19,7 @@ export class BotController {
 		};
 	}
 
-	@EventPattern('check_roles')
+	@EventPattern('check-roles')
 	async checkRoles() {
 		const accountHolders = await this.db.account.findMany({ where: { active: true, username: { not: 'SYSTEM' } } });
 

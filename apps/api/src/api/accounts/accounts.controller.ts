@@ -12,7 +12,7 @@ export class AccountsController {
 	@Get('self')
 	@Auth()
 	async self(@User() account: Account) {
-		const user = await this.bot.send('fetch_user', account.discordId).toPromise();
+		const user = await this.bot.send('fetch-user', account.discordId).toPromise();
 		return {
 			id: account.id,
 			createdAt: account.createdAt,
