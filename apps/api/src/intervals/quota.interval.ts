@@ -8,13 +8,13 @@ import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
 import { AccountsService } from '../api/accounts/accounts.service';
 import { PrismaService } from '@librebird/prisma';
-import { QuotaJob } from '@librebird/queues';
+import { QuotaJob, QuotaQueue } from '@librebird/queues';
 
 @Injectable()
 export class QuotaInterval extends Interval {
 	private readonly quota: number;
 
-	constructor(private readonly db: PrismaService, private readonly config: ConfigService, private readonly accounts: AccountsService, @InjectQueue('quota') private quotaQueue: Queue<QuotaJob>) {
+	constructor(private readonly db: PrismaService, private readonly config: ConfigService, private readonly accounts: AccountsService, @InjectQueue(QuotaQueue) private quotaQueue: Queue<QuotaJob>) {
 		super(QuotaInterval.name, ms('10m'));
 
 		this.quota = this.config.get('quota') || 1e10;

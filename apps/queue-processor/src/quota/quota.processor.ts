@@ -1,10 +1,10 @@
 import { Job } from 'bull';
 import { stat } from 'fs/promises';
 import { Process, Processor } from '@nestjs/bull';
-import { QuotaJob } from '@librebird/queues';
+import { QuotaJob, QuotaQueue } from '@librebird/queues';
 import { Logger } from '@nestjs/common';
 
-@Processor('quota')
+@Processor(QuotaQueue)
 export class QuotaProcessor {
 	private logger = new Logger(QuotaProcessor.name);
 
