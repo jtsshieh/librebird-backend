@@ -23,7 +23,7 @@ export class BotUtil {
 		let emoji: string;
 		switch (method) {
 			case SendMethod.Reply:
-				emoji = this.client.settings.emoji.check;
+				emoji = this.client.settings.emoji.tick;
 				break;
 
 			case SendMethod.Err:

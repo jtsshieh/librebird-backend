@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { InfractionType } from '@prisma/client';
+import { Action } from '@prisma/client';
 import ms from 'ms.macro';
 import { InfractionsService } from '../api/infractions/infractions.service';
 import { Interval } from './interval.base';
@@ -14,29 +14,19 @@ export class ExpireInterval extends Interval {
 	async execute() {
 		const infractions = await this.db.infraction.findMany({
 			where: {
-				type: { in: [InfractionType.LOCK, InfractionType.FREEZE, InfractionType.BAN] },
-				expiryDate: { lt: new Date() },
+				action: { in: [Action.LOCK, Action.FREEZE, Action.SUSPEND] },
+				expiresAt: { lt: new Date() },
 			},
 			include: { target: true, mod: true },
 		});
 
 		for (const infraction of infractions) {
-			let opposite: typeof InfractionType.UNLOCK | typeof InfractionType.UNBAN;
-
-			switch (true) {
-				case ([InfractionType.LOCK, InfractionType.FREEZE] as string[]).includes(infraction.type):
-					opposite = InfractionType.UNLOCK;
-					break;
-
-				default:
-					opposite = InfractionType.UNBAN;
-					break;
-			}
+			const opposite = infraction.action === Action.SUSPEND ? Action.UNSUSPEND : Action.UNLOCK;
 
 			await this.infractions.create(
 				infraction.target,
 				infraction.mod,
-				opposite!,
+				opposite,
 				`Initial infraction issued at ${infraction.issuedAt.toUTCString()} has expired.`,
 			);
 		}

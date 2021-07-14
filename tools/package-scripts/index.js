@@ -1,17 +1,20 @@
 const { spawn } = require('child_process');
+const signale = require('signale');
 
 const [,,command, program = 'api'] = process.argv;
 
-console.log(`Running command ${command} for the program ${program}`);
+signale.debug(`Running ${command} script for the program ${program}...`);
 
-const webpackPath = 'tools/webpack/webpack.config.js';
-const devWebpackPath = 'tools/webpack/webpack.config.dev.js';
-
+const extensions = {
+	webpack: '.js',
+	devWebpackPath: '.dev.js',
+};
+const prefix = 'tools/webpack/webpack.config';
 const commandMap = {
-	'build': `npx nest build ${program} --webpackPath=${webpackPath}`,
-	'start': `npx nest start ${program} --webpackPath=${webpackPath}`,
-	'dev': `npx nest start ${program} --watch --webpackPath=${webpackPath}`,
-	'debug': `npx nest build ${program} --watch --webpackPath=${devWebpackPath}`,
+	'build': `npx nest build ${program} --webpackPath=${prefix}${extensions.webpack}`,
+	'start': `npx nest start ${program} --webpackPath=${prefix}${extensions.webpack}`,
+	'dev': `npx nest start ${program} --watch --webpackPath=${prefix}${extensions.webpack}`,
+	'debug': `npx nest build ${program} --watch --webpackPath=${prefix}${extensions.devWebpackPath}`,
 	'start-prod': `node dist/apps/${program}/main.js`,
 };
 

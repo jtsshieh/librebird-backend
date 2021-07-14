@@ -2,12 +2,12 @@ import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { AccountsService } from '../../accounts/accounts.service';
 import { JwtPayload } from '../jwt-payload.interface';
+import { PrismaService } from '@librebird/prisma';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
-	constructor(readonly config: ConfigService, private readonly accounts: AccountsService) {
+	constructor(config: ConfigService, private readonly db: PrismaService) {
 		super({
 			jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
 			ignoreExpiration: false,
@@ -16,7 +16,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 	}
 
 	async validate(payload: JwtPayload) {
-		const user = await this.accounts.find(payload.sub);
+		const user = await this.db.account.findUnique({ where: { id: payload.sub }, include: { security: true } });
 		if (!user) throw new UnauthorizedException('You are missing the required authorization to access this endpoint.');
 		return user;
 	}

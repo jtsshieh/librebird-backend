@@ -1,5 +1,5 @@
 import { IsIn, IsISO8601, IsOptional, IsString } from 'class-validator';
-import { InfractionType } from '@prisma/client';
+import { Action } from '@prisma/client';
 
 export class ListInfractionDto {
 	@IsString()
@@ -10,9 +10,9 @@ export class ListInfractionDto {
 	@IsOptional()
 	mod?: string;
 
-	@IsIn(Object.keys(InfractionType))
+	@IsIn(Object.keys(Action))
 	@IsOptional()
-	type?: InfractionType;
+	action?: Action;
 
 	@IsISO8601()
 	@IsOptional()

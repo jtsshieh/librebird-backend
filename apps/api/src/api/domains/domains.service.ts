@@ -5,16 +5,19 @@ import { ClientProxy } from '@nestjs/microservices';
 import { Account, Prisma } from '@prisma/client';
 import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
-import { DKIMJob, DkimQueue } from '@librebird/queues';
 import { dnsVerificationPrefix } from './domains.constants';
 import { GetAllDomainsDto } from './dto/get-all-domains.dto';
-import { BotService, LogUnverifiedDomain, LogVerifiedDomain } from '@librebird/bot-service';
+import { Domain } from '@librebird/logging';
+import { BotToken } from '@librebird/microservices';
+import { DKIMJob, DkimQueue } from '@librebird/queues';
 
 @Injectable()
 export class DomainsService {
-	constructor(private db: PrismaService,
-		@InjectQueue(DkimQueue) private dkimQueue: Queue<DKIMJob>,
-		@Inject(BotService) private bot: ClientProxy) { }
+	constructor(
+		private readonly db: PrismaService,
+		@InjectQueue(DkimQueue) private readonly dkimQueue: Queue<DKIMJob>,
+		@Inject(BotToken) private readonly bot: ClientProxy,
+	) { }
 
 	getAll(options?: GetAllDomainsDto) {
 		return this.db.domain.findMany({ where: { ownerId: options?.owner } });
@@ -45,12 +48,12 @@ export class DomainsService {
 			else throw error;
 		}
 
-		this.bot.emit<LogUnverifiedDomain>(
-			'log-unverified-domain',
-			{ name: domain.name, owner: owner, added: domain.added },
+		this.bot.emit<Domain.Base>(
+			{ route: 'domain', event: 'queueing' },
+			{ name: domain.name, account: owner, queuedAt: domain.queuedAt },
 		);
 
-		return { verificationString: dnsVerificationPrefix + domain.verificationString };
+		return { verificationString: dnsVerificationPrefix + domain.key };
 	}
 
 	async verify(domainName: string) {
@@ -64,9 +67,9 @@ export class DomainsService {
 			include: { owner: true },
 		});
 
-		this.bot.emit<LogVerifiedDomain>(
-			'log-verified-domain',
-			{ name: domain.name, owner: domain.owner, created: domain.createdAt },
+		this.bot.emit<Domain.Binding>(
+			{ route: 'domain', event: 'binding' },
+			{ name: domain.name, account: domain.owner, boundAt: domain.createdAt },
 		);
 
 		await this.dkimQueue.add('create', { domain: domain.name });
@@ -102,6 +105,6 @@ export class DomainsService {
 	}
 
 	removeExpiredUnverifiedDomains() {
-		return this.db.unverifiedDomain.deleteMany({ where: { added: { lt: new Date(Date.now() - ms('72 hours')) } } });
+		return this.db.unverifiedDomain.deleteMany({ where: { queuedAt: { lt: new Date(Date.now() - ms('72 hours')) } } });
 	}
 }

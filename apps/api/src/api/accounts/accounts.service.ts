@@ -1,5 +1,5 @@
 import { Injectable, ForbiddenException, Inject, forwardRef } from '@nestjs/common';
-import { InfractionType, Account } from '@prisma/client';
+import { Action, Account } from '@prisma/client';
 import { rmdir, unlink } from 'fs/promises';
 import { Queue } from 'bull';
 import { InfractionsService } from '../infractions/infractions.service';
@@ -14,42 +14,61 @@ export class AccountsService {
 		@InjectQueue(DkimQueue) private readonly dkimQueue: Queue<DKIMJob>,
 		@Inject(forwardRef(() => InfractionsService)) private readonly infractions: InfractionsService) { }
 
-	find(query: string, active = true) {
-		return this.db.account.findFirst({ where: { OR: [{ id: query }, { discordId: query }, { username: query }], active } });
+	async find(query: string, active = true) {
+		const account = await this.db.account.findFirst({ where: { OR: [{ id: query }, { discordId: query }, { username: query }] }, include: { security: true } });
+		if (active && account?.security) return account;
+		return null;
 	}
 
 	async create(username: string, discordId: string, email: string, pin: string, ip: string) {
-		const existingAccount = await this.db.account.findFirst({ where: { OR: [{ email }, { discordId }] } });
-		if (existingAccount) {
-			if (existingAccount.banned) throw new ForbiddenException('An account linked to this Discord account or email address is banned.');
-			if (existingAccount.active) throw new ForbiddenException('An account linked to this Discord account or email address already exists.');
+		const existingAccount = await this.db.account.findFirst({
+			where: { OR: [{ discordId }, { username }, { email }] },
+			include: { security: true },
+		});
+		if (existingAccount?.security) {
+			if (existingAccount.security.suspended) throw new ForbiddenException('An account linked to this Discord account or email address was suspended.');
+			throw new ForbiddenException('An account linked to this Discord account or email address already exists.');
 		}
+
 		if (username.toUpperCase() === 'SYSTEM') throw new ForbiddenException('You cannot create an account with this name.');
 
 		const account = await this.db.account.upsert({
 			create: {
 				discordId,
 				email,
-				pin,
 				createdAt: new Date(),
 				username,
-				ip,
 				permissions: [],
 			},
-			update: { active: true, pin },
+			update: {
+				security: {
+					update: {
+						pin,
+						ipAddresses: [ip],
+						lastLogin: new Date(),
+						revokedBearerTokens: [],
+					},
+				},
+			},
 			where: { discordId },
 		});
-		await this.infractions.create(account, 'SYSTEM', InfractionType.CREATE);
+		await this.db.security.upsert({
+			where: { accountId: account.id },
+			update: {},
+			create: { pin, ipAddresses: [ip], accountId: account.id },
+		});
+		await this.infractions.create(account, 'SYSTEM', Action.CREATE);
 
 		return account;
 	}
 
 	async delete(account: Account, mod: Account | string, reason?: string) {
-		if (!account.active) throw new ForbiddenException('This account is not active.');
+		const security = await this.db.security.findFirst({ where: { accountId: account.id } });
+		if (!security) throw new ForbiddenException('This account is not active.');
 
-		const infraction = await this.infractions.create(account, mod, InfractionType.DELETE, reason);
+		const infraction = await this.infractions.create(account, mod, Action.DELETE, reason);
 
-		await this.db.account.update({ where: { id: account.id }, data: { active: false } });
+		await this.db.security.delete({ where: { accountId: account.id } });
 
 		const domains = await this.db.domain.findMany({ where: { ownerId: account.id } });
 		for (const domain of domains) {
@@ -72,7 +91,7 @@ export class AccountsService {
 
 	async lock(account: Account, mod: Account | string, reason: string, freeze = false, duration?: number) {
 		if (account.locked) throw new ForbiddenException('This account is already locked.');
-		const infraction = await this.infractions.create(account, mod, freeze ? InfractionType.FREEZE : InfractionType.LOCK, reason, duration);
+		const infraction = await this.infractions.create(account, mod, freeze ? Action.FREEZE : Action.LOCK, reason, duration);
 
 		await this.db.account.update({ where: { id: account.id }, data: { locked: true } });
 		await this.db.mailbox.updateMany({ where: { ownerId: account.id }, data: { active: false } });
@@ -91,7 +110,7 @@ export class AccountsService {
 	async unlock(account: Account, mod: Account | string, reason: string) {
 		if (!account.locked) throw new ForbiddenException('This account is not locked.');
 
-		const infraction = await this.infractions.create(account, mod, InfractionType.UNLOCK, reason);
+		const infraction = await this.infractions.create(account, mod, Action.UNLOCK, reason);
 
 		await this.db.account.update({ where: { id: account.id }, data: { locked: false } });
 		await this.db.mailbox.updateMany({ where: { ownerId: account.id }, data: { active: true } });

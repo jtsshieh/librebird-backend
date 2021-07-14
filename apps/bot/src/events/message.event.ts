@@ -5,7 +5,7 @@ import { Event } from './event.base';
 import { PrismaService } from '@librebird/prisma';
 
 export class MessageEvent extends Event<'message'> {
-	constructor(readonly client: BotService, private readonly db: PrismaService) {
+	constructor(client: BotService, private readonly db: PrismaService) {
 		super(client);
 
 		this.listener = 'on';
@@ -26,7 +26,7 @@ export class MessageEvent extends Event<'message'> {
 		if (!command?.enabled) return;
 
 		if (command.privilege) {
-			const account = await this.db.account.findFirst({ where: { discordId: message.author.id, active: true } });
+			const account = await this.db.account.findUnique({ where: { discordId: message.author.id }, include: { security: true } });
 			const hasPrivileges = Command.validatePrivileges(account, command.privilege);
 
 			if (!hasPrivileges) return;

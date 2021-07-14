@@ -29,13 +29,13 @@
         "tsConfigPath": "apps/bot/tsconfig.app.json"
       }
     },
-    "queue-processor": {
+    "jobs": {
       "type": "application",
-      "root": "apps/queue-processor",
+      "root": "apps/jobs",
       "entryFile": "main",
-      "sourceRoot": "apps/queue-processor/src",
+      "sourceRoot": "apps/jobs/src",
       "compilerOptions": {
-        "tsConfigPath": "apps/queue-processor/tsconfig.app.json"
+        "tsConfigPath": "apps/jobs/tsconfig.app.json"
       }
     },
     "config": {
@@ -65,6 +65,15 @@
         "tsConfigPath": "libs/queues/tsconfig.lib.json"
       }
     },
+    "logging": {
+      "type": "library",
+      "root": "libs/logging",
+      "entryFile": "index",
+      "sourceRoot": "libs/logging/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/logging/tsconfig.lib.json"
+      }
+    },
     "util": {
       "type": "library",
       "root": "libs/util",
@@ -74,13 +83,13 @@
         "tsConfigPath": "libs/util/tsconfig.lib.json"
       }
     },
-    "bot-service": {
+    "microservices": {
       "type": "library",
-      "root": "libs/bot-service",
+      "root": "libs/microservices",
       "entryFile": "index",
-      "sourceRoot": "libs/bot-service/src",
+      "sourceRoot": "libs/microservices/src",
       "compilerOptions": {
-        "tsConfigPath": "libs/bot-service/tsconfig.lib.json"
+        "tsConfigPath": "libs/microservices/tsconfig.lib.json"
       }
     }
   }
