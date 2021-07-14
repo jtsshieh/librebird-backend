@@ -1,5 +1,6 @@
 import { Account } from '@prisma/client';
 
+// eslint-disable-next-line @typescript-eslint/no-namespace
 export namespace Domain {
 	export interface Base {
 		name: string;

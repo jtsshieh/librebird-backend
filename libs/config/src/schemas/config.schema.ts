@@ -5,7 +5,6 @@ import {
 	IsOptional,
 	IsPort,
 	IsString,
-	IsUrl,
 	MinLength,
 	ValidateIf,
 	ValidateNested,
