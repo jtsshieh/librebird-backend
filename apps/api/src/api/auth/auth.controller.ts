@@ -106,7 +106,7 @@ export class AuthController {
 		if (!user.verified) throw new ForbiddenException('Your linked Discord account email address is unverified.');
 
 		const account = await this.accounts.create(body.username, user.id, user.email, body.pin, ip);
-		setCookie('auth', await this.auth.login(account));
+		setCookie('auth', await this.auth.login(account), { httpOnly: true });
 
 		return { message: 'Account successfully created.' };
 	}
