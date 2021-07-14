@@ -3,16 +3,16 @@ import { Auth } from '../auth/decorators/auth.decorator';
 import { User } from '../auth/decorators/user.decorator';
 import { Account } from '@prisma/client';
 import { ClientProxy } from '@nestjs/microservices';
-import { BotService } from '@librebird/bot-service';
+import { BotToken } from '@librebird/microservices';
 
 @Controller('accounts')
 export class AccountsController {
-	constructor(@Inject(BotService) private bot: ClientProxy) { }
+	constructor(@Inject(BotToken) private readonly bot: ClientProxy) { }
 
 	@Get('self')
 	@Auth()
 	async self(@User() account: Account) {
-		const user = await this.bot.send('fetch-user', account.discordId).toPromise();
+		const user = await this.bot.send({ route: 'user', action: 'fetch' }, account.discordId).toPromise();
 		return {
 			id: account.id,
 			createdAt: account.createdAt,

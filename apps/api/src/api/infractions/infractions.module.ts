@@ -3,16 +3,16 @@ import { InfractionsService } from './infractions.service';
 import { InfractionsController } from './infractions.controller';
 import { AccountsModule } from '../accounts/accounts.module';
 import { PrismaModule } from '@librebird/prisma';
-import { BotServiceModule } from '@librebird/bot-service';
+import { BotModule } from '@librebird/microservices';
 
 @Module({
 	imports: [
 		forwardRef(() => AccountsModule),
 		PrismaModule,
-		BotServiceModule,
+		BotModule,
 	],
 	providers: [InfractionsService],
 	controllers: [InfractionsController],
 	exports: [InfractionsService],
 })
-export class InfractionsModule {}
+export class InfractionsModule { }

@@ -1,7 +1,7 @@
-export * from './quota/quota-queue.module';
-export * from './quota/quota-job.interface';
-export * from './quota/quota-queue.token';
+export * from './quota/quota.loader';
+export * from './quota/quota.job';
+export * from './quota/quota.token';
 
-export * from './dkim/dkim-queue.module';
-export * from './dkim/dkim-job.interface';
-export * from './dkim/dkim-queue.token';
+export * from './dkim/dkim.loader';
+export * from './dkim/dkim.job';
+export * from './dkim/dkim.token';

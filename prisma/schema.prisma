@@ -11,24 +11,33 @@ model Account {
   id          String       @id @default(cuid())
   username    String       @unique
   email       String       @unique
-  pin         String
   createdAt   DateTime     @default(now()) @map("created_at")
   locked      Boolean      @default(false)
   discordId   String       @unique @map("discord_id")
-  active      Boolean      @default(true)
-  banned      Boolean      @default(false)
   permissions Permission[]
-  ip          String
 
-  infractions       Infraction[] @relation("infractions")
-  issuedInfractions Infraction[] @relation("issued_infractions")
-
-  domains          Domain[]           @relation("domains")
-  unverifiedDomain UnverifiedDomain[] @relation("unverified_domains")
-  mailboxes        Mailbox[]          @relation("mailboxes")
-  lists            List[]             @relation("lists")
+  security          Security?          @relation("security")
+  moderation        Infraction[]       @relation("moderation")
+  infractions       Infraction[]       @relation("infractions")
+  domains           Domain[]           @relation("domains")
+  unverifiedDomains UnverifiedDomain[] @relation("unverified_domains")
+  mailboxes         Mailbox[]          @relation("mailboxes")
 
   @@map("account")
+}
+
+model Security {
+  accountId           String   @id @map("account_id")
+  ipAddresses         String[] @map("ip_addresses")
+  revokedBearerTokens String[] @map("revoked_bearer_tokens")
+  lastLogin           DateTime @default(now()) @map("last_login")
+  pin                 String
+  locked              Boolean  @default(false)
+  suspended           Boolean  @default(false)
+
+  account Account @relation("security", references: [id], fields: [accountId])
+
+  @@map("security")
 }
 
 enum Permission {
@@ -41,32 +50,32 @@ enum Permission {
 }
 
 model Infraction {
-  id         String         @id @default(uuid())
-  targetId   String         @map("target")
-  modId      String         @map("mod")
-  issuedAt   DateTime       @default(now()) @map("issued_at")
-  reason     String?
-  type       InfractionType
-  expiryDate DateTime?      @map("expiry_date")
+  id        String    @id @default(uuid())
+  targetId  String    @map("target_id")
+  modId     String    @map("mod_id")
+  issuedAt  DateTime  @default(now()) @map("issued_at")
+  reason    String?
+  action    Action
+  expiresAt DateTime? @map("expires_at")
 
   target Account @relation("infractions", fields: [targetId], references: [id])
-  mod    Account @relation("issued_infractions", fields: [modId], references: [id])
+  mod    Account @relation("moderation", fields: [modId], references: [id])
 
   @@map("infraction")
 }
 
-enum InfractionType {
-  GENERIC  @map("generic")
-  CREATE   @map("create")
-  DELETE   @map("delete")
-  WARN     @map("warn")
-  LOCK     @map("lock")
-  FREEZE   @map("freeze")
-  UNLOCK   @map("unlock")
-  BAN      @map("ban")
-  UNBAN    @map("unban")
+enum Action {
+  GENERIC    @map("generic")
+  CREATE     @map("create")
+  DELETE     @map("delete")
+  WARN       @map("warn")
+  LOCK       @map("lock")
+  FREEZE     @map("freeze")
+  UNLOCK     @map("unlock")
+  SUSPEND    @map("suspend")
+  UNSUSPEND  @map("unsuspend")
 
-  @@map("infraction_type")
+  @@map("action")
 }
 
 model Domain {
@@ -83,10 +92,10 @@ model Domain {
 }
 
 model UnverifiedDomain {
-  name               String   @id
-  ownerId            String   @map("owner_id")
-  added              DateTime @default(now())
-  verificationString String   @default(cuid())
+  name     String   @id
+  ownerId  String   @map("owner_id")
+  queuedAt DateTime @default(now())
+  key      String   @default(cuid())
 
   owner Account @relation("unverified_domains", fields: [ownerId], references: [id])
 
@@ -107,10 +116,9 @@ model Mailbox {
   address    String   @id
   username   String
   password   String
-  directory  String   @unique
   active     Boolean  @default(true)
   ownerId    String   @map("owner_id")
-  domainName String   @map("domain_id")
+  domainName String   @map("domain_name")
   encrypted  Boolean
   createdAt  DateTime @default(now()) @map("created_at")
 
@@ -122,37 +130,12 @@ model Mailbox {
 }
 
 model MailboxAlias {
-  alias      String  @id
-  target     String
-  domainName String  @map("domain")
-  active     Boolean @default(true)
+  alias  String  @id
+  target String
+  domain String
+  active Boolean @default(true)
 
   mailbox Mailbox @relation(fields: [alias], references: [address])
 
   @@map("mailbox_alias")
-}
-
-model List {
-  address         String   @id
-  active          Boolean  @default(true)
-  memberAddresses String[] @map("members")
-  ownerId         String   @map("owner_id")
-
-  owner   Account      @relation("lists", fields: [ownerId], references: [id])
-  members ListMember[]
-
-  @@map("list")
-}
-
-model ListMember {
-  id               String   @id @default(uuid())
-  listAddress      String   @map("list_address")
-  email            String
-  invitedAt        DateTime @default(now()) @map("invited_at")
-  confirmed        Boolean  @default(false)
-  confirmationCode String?  @map("confirmation_code")
-
-  list List @relation(fields: [email], references: [address])
-
-  @@map("list_member")
 }

@@ -2,12 +2,12 @@ import { Module } from '@nestjs/common';
 import { DomainsService } from './domains.service';
 import { PrismaModule } from '@librebird/prisma';
 import { DomainsController } from './domains.controller';
-import { DkimQueueModule } from '@librebird/queues';
-import { BotServiceModule } from '@librebird/bot-service';
+import { DkimQueueLoader } from '@librebird/queues';
+import { BotModule } from '@librebird/microservices';
 
 @Module({
 	controllers: [DomainsController],
-	imports: [PrismaModule, DkimQueueModule, BotServiceModule],
+	imports: [PrismaModule, DkimQueueLoader, BotModule],
 	providers: [DomainsService],
 	exports: [DomainsService],
 })

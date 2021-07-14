@@ -3,17 +3,10 @@ import { ExecutionContext, ForbiddenException, Injectable, UnauthorizedException
 import { Reflector } from '@nestjs/core';
 import { Request } from 'express';
 import { AuthGuard } from '@nestjs/passport';
-import { hasPermission } from '@librebird/util';
+import { Util } from '@librebird/util';
 
 @Injectable()
 export class JwtAuthGuard extends AuthGuard('jwt') {
-	private readonly errors = {
-		unauthenticated: 'This endpoint requires authentication.',
-		unauthorized: 'You are missing the required permissions to access this endpoint.',
-		accountLocked: 'Your account is locked.',
-		accountBanned: 'Your account is banned.',
-	};
-
 	constructor(private readonly reflector: Reflector) {
 		super();
 	}
@@ -27,14 +20,12 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
 		const request = context.switchToHttp().getRequest<Request>();
 		const account = request.user;
 
-		// Make sure the user is authenticated
-		if (!account) throw new UnauthorizedException(this.errors.unauthenticated);
+		if (!account) throw new UnauthorizedException('You are missing the required authorization for this endpoint');
 
-		// Disallow locked and banned users
-		if (account.locked) throw new ForbiddenException(this.errors.accountLocked);
-		if (account.banned) throw new ForbiddenException(this.errors.accountBanned);
+		if (account.locked) throw new ForbiddenException('Your account is locked');
+		if (account.security.suspended) throw new ForbiddenException('Your account is suspended');
 
-		if (!hasPermission(account, ...roles)) throw new ForbiddenException(this.errors.unauthorized);
+		if (!Util.hasPermissions(account, roles)) throw new ForbiddenException('You are missing the required permissions to access this endpoint');
 
 		return true;
 	}
