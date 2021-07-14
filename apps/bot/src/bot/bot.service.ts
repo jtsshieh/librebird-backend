@@ -8,7 +8,7 @@ import { Event } from '../events/event.base';
 
 @Injectable()
 export class BotService extends Client implements OnModuleInit {
-	readonly logger = new Logger(BotService.name, true);
+	readonly logger = new Logger(BotService.name);
 
 	readonly settings: BotSettings;
 
