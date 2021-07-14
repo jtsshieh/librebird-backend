@@ -13,9 +13,8 @@ async function bootstrap() {
 	});
 	const logger = new Logger('Bootstrap');
 
-	app.listen(() => {
-		logger.log('Bot microservice has started');
-	});
+	await app.listen();
+	logger.log('Bot microservice has started');
 }
 
 bootstrap();
