@@ -39,10 +39,18 @@ export class AccountsService {
 				createdAt: new Date(),
 				username,
 				permissions: [],
+				security: {
+					create: {
+						pin,
+						ipAddresses: [ip],
+						lastLogin: new Date(),
+						revokedBearerTokens: [],
+					},
+				},
 			},
 			update: {
 				security: {
-					update: {
+					create: {
 						pin,
 						ipAddresses: [ip],
 						lastLogin: new Date(),
@@ -52,11 +60,7 @@ export class AccountsService {
 			},
 			where: { discordId },
 		});
-		await this.db.security.upsert({
-			where: { accountId: account.id },
-			update: {},
-			create: { pin, ipAddresses: [ip], accountId: account.id },
-		});
+
 		await this.infractions.create(account, 'SYSTEM', Action.CREATE);
 
 		return account;
