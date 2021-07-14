@@ -22,7 +22,7 @@ export class ApprovalQueue extends Interval {
 				const txtRecords = await resolveTxt(domain.name);
 				const mxRecords = await resolveMx(domain.name);
 
-				const hasVerificationString = txtRecords.some((record) => record.join('') === (dnsVerificationPrefix + domain.verificationString));
+				const hasVerificationString = txtRecords.some((record) => record.join('') === (dnsVerificationPrefix + domain.key));
 				const hasMxRecord = mxRecords.some((record) => record.exchange === 'cloud.rubellite.ml');
 
 				if (hasVerificationString && hasMxRecord) await this.domains.verify(domain.name);

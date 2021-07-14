@@ -1,4 +1,4 @@
-import { InfractionType } from '@prisma/client';
+import { Action } from '@prisma/client';
 import { IsIn, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class CreateInfractionDto {
@@ -8,8 +8,8 @@ export class CreateInfractionDto {
 	@IsString()
 	modId: string;
 
-	@IsIn(Object.keys(InfractionType))
-	type: InfractionType;
+	@IsIn(Object.keys(Action))
+	type: Action;
 
 	@IsString()
 	@IsOptional()

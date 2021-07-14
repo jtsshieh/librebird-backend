@@ -5,7 +5,7 @@ import { MembersInterval } from './members.interval';
 import { PrismaModule } from '@librebird/prisma';
 import { ClientsModule, Transport } from '@nestjs/microservices';
 import { AccountsModule } from '../api/accounts/accounts.module';
-import { QuotaQueueModule } from '@librebird/queues';
+import { QuotaQueueLoader } from '@librebird/queues';
 import { QuotaInterval } from './quota.interval';
 import { DomainsModule } from '../api/domains/domains.module';
 import { ApprovalQueue } from './approval-queue.interval';
@@ -17,7 +17,7 @@ import { DeactivateDomainInterval } from './deactivate-domain.interval';
 		AccountsModule,
 		InfractionsModule,
 		ClientsModule.register([{ name: 'BOT_SERVICE', transport: Transport.TCP }]),
-		QuotaQueueModule,
+		QuotaQueueLoader,
 		DomainsModule,
 	],
 	providers: [MembersInterval, ExpireInterval, QuotaInterval, ApprovalQueue, DeactivateDomainInterval],

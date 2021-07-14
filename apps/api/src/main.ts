@@ -5,10 +5,10 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 import { BadRequestException, ValidationPipe } from '@nestjs/common';
 import { HttpExceptionFilter } from './exceptions/exception.filter';
 import helmet from 'helmet';
-import { registerUncaughtExceptionHandler } from '@librebird/util';
+import { Util } from '@librebird/util';
 
 async function bootstrap() {
-	await registerUncaughtExceptionHandler();
+	await Util.handleUncaughtExceptions();
 
 	const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
@@ -45,4 +45,5 @@ async function bootstrap() {
 	await app.listen(3000);
 	process.title = 'librebird';
 }
+
 bootstrap();
