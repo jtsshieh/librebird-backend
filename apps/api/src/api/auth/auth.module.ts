@@ -11,6 +11,7 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { DiscordStrategy } from './strategies/discord.strategy';
 import { BotModule } from '@librebird/microservices';
+import { PrismaModule } from '@librebird/prisma';
 
 @Module({
 	controllers: [AuthController],
@@ -25,10 +26,11 @@ import { BotModule } from '@librebird/microservices';
 	],
 	imports: [
 		AccountsModule,
-		PassportModule,
+		PassportModule.register({ prompt: 'none' }),
+		PrismaModule,
 		JwtModule.registerAsync({
 			useFactory: (config: ConfigService) => ({
-				secret: config.get('web.jwtSecret'),
+				secret: config.get('jwt.secret'),
 				signOptions: {
 					expiresIn: ms('1 week'),
 					issuer: 'Librebird Web Trust and Authentication Module',

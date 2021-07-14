@@ -15,7 +15,7 @@ async function bootstrap() {
 	app.set('trust proxy', 'loopback');
 	app.enableCors();
 	app.use(helmet({
-		contentSecurityPolicy: true,
+		contentSecurityPolicy: false,
 		hidePoweredBy: true,
 		xssFilter: true,
 		referrerPolicy: { policy: 'strict-origin-when-cross-origin' },

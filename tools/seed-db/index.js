@@ -14,13 +14,30 @@ async function seed() {
 		create: {
 			username: 'SYSTEM',
 			discordId: botId,
-			pin: '000-00-0000',
 			permissions: [Permission.ADMINISTRATOR],
 			email,
-			ip: '127.0.0.1',
-			active: true,
+
+			security: {
+				create: {
+					pin: '0',
+					ipAddresses: ['127.0.0.0'],
+					lastLogin: new Date(),
+					revokedBearerTokens: [],
+				},
+			},
 		},
-		update: { discordId: botId, active: true },
+		update: {
+			discordId: botId,
+
+			security: {
+				create: {
+					pin: '0',
+					ipAddresses: ['127.0.0.0'],
+					lastLogin: new Date(),
+					revokedBearerTokens: [],
+				},
+			},
+		},
 		where: { username: 'SYSTEM' },
 	});
 }

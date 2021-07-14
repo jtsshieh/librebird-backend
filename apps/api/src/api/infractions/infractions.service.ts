@@ -42,9 +42,18 @@ export class InfractionsService {
 
 		const infraction = await this.db.infraction.create({ data });
 
-		this.bot.emit<Infraction.Create>(
+		this.bot.emit<void, Infraction.Create>(
 			{ route: 'infraction', event: 'issuing' },
-			{ target, mod, infraction, reason, issuedAt: infraction.issuedAt, expiresAt: infraction.expiresAt?.getTime() },
+			{
+				id: infraction.id,
+				target,
+				action,
+				mod,
+				infraction,
+				reason,
+				issuedAt: infraction.issuedAt,
+				expiresAt: infraction.expiresAt ?? undefined,
+			},
 		);
 
 		return infraction;

@@ -48,9 +48,13 @@ export class DomainsService {
 			else throw error;
 		}
 
-		this.bot.emit<Domain.Base>(
+		this.bot.emit<void, Domain.Queueing>(
 			{ route: 'domain', event: 'queueing' },
-			{ name: domain.name, account: owner, queuedAt: domain.queuedAt },
+			{
+				name: domain.name,
+				account: owner,
+				queuedAt: domain.queuedAt,
+			},
 		);
 
 		return { verificationString: dnsVerificationPrefix + domain.key };
@@ -67,9 +71,15 @@ export class DomainsService {
 			include: { owner: true },
 		});
 
-		this.bot.emit<Domain.Binding>(
+		// To-Do generate DKIM stuff
+		this.bot.emit<void, Domain.Binding>(
 			{ route: 'domain', event: 'binding' },
-			{ name: domain.name, account: domain.owner, boundAt: domain.createdAt },
+			{
+				name: domain.name,
+				account: domain.owner,
+				boundAt: domain.createdAt,
+				dkimKey: '',
+			},
 		);
 
 		await this.dkimQueue.add('create', { domain: domain.name });
