@@ -4,6 +4,7 @@ import { User } from '../auth/decorators/user.decorator';
 import { Account } from '@prisma/client';
 import { ClientProxy } from '@nestjs/microservices';
 import { BotToken } from '@librebird/microservices';
+import { firstValueFrom } from 'rxjs';
 
 @Controller('accounts')
 export class AccountsController {
@@ -12,7 +13,7 @@ export class AccountsController {
 	@Get('self')
 	@Auth()
 	async self(@User() account: Account) {
-		const user = await this.bot.send({ route: 'user', action: 'fetch' }, account.discordId).toPromise();
+		const user = await firstValueFrom(this.bot.send({ route: 'user', action: 'fetch' }, account.discordId));
 		return {
 			id: account.id,
 			createdAt: account.createdAt,
