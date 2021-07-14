@@ -16,11 +16,11 @@ import { OnboardingDto } from './dto/onboarding.dto';
 import { AuthService } from './auth.service';
 import { AccountsService } from '../accounts/accounts.service';
 import { AuthGuard } from '@nestjs/passport';
-import { Cookies, SetCookie, SetCookieFunc } from '@nest-extensions/cookies';
+import { SetCookie, SetCookieFunc } from '@nest-extensions/cookies';
 import { ClientProxy } from '@nestjs/microservices';
 import { BotToken, User } from '@librebird/microservices';
 import { ConfigService } from '@nestjs/config';
-import { ConfigSchema } from '@librebird/config';
+import { firstValueFrom } from 'rxjs';
 
 type LoginPayload = ErrorPayload | OnboardingPayload | SuccessPayload;
 
@@ -84,7 +84,7 @@ export class AuthController {
 			.catch(() => {
 				throw new UnauthorizedException('Unable to fetch user information. Please provide new authentication credentials.');
 			});
-		const { avatarUrl }: User = await this.bot.send({ route: 'user', action: 'fetch' }, user.id).toPromise();
+		const { avatarUrl }: User = await firstValueFrom(this.bot.send({ route: 'user', action: 'fetch' }, user.id));
 
 		return {
 			username: user.username,
