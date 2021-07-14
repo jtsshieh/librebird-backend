@@ -3,12 +3,13 @@ import { validateOrReject } from 'class-validator';
 import { MessageEmbed, WebhookClient } from 'discord.js';
 import hastebin from 'hastebin-gen';
 import { WebhookSchema } from '@librebird/config';
-import signale from 'signale';
 import { Logger } from '@nestjs/common';
 import { Account, Permission } from '@prisma/client';
 import { codeBlock, italic } from '@discordjs/builders';
 
 export class Util {
+	static logger = new Logger(Util.name);
+
 	static exec<T>(command: string) {
 		return new Promise<T | string>((res, rej) => {
 			let output = '';
@@ -48,7 +49,7 @@ export class Util {
 		try {
 			await validateOrReject(config);
 		} catch (error) {
-			signale.fatal(error);
+			this.logger.error(error);
 			process.exit(1);
 		}
 
