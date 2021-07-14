@@ -7,22 +7,19 @@
 		"strict": true,
 		"strictPropertyInitialization": false,
 		"target": "ES2020",
-
 		"baseUrl": "./",
 		"esModuleInterop": true,
 		"moduleResolution": "Node",
-
 		"emitDecoratorMetadata": true,
 		"experimentalDecorators": true,
-
 		"skipLibCheck": true,
-
 		"paths": {
 			"@librebird/config": ["libs/config/src"],
 			"@librebird/prisma": ["libs/prisma/src"],
 			"@librebird/queues": ["libs/queues/src"],
 			"@librebird/util": ["libs/util/src"],
-			"@librebird/bot-service": ["libs/bot-service/src"]
+			"@librebird/logging": ["libs/logging/src"],
+			"@librebird/microservices": ["libs/microservices/src"]
 		}
 	}
 }

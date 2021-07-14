@@ -13,7 +13,7 @@ export class AuthService {
 		redirectURI: string;
 	};
 
-	oauthClient: DiscordOauth2;
+	readonly oauthClient: DiscordOauth2;
 
 	constructor(private readonly config: ConfigService, private readonly jwt: JwtService) {
 		this.oauth = {

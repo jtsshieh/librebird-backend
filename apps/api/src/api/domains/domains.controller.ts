@@ -16,7 +16,7 @@ import { Account, Permission } from '@prisma/client';
 import { AddDomainDto } from './dto/add-domain.dto';
 import { GetAllDomainsDto } from './dto/get-all-domains.dto';
 import { UpdateDomainDto } from './dto/update-domain.dto';
-import { hasPermission } from '@librebird/util';
+import { Util } from '@librebird/util';
 
 @Controller('domains')
 export class DomainsController {
@@ -32,7 +32,7 @@ export class DomainsController {
 	@Auth()
 	getAll(@User() user: Account, @Query() options: GetAllDomainsDto) {
 		if (options.owner && ![user.username, user.id].includes(options.owner)) {
-			if (!hasPermission(user, Permission.MANAGE_DOMAINS)) throw new ForbiddenException('You don\'t have the required permission to view others\' domains.');
+			if (!Util.hasPermissions(user, [Permission.MANAGE_DOMAINS])) throw new ForbiddenException('You don\'t have the required permission to view others\' domains.');
 		} else {
 			options.owner = user.id;
 		}
@@ -47,7 +47,7 @@ export class DomainsController {
 
 		if (!domain) throw new NotFoundException(`The domain ${domainName} was not found`);
 
-		if (domain.ownerId !== user.id	&& !hasPermission(user, Permission.MANAGE_DOMAINS)) throw new ForbiddenException('You are not permitted to access this domain.');
+		if (domain.ownerId !== user.id && !Util.hasPermissions(user, [Permission.MANAGE_DOMAINS])) throw new ForbiddenException('You are not permitted to access this domain.');
 
 		return domain;
 	}
@@ -59,7 +59,7 @@ export class DomainsController {
 
 		if (!domain) throw new NotFoundException(`The domain ${domainName} was not found`);
 
-		if (domain.ownerId !== user.id	&& !hasPermission(user, Permission.MANAGE_DOMAINS)) throw new ForbiddenException('You are not permitted to manage this domain.');
+		if (domain.ownerId !== user.id && !Util.hasPermissions(user, [Permission.MANAGE_DOMAINS])) throw new ForbiddenException('You are not permitted to manage this domain.');
 
 		return this.domains.updateOwner(domainName, options.ownerId);
 	}
@@ -83,7 +83,7 @@ export class DomainsController {
 
 		if (!domain) throw new NotFoundException(`The domain ${domainName} was not found`);
 
-		if (domain.ownerId !== user.id && !hasPermission(user, Permission.MANAGE_DOMAINS)) throw new ForbiddenException('You are not permitted to remove this domain.');
+		if (domain.ownerId !== user.id && !Util.hasPermissions(user, [Permission.MANAGE_DOMAINS])) throw new ForbiddenException('You are not permitted to remove this domain.');
 
 		return this.domains.delete(domainName);
 	}

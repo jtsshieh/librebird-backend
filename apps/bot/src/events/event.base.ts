@@ -16,11 +16,11 @@ export abstract class Event<T extends keyof ClientEvents> implements OnModuleIni
 		});
 
 		this.client.events.set(this.signal, this);
-		this.client.logger.debug(`Event ${this.signal} bound.`);
+		this.client.logger.debug(`Event ${this.signal} bound`);
 
 		this.client.off(this.signal, () => {
 			this.client.events.delete(this.signal);
-			this.client.logger.debug(`Event ${this.signal} unbound.`);
+			this.client.logger.debug(`Event ${this.signal} unbound`);
 		});
 	}
 

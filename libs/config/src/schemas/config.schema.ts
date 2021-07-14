@@ -1,61 +1,72 @@
 import {
 	IsDefined,
-	IsInt,
+	IsFQDN,
 	IsNotEmpty,
-	IsNumberString,
 	IsOptional,
+	IsPort,
 	IsString,
-	MaxLength,
+	IsUrl,
+	MinLength,
+	ValidateIf,
 	ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
+import { IsPath } from '../validators/path.validator';
+import { IsEmoji } from '../validators/emoji.validator';
+import { IsSnowflake } from '../validators/snowflake.validator';
 
 export class Channels {
-	@IsNumberString({}, { message: 'Your actions log channel ID must be a snowflake.' })
+	@IsSnowflake({ message: 'The action logs channel ID must be a snowflake.' })
 	@IsNotEmpty({ message: 'Please specify an action logs channel ID.' })
 	actions: string;
-
-	@IsNumberString({}, { message: 'Your error logs channel ID must be a snowflake.' })
-	@IsNotEmpty({ message: 'Please specify an error logs channel ID.' })
-	errors: string;
 }
 
 export class Roles {
-	@IsNumberString({}, { message: 'Your users role must be a snowflake.' })
-	@IsNotEmpty({ message: 'Please specify a users role ID.' })
+	@IsSnowflake({ message: 'The user role ID is must be a snowflake.' })
+	@IsNotEmpty({ message: 'Please specify a user role ID.' })
 	user: string;
 }
 
 export class OAuth {
-	@IsString({ message: 'Your OAuth2 client secret must be a string.' })
-	@IsNotEmpty({ message: 'Please specify a OAuth2 client secret.' })
+	@IsString({ message: 'The OAuth2 client secret must be a string.' })
+	@IsNotEmpty({ message: 'Please specify an OAuth2 client secret.' })
 	clientSecret: string;
 
-	@IsNumberString({}, { message: 'Your OAuth2 client ID must be a snowflake.' })
+	@IsSnowflake({ message: 'The OAuth2 client ID is must be a snowflake.' })
 	@IsNotEmpty({ message: 'Please specify an OAuth2 client ID.' })
 	clientId: string;
 
-	@IsString({ message: 'Please specify an OAuth2 redirect URI.' })
+	@IsUrl({
+		require_protocol: true,
+		protocols: ['http', 'https'],
+	}, { message: 'The OAuth2 redirect URI is not a valid URL.' })
+	@IsNotEmpty({ message: 'Please specify an OAuth2 redirect URI.' })
 	redirectUri: string;
 }
 
 export class Emoji {
-	@IsString({ message: 'Please specify a check emoji.' })
-	check: string;
+	@IsEmoji({ message: 'The tick emoji must be a Discord emoji.' })
+	@IsString({ message: 'The tick emoji must be a string.' })
+	@IsNotEmpty({ message: 'Please specify a tick emoji.' })
+	tick: string;
 
-	@IsString({ message: 'Please specify a cross emoji.' })
+	@IsEmoji({ message: 'The cross emoji must be a Discord emoji.' })
+	@IsString({ message: 'The cross emoji must be a string.' })
+	@IsNotEmpty({ message: 'Please specify a cross emoji.' })
 	cross: string;
 }
 
-export class BotSettings {
-	@IsString()
+export class Bot {
+	@IsString({ message: 'The Discord bot token must be a string.' })
+	@IsNotEmpty({ message: 'Please specify a Discord bot token.' })
 	token: string;
 
-	@IsString()
-	@MaxLength(3)
+	@IsString({ message: 'The Discord bot prefix must be a string.' })
+	@IsNotEmpty({ message: 'Please specify a Discord bot prefix.' })
 	prefix: string;
 
-	@IsNumberString()
+	@IsSnowflake({ message: 'The Discord guild ID must be a snowflake.' })
+	@IsNotEmpty({ message: 'Please specify a Discord guild ID.' })
 	guild: string;
 
 	@ValidateNested()
@@ -75,11 +86,11 @@ export class BotSettings {
 }
 
 export class Redis {
-	@IsNotEmpty( { message: 'Please specify that your Redis host.' })
-	@IsOptional()
+	@IsFQDN({}, { message: 'The Redis host must be a fully-qualified domain name (FQDN).' })
+	@IsNotEmpty({ message: 'Please specify a Redis host.' })
 	host: string;
 
-	@IsInt({ message: 'Please ensure that your Redis port is a number.' })
+	@IsPort({ message: 'The Redis port is invalid.' })
 	@IsOptional()
 	port: number;
 
@@ -88,10 +99,26 @@ export class Redis {
 	password: string;
 }
 
-export class Web {
-	@IsString({ message: 'Please ensure your JWT secret is a string.' })
-	@IsNotEmpty({ message: 'Please specify a JWT secret.' })
-	jwtSecret: string;
+export class Jwt {
+	@IsPath({ message: 'Please specify a valid filepath.' })
+	@IsString({ message: 'The file path to your public key must be a string.' })
+	@ValidateIf((o: Jwt) => !o.secret)
+	publicKey: string;
+
+	@IsPath({ message: 'Please specify a valid filepath.' })
+	@IsString({ message: 'The file path to your private key must be a string.' })
+	@ValidateIf((o: Jwt) => !o.secret)
+	privateKey: string;
+
+	@IsString({ message: 'Your JWT secret must be a string.' })
+	@MinLength(32, { message: 'For security reasons, your JWT secret must be at least 32 characters long.' })
+	@ValidateIf((o: Jwt) => !o.publicKey || !o.privateKey)
+	secret: string;
+}
+
+export class Server {
+	@IsFQDN({ allow_underscores: true }, { message: 'Your hostname must be a fully-qualified domain name (FQDN).' })
+	hostname: string;
 }
 
 export class ConfigSchema {
@@ -102,8 +129,8 @@ export class ConfigSchema {
 
 	@ValidateNested()
 	@IsDefined()
-	@Type(() => BotSettings)
-	bot: BotSettings;
+	@Type(() => Bot)
+	bot: Bot;
 
 	@ValidateNested()
 	@Type(() => Redis)
@@ -111,6 +138,11 @@ export class ConfigSchema {
 
 	@ValidateNested()
 	@IsDefined()
-	@Type(() => Web)
-	web: Web;
+	@Type(() => Jwt)
+	jwt: Jwt;
+
+	@ValidateNested()
+	@IsDefined()
+	@Type(() => Server)
+	server: Server;
 }

@@ -12,10 +12,11 @@ interface Ping {
 
 @Injectable()
 export class PingCommand extends Command {
-	constructor(readonly client: BotService, private readonly db: PrismaService) {
+	constructor(client: BotService, private readonly db: PrismaService) {
 		super(client);
 
 		this.name = 'ping';
+		this.aliases = ['echo'];
 		this.description = 'Retrieves the latency between our servers and Discord.';
 		this.enabled = true;
 	}

@@ -4,7 +4,12 @@ import {
 	Get,
 	Post,
 	Res,
-	UseGuards, Redirect, ForbiddenException, UnauthorizedException, Ip, Inject,
+	UseGuards,
+	Redirect,
+	ForbiddenException,
+	UnauthorizedException,
+	Ip,
+	Inject,
 } from '@nestjs/common';
 import { Response } from 'express';
 import { OnboardingDto } from './dto/onboarding.dto';
@@ -13,13 +18,15 @@ import { AccountsService } from '../accounts/accounts.service';
 import { AuthGuard } from '@nestjs/passport';
 import { Cookies, SetCookie, SetCookieFunc } from '@nest-extensions/cookies';
 import { ClientProxy } from '@nestjs/microservices';
-import { BotService, User } from '@librebird/bot-service';
+import { BotToken, User } from '@librebird/microservices';
 
 @Controller('auth')
 export class AuthController {
-	constructor(private readonly auth: AuthService,
+	constructor(
+		private readonly auth: AuthService,
 		private readonly accounts: AccountsService,
-		@Inject(BotService) private bot: ClientProxy) { }
+		@Inject(BotToken) private readonly bot: ClientProxy,
+	) { }
 
 	@Get('')
 	@UseGuards(AuthGuard('discord'))
@@ -47,7 +54,7 @@ export class AuthController {
 	}
 
 	@Post('register')
-	async register(@Cookies('access_token') accessToken: string, @SetCookie() setCookie: SetCookieFunc, @Body() onboardingDto: OnboardingDto, @Ip() ip: string) {
+	async register(@Cookies('access_token') accessToken: string, @SetCookie() setCookie: SetCookieFunc, @Body() body: OnboardingDto, @Ip() ip: string) {
 		if (!accessToken) throw new ForbiddenException('Please log in with Discord before onboarding.');
 
 		const user = await this.auth.oauthClient.getUser(accessToken)
@@ -57,7 +64,7 @@ export class AuthController {
 		if (!user.email) throw new ForbiddenException('There was no email on the discord account.');
 		if (!user.verified) throw new ForbiddenException('Your linked Discord account email address is unverified.');
 
-		const account = await this.accounts.create(onboardingDto.username, user.id, user.email, onboardingDto.pin, ip);
+		const account = await this.accounts.create(body.username, user.id, user.email, body.pin, ip);
 		setCookie('Authorization', await this.auth.login(account));
 
 		return { message: 'Account successfully created.' };

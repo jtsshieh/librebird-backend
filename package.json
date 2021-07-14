@@ -15,6 +15,7 @@
     "seed-db": "node tools/seed-db"
   },
   "dependencies": {
+    "@discordjs/builders": "^0.2.0",
     "@nest-extensions/cookies": "^2.0.0",
     "@nestjs/bull": "^0.3.1",
     "@nestjs/common": "^7.6.18",
@@ -31,6 +32,7 @@
     "class-transformer": "^0.4.0",
     "class-validator": "^0.13.1",
     "cli-color": "^2.0.0",
+    "common-tags": "^1.8.0",
     "convert-size": "^1.1.5",
     "cookie-parser": "^1.4.5",
     "discord-oauth2": "^2.7.0",
@@ -39,6 +41,7 @@
     "hastebin-gen": "^2.0.5",
     "helmet": "^4.6.0",
     "js-yaml": "^4.1.0",
+    "ms": "^2.1.2",
     "nodemailer": "^6.6.2",
     "passport": "^0.4.1",
     "passport-discord": "^0.1.4",
@@ -46,6 +49,7 @@
     "reflect-metadata": "^0.1.13",
     "rimraf": "^3.0.2",
     "rxjs": "^6.6.6",
+    "signale": "^1.4.0",
     "whois-json": "^2.0.4"
   },
   "devDependencies": {
@@ -54,6 +58,7 @@
     "@nestjs/cli": "^7.6.0",
     "@nestjs/schematics": "^7.3.1",
     "@rubellite/eslint-config": "gitlab:rubellite/engineering/eslint-configuration",
+    "@types/common-tags": "^1.8.1",
     "@types/bull": "^3.15.2",
     "@types/cookie-parser": "^1.4.2",
     "@types/express": "^4.17.12",

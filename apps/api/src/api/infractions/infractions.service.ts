@@ -1,23 +1,26 @@
 import { BadRequestException, ForbiddenException, forwardRef, HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
-import { Account, InfractionType, Permission, Prisma } from '@prisma/client';
+import { Account, Action, Permission, Prisma } from '@prisma/client';
 import msm from 'ms.macro';
 import { UpdateInfractionDto } from './dto/update-infraction.dto';
 import { ListInfractionDto } from './dto/list-infraction.dto';
 import { AccountsService } from '../accounts/accounts.service';
 import { PrismaService } from '@librebird/prisma';
 import { ClientProxy } from '@nestjs/microservices';
-import { BotService, LogInfraction } from '@librebird/bot-service';
+import { BotToken } from '@librebird/microservices';
+import { Infraction } from '@librebird/logging';
 
 @Injectable()
 export class InfractionsService {
-	constructor(private readonly db: PrismaService,
+	constructor(
+		private readonly db: PrismaService,
 		@Inject(forwardRef(() => AccountsService)) private readonly accounts: AccountsService,
-		@Inject(BotService) private bot: ClientProxy) { }
+		@Inject(BotToken) private bot: ClientProxy,
+	) { }
 
 	async create(
 		target: Account | string,
 		mod: Account | string,
-		type: InfractionType,
+		action: Action,
 		reason?: string,
 		duration?: number,
 	) {
@@ -26,36 +29,36 @@ export class InfractionsService {
 		mod = await this.accounts.resolve(mod) as Account;
 		if (!mod) throw new Error('Unable to resolve supplied moderator.');
 
-		this.validate(target, mod, type, reason, duration);
+		this.validate(target, mod, action, reason, duration);
 
 		const data: Prisma.InfractionCreateInput = {
 			target: { connect: { id: target.id } },
 			mod: { connect: { id: mod.id } },
-			type,
+			action,
 			reason,
 		};
 
-		if (duration) data.expiryDate = new Date(Date.now() + duration);
+		if (duration) data.expiresAt = new Date(Date.now() + duration);
 
 		const infraction = await this.db.infraction.create({ data });
 
-		this.bot.emit<LogInfraction>(
-			'log-infraction',
-			{ target, mod, infraction, reason, expiration: infraction.expiryDate?.getTime() ?? undefined },
+		this.bot.emit<Infraction.Create>(
+			{ route: 'infraction', event: 'issuing' },
+			{ target, mod, infraction, reason, issuedAt: infraction.issuedAt, expiresAt: infraction.expiresAt?.getTime() },
 		);
 
 		return infraction;
 	}
 
 	list(body: ListInfractionDto) {
-		const { target, mod, type, issuedBefore, issuedAfter, expiresBefore, expiresAfter } = body;
+		const { target, mod, action, issuedBefore, issuedAfter, expiresBefore, expiresAfter } = body;
 		return this.db.infraction.findMany({
 			where: {
 				targetId: target,
 				modId: mod,
-				type,
+				action,
 				issuedAt: { lt: issuedBefore, gt: issuedAfter },
-				expiryDate: { lt: expiresBefore, gt: expiresAfter },
+				expiresAt: { lt: expiresBefore, gt: expiresAfter },
 			},
 		});
 	}
@@ -72,7 +75,7 @@ export class InfractionsService {
 		await this.db.infraction.delete({ where: { id } });
 	}
 
-	validate(target: Account, mod: Account, infractionType: InfractionType, reason?: string, duration?: number) {
+	validate(target: Account, mod: Account, action: Action, reason?: string, duration?: number) {
 		if (target.permissions.includes(Permission.ADMINISTRATOR) && mod.username !== 'SYSTEM') throw new ForbiddenException('You may not warn administrator accounts.');
 		const validateCondition = (condition: boolean, [errorMessage, statusCode]: [string, HttpStatus]) => {
 			if (condition) throw new HttpException(errorMessage, statusCode);
@@ -80,39 +83,40 @@ export class InfractionsService {
 
 		const disallowDuration = () => validateCondition(duration !== undefined, ['You cannot supply a duration to these types of infractions.', HttpStatus.BAD_REQUEST]);
 
-		switch (infractionType) {
-			case InfractionType.GENERIC:
+		switch (action) {
+			case Action.GENERIC:
 				break;
-			case InfractionType.LOCK:
+
+			case Action.LOCK:
 				validateCondition(duration !== undefined && duration < msm('12h'), ['You may not lock accounts for under the duration of 12 hours.', HttpStatus.FORBIDDEN]);
 				break;
 
-			case InfractionType.UNLOCK:
+			case Action.UNLOCK:
 				disallowDuration();
 				break;
 
-			case InfractionType.FREEZE:
+			case Action.FREEZE:
 				break;
 
-			case InfractionType.CREATE:
+			case Action.CREATE:
 				disallowDuration();
 				break;
 
-			case InfractionType.DELETE:
+			case Action.DELETE:
 				disallowDuration();
 				break;
 
-			case InfractionType.WARN:
+			case Action.WARN:
 				validateCondition(!reason, ['You must include a reason when warning accounts.', HttpStatus.FORBIDDEN]);
 				disallowDuration();
 				break;
 
-			case InfractionType.BAN:
-				validateCondition(!reason, ['You must include a reason when banning accounts.', HttpStatus.FORBIDDEN]);
-				validateCondition(duration !== undefined && duration < msm('7d'), ['You may not lock accounts for under the duration of 1 week.', HttpStatus.FORBIDDEN]);
+			case Action.SUSPEND:
+				validateCondition(!reason, ['You must include a reason when suspending accounts.', HttpStatus.FORBIDDEN]);
+				validateCondition(duration !== undefined && duration < msm('7d'), ['You may not suspend accounts for under the duration of 1 week.', HttpStatus.FORBIDDEN]);
 				break;
 
-			case InfractionType.UNBAN:
+			case Action.UNSUSPEND:
 				disallowDuration();
 				break;
 
