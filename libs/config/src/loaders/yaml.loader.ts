@@ -16,12 +16,13 @@ export const yamlLoader = async () => {
 	const configFile = await readFile(path, 'utf8');
 
 	logger.debug('Parsing config...');
-	const config = yaml.load(configFile) as Record<string, any>;
+	const config = yaml.load(configFile);
 
 	logger.debug('Loading config...');
-	const transformedConfig = plainToClass(ConfigSchema, config.parsed);
+	const transformedConfig = plainToClass(ConfigSchema, config);
 
 	logger.debug('Validating config...');
+
 	const validationErrors = await validate(transformedConfig);
 	if (validationErrors.length) {
 		for (const validationError of validationErrors) logger.error(validationError);
