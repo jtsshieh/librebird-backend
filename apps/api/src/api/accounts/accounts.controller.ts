@@ -36,6 +36,7 @@ export class AccountsController {
 			id: account.id,
 			createdAt: account.createdAt,
 			locked: account.locked,
+			username: account.username,
 			discord: user,
 		};
 	}
