@@ -19,7 +19,7 @@
 import { Module } from '@nestjs/common';
 import { Intervals } from './intervals/intervals.module';
 import { BullModule } from '@nestjs/bull';
-import { BullConfigService, AssemblyModule } from '@librebird/config';
+import { AssemblyModule, BullConfigService } from '@librebird/config';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
 import { HttpThrottlerGuard } from './api/http-throttler.guard';

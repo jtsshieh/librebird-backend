@@ -19,7 +19,7 @@
 import { ConfigService } from '@nestjs/config';
 import { BotService } from './bot.service';
 import { Guild, Role, TextChannel } from 'discord.js';
-import { Channels, Roles, Emoji } from '@librebird/config';
+import { Channels, Emoji, Roles } from '@librebird/config';
 
 export class BotSettings {
 	guild: Guild;

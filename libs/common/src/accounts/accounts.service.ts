@@ -16,8 +16,8 @@
  * with Librebird.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { Injectable, ForbiddenException, Inject, forwardRef } from '@nestjs/common';
-import { Action, Account } from '@prisma/client';
+import { ForbiddenException, forwardRef, Inject, Injectable } from '@nestjs/common';
+import { Account, Action } from '@prisma/client';
 import { rmdir, unlink } from 'fs/promises';
 import { Queue } from 'bull';
 import { InfractionsService } from '../infractions/infractions.service';

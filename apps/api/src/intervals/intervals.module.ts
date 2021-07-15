@@ -17,7 +17,7 @@
  */
 
 import { Module } from '@nestjs/common';
-import { InfractionsModule, AccountsModule, DomainsModule } from '@librebird/common';
+import { AccountsModule, DomainsModule, InfractionsModule } from '@librebird/common';
 import { ExpireInterval } from './expire.interval';
 import { MembersInterval } from './members.interval';
 import { PrismaModule } from '@librebird/prisma';

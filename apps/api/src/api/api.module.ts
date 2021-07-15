@@ -17,7 +17,7 @@
  */
 
 import { Module, Type } from '@nestjs/common';
-import { AccountsModule, InfractionsModule, DomainsModule } from '@librebird/common';
+import { AccountsModule, DomainsModule, InfractionsModule } from '@librebird/common';
 import { AuthModule } from './auth/auth.module';
 import importAll from 'import-all.macro';
 import { BotModule } from '@librebird/microservices/bot';
