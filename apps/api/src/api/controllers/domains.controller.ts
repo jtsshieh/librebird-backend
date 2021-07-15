@@ -18,7 +18,8 @@
 
 import {
 	Body,
-	Controller, Delete,
+	Controller,
+	Delete,
 	ForbiddenException,
 	Get,
 	NotFoundException,
@@ -28,7 +29,7 @@ import {
 	Query,
 } from '@nestjs/common';
 import { Auth } from '../auth/decorators/auth.decorator';
-import { DomainsService, AddDomainDto, GetAllDomainsDto, UpdateDomainDto } from '@librebird/common';
+import { AddDomainDto, DomainsService, GetAllDomainsDto, UpdateDomainDto } from '@librebird/common';
 import { User } from '../auth/decorators/user.decorator';
 import { Account, Permission } from '@prisma/client';
 import { Util } from '@librebird/util';

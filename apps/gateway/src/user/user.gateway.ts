@@ -16,10 +16,7 @@
  * with Librebird.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import {
-	OnGatewayConnection,
-	WebSocketGateway,
-} from '@nestjs/websockets';
+import { OnGatewayConnection, WebSocketGateway } from '@nestjs/websockets';
 import { UserSocketStore } from './user-socket.store';
 import { Socket } from 'socket.io';
 import { parse } from 'cookie';

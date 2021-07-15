@@ -16,7 +16,15 @@
  * with Librebird.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { BadRequestException, ForbiddenException, forwardRef, HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
+import {
+	BadRequestException,
+	ForbiddenException,
+	forwardRef,
+	HttpException,
+	HttpStatus,
+	Inject,
+	Injectable,
+} from '@nestjs/common';
 import { Account, Action, Permission, Prisma } from '@prisma/client';
 import msm from 'ms.macro';
 import { UpdateInfractionDto } from './dto/update-infraction.dto';
