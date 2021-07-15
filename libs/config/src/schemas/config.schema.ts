@@ -53,11 +53,6 @@ export class OAuth {
 	@IsNotEmpty({ message: 'Please specify an OAuth2 client ID.' })
 	clientId: string;
 
-	// @IsUrl({
-	// 	require_protocol: true,
-	// 	protocols: ['http', 'https'],
-	// 	allow_protocol_relative_urls: true,
-	// }, { message: 'The OAuth2 redirect URI is not a valid URL.' })
 	@IsNotEmpty({ message: 'Please specify an OAuth2 redirect URI.' })
 	redirectUri: string;
 }
