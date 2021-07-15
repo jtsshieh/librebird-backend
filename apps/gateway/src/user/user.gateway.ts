@@ -16,14 +16,14 @@
  * with Librebird.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { OnGatewayConnection, WebSocketGateway } from '@nestjs/websockets';
+import { OnGatewayConnection, OnGatewayDisconnect, WebSocketGateway } from '@nestjs/websockets';
 import { UserSocketStore } from './user-socket.store';
 import { Socket } from 'socket.io';
 import { parse } from 'cookie';
 import { TokensService } from '@librebird/tokens';
 
 @WebSocketGateway( { namespace: 'user' })
-export class UserGateway implements OnGatewayConnection {
+export class UserGateway implements OnGatewayConnection, OnGatewayDisconnect {
 	constructor(
 		private readonly userSockets: UserSocketStore,
 		private readonly tokens: TokensService,
@@ -44,5 +44,9 @@ export class UserGateway implements OnGatewayConnection {
 		if (!user) return socket.disconnect();
 
 		this.userSockets.add(user.id, socket);
+	}
+
+	handleDisconnect(socket: Socket) {
+		this.userSockets.remove(socket);
 	}
 }

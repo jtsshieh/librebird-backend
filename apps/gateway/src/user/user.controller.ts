@@ -27,12 +27,6 @@ export class UserController {
 
 	@EventPattern({ route: 'infraction', event: 'issuing' })
 	issueInfraction(@Payload() payload: Infraction.Create) {
-		const socket = this.sockets.get(payload.target.id);
-
-		console.log(this.sockets);
-		if (!socket) return;
-
-
-		socket.emit('infraction', payload);
+		this.sockets.emit(payload.target.id, 'infraction', payload);
 	}
 }
