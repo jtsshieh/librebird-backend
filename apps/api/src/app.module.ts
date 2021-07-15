@@ -17,7 +17,6 @@
  */
 
 import { Module } from '@nestjs/common';
-import { Intervals } from './intervals/intervals.module';
 import { BullModule } from '@nestjs/bull';
 import { AssemblyModule, BullConfigService } from '@librebird/config';
 import { ThrottlerModule } from '@nestjs/throttler';
@@ -34,7 +33,6 @@ import { ApiModule } from './api/api.module';
 			limit: 15,
 		}),
 		ApiModule,
-		Intervals,
 	],
 	providers: [
 		{

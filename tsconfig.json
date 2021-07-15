@@ -23,5 +23,5 @@
 			"@librebird/util": ["libs/util/src"],
 			"@librebird/microservices/bot": ["libs/microservices/src/bot"]
 		}
-	},
+	}
 }

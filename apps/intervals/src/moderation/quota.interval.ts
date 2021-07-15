@@ -19,7 +19,7 @@
 import { Permission } from '@prisma/client';
 import { Injectable } from '@nestjs/common';
 import ms from 'ms.macro';
-import { Interval } from './interval.base';
+import { Interval } from '../interval.base';
 import { ConfigService } from '@nestjs/config';
 import convertSize from 'convert-size';
 import { InjectQueue } from '@nestjs/bull';
@@ -32,7 +32,12 @@ import { QuotaJob, QuotaQueue } from '@librebird/queues';
 export class QuotaInterval extends Interval {
 	private readonly quota: number;
 
-	constructor(private readonly db: PrismaService, private readonly config: ConfigService, private readonly accounts: AccountsService, @InjectQueue(QuotaQueue) private quotaQueue: Queue<QuotaJob>) {
+	constructor(
+		private readonly db: PrismaService,
+		private readonly config: ConfigService,
+		private readonly accounts: AccountsService,
+		@InjectQueue(QuotaQueue) private quotaQueue: Queue<QuotaJob>,
+	) {
 		super(QuotaInterval.name, ms('10m'));
 
 		this.quota = this.config.get('quota') || 1e10;
