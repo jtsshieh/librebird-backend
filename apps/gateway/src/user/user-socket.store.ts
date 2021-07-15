@@ -21,17 +21,27 @@ import { Socket } from 'socket.io';
 
 @Injectable()
 export class UserSocketStore {
-	private sockets = new Map<string, Socket>();
+	private sockets = new Map<string, Socket[]>();
 
 	add(id: string, socket: Socket) {
-		this.sockets.set(id, socket);
+		const sockets = this.sockets.get(id);
+
+		if (!sockets) this.sockets.set(id, [socket]);
+		else sockets.push(socket);
 	}
 
-	get(id: string) {
-		return this.sockets.get(id);
+	emit(id: string, event: string, payload: any) {
+		const sockets = this.sockets.get(id);
+		if (!sockets) return;
+
+		sockets.forEach((socket) => socket.emit(event, payload));
 	}
 
-	remove(id: string) {
-		this.sockets.delete(id);
+	remove(target: Socket) {
+		for (const [id, sockets] of this.sockets.entries()) {
+			const newSockets = sockets.filter((socket) => socket !== target);
+			if (newSockets.length === 0) this.sockets.delete(id);
+			else this.sockets.set(id, newSockets);
+		}
 	}
 }
