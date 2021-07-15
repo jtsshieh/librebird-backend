@@ -17,3 +17,4 @@
  */
 
 export * from './bot';
+export * from './gateway';

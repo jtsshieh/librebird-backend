@@ -32,6 +32,7 @@ async function bootstrap() {
 	});
 	const logger = new Logger('Bootstrap');
 
+	await app.startAllMicroservices();
 	await app.listen(3002);
 
 	logger.log('Gateway is listening');

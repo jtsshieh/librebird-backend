@@ -33,6 +33,7 @@ import { AccountsService } from '../accounts/accounts.service';
 import { PrismaService } from '@librebird/prisma';
 import { ClientProxy } from '@nestjs/microservices';
 import { BotToken, Infraction } from '@librebird/microservices/bot';
+import { GatewayToken } from '@librebird/microservices/gateway';
 
 @Injectable()
 export class InfractionsService {
@@ -40,6 +41,7 @@ export class InfractionsService {
 		private readonly db: PrismaService,
 		@Inject(forwardRef(() => AccountsService)) private readonly accounts: AccountsService,
 		@Inject(BotToken) private bot: ClientProxy,
+		@Inject(GatewayToken) private gateway: ClientProxy,
 	) { }
 
 	async create(
@@ -67,19 +69,22 @@ export class InfractionsService {
 
 		const infraction = await this.db.infraction.create({ data });
 
+		const infractionCreatePayload = {
+			id: infraction.id,
+			target,
+			action,
+			mod,
+			infraction,
+			reason,
+			issuedAt: infraction.issuedAt,
+			expiresAt: infraction.expiresAt ?? undefined,
+		};
+
 		this.bot.emit<void, Infraction.Create>(
 			{ route: 'infraction', event: 'issuing' },
-			{
-				id: infraction.id,
-				target,
-				action,
-				mod,
-				infraction,
-				reason,
-				issuedAt: infraction.issuedAt,
-				expiresAt: infraction.expiresAt ?? undefined,
-			},
+			infractionCreatePayload,
 		);
+		this.gateway.emit<void, Infraction.Create>({ route: 'infraction', event: 'issuing' }, infractionCreatePayload);
 
 		return infraction;
 	}
