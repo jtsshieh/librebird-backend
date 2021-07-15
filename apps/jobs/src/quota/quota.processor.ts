@@ -19,9 +19,9 @@
 import { Job } from 'bull';
 import { stat } from 'fs/promises';
 import { Process, Processor } from '@nestjs/bull';
-import { QuotaJob, QuotaToken } from '@librebird/queues';
+import { QuotaJob, QuotaQueue } from '@librebird/queues';
 
-@Processor(QuotaToken)
+@Processor(QuotaQueue)
 export class QuotaProcessor {
 	@Process()
 	async process(job: Job<QuotaJob>) {
