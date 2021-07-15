@@ -4,6 +4,6 @@
     "declaration": false,
     "outDir": "../../dist/apps/jobs"
   },
-  "include": ["src/**/*"],
+  "include": ["src/**/*", "../../types"],
   "exclude": ["node_modules", "dist"]
 }
