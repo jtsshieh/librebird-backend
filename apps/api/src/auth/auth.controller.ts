@@ -87,8 +87,6 @@ export class AuthController {
 			<script>
 				if (window.opener) {
 					window.opener.postMessage(${JSON.stringify({ source: 'librebird', payload })}, "${this.config.get('frontend.url')}");
-					
-					setTimeout(() => window.close(), 50)
 				} else {
 					window.location.assign("${redirect}");
                 }
