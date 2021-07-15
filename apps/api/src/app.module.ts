@@ -21,8 +21,8 @@ import { BullModule } from '@nestjs/bull';
 import { AssemblyModule, BullConfigService } from '@librebird/config';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
-import { HttpThrottlerGuard } from './api/http-throttler.guard';
-import { ApiModule } from './api/api.module';
+import { HttpThrottlerGuard } from './http-throttler.guard';
+import { ApiModule } from './api.module';
 
 @Module({
 	imports: [
