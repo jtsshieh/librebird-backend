@@ -13,6 +13,7 @@
 		"emitDecoratorMetadata": true,
 		"experimentalDecorators": true,
 		"skipLibCheck": true,
+		"removeComments": true,
 		"paths": {
 			"@librebird/config": ["libs/config/src"],
 			"@librebird/prisma": ["libs/prisma/src"],
