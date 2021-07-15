@@ -21,12 +21,14 @@ import { InfractionsService } from './infractions.service';
 import { AccountsModule } from '../accounts/accounts.module';
 import { PrismaModule } from '@librebird/prisma';
 import { BotModule } from '@librebird/microservices/bot';
+import { GatewayModule } from '@librebird/microservices/gateway';
 
 @Module({
 	imports: [
 		forwardRef(() => AccountsModule),
 		PrismaModule,
 		BotModule,
+		GatewayModule,
 	],
 	providers: [InfractionsService],
 	exports: [InfractionsService],

@@ -28,7 +28,7 @@ export class UserSocketStore {
 	}
 
 	get(id: string) {
-		this.sockets.get(id);
+		return this.sockets.get(id);
 	}
 
 	remove(id: string) {

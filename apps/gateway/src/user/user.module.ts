@@ -20,8 +20,10 @@ import { Module } from '@nestjs/common';
 import { UserGateway } from './user.gateway';
 import { UserSocketStore } from './user-socket.store';
 import { TokensModule } from '@librebird/tokens';
+import { UserController } from './user.controller';
 
 @Module({
+	controllers: [UserController],
 	imports: [TokensModule],
 	providers: [UserGateway, UserSocketStore],
 })
