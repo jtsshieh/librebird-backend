@@ -20,7 +20,7 @@ import { Controller } from '@nestjs/common';
 import { EventPattern, Payload } from '@nestjs/microservices';
 import { MessageEmbed } from 'discord.js';
 import ms from 'ms';
-import { Domain, Infraction } from '@librebird/logging';
+import { Domain, Infraction } from '@librebird/microservices/bot';
 import { Infractions } from './infractions.constants';
 import { LoggingService } from './logging.service';
 import { stripIndents } from 'common-tags';

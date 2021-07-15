@@ -21,7 +21,7 @@ import { Auth } from '../auth/decorators/auth.decorator';
 import { User } from '../auth/decorators/user.decorator';
 import { Account } from '@prisma/client';
 import { ClientProxy } from '@nestjs/microservices';
-import { BotToken } from '@librebird/microservices';
+import { BotToken } from '@librebird/microservices/bot';
 import { firstValueFrom } from 'rxjs';
 
 @Controller('accounts')

@@ -20,7 +20,7 @@ import { forwardRef, Module } from '@nestjs/common';
 import { InfractionsService } from './infractions.service';
 import { AccountsModule } from '../accounts/accounts.module';
 import { PrismaModule } from '@librebird/prisma';
-import { BotModule } from '@librebird/microservices';
+import { BotModule } from '@librebird/microservices/bot';
 
 @Module({
 	imports: [

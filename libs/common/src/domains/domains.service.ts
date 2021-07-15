@@ -25,8 +25,7 @@ import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
 import { dnsVerificationPrefix } from './domains.constants';
 import { GetAllDomainsDto } from './dto/get-all-domains.dto';
-import { Domain } from '@librebird/logging';
-import { BotToken } from '@librebird/microservices';
+import { BotToken, Domain } from '@librebird/microservices/bot';
 import { DKIMJob, DkimQueue } from '@librebird/queues';
 
 @Injectable()
