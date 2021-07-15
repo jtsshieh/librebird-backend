@@ -24,7 +24,7 @@ import { ConfigService } from '@nestjs/config';
 import convertSize from 'convert-size';
 import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
-import { AccountsService } from '../api/accounts/accounts.service';
+import { AccountsService } from '@librebird/common';
 import { PrismaService } from '@librebird/prisma';
 import { QuotaJob, QuotaQueue } from '@librebird/queues';
 

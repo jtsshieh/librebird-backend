@@ -31,14 +31,15 @@ import {
 import { html } from 'common-tags';
 import { Response } from 'express';
 import { OnboardingDto } from './dto/onboarding.dto';
-import { AuthService } from './auth.service';
-import { AccountsService } from '../accounts/accounts.service';
+import { AccountsService } from '@librebird/common';
 import { AuthGuard } from '@nestjs/passport';
 import { SetCookie, SetCookieFunc } from '@nest-extensions/cookies';
 import { ClientProxy } from '@nestjs/microservices';
 import { BotToken, User } from '@librebird/microservices';
 import { ConfigService } from '@nestjs/config';
 import { firstValueFrom } from 'rxjs';
+import { AuthService } from './auth.service';
+import { TokensService } from '@librebird/tokens';
 
 type LoginPayload = ErrorPayload | OnboardingPayload | SuccessPayload;
 
@@ -64,6 +65,7 @@ export class AuthController {
 		private readonly accounts: AccountsService,
 		@Inject(BotToken) private readonly bot: ClientProxy,
 		private readonly config: ConfigService,
+		private readonly tokens: TokensService,
 	) { }
 
 	@Get('')
@@ -124,7 +126,7 @@ export class AuthController {
 		if (!user.verified) throw new ForbiddenException('Your linked Discord account email address is unverified.');
 
 		const account = await this.accounts.create(body.username, user.id, user.email, body.pin, ip);
-		setCookie('auth', await this.auth.login(account), { httpOnly: true });
+		setCookie('auth', await this.tokens.issue(account), { httpOnly: true });
 
 		return { message: 'Account successfully created.' };
 	}

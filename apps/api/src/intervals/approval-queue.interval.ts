@@ -19,9 +19,8 @@
 import { Injectable } from '@nestjs/common';
 import { Interval } from './interval.base';
 import ms from 'ms.macro';
-import { DomainsService } from '../api/domains/domains.service';
+import { DomainsService, dnsVerificationPrefix } from '@librebird/common';
 import { promises } from 'dns';
-import { dnsVerificationPrefix } from '../api/domains/domains.constants';
 
 const { resolveTxt, resolveMx } = promises;
 
