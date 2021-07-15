@@ -91,6 +91,24 @@
       "compilerOptions": {
         "tsConfigPath": "libs/microservices/tsconfig.lib.json"
       }
+    },
+    "common": {
+      "type": "library",
+      "root": "libs/common",
+      "entryFile": "index",
+      "sourceRoot": "libs/common/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/common/tsconfig.lib.json"
+      }
+    },
+    "tokens": {
+      "type": "library",
+      "root": "libs/tokens",
+      "entryFile": "index",
+      "sourceRoot": "libs/tokens/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/tokens/tsconfig.lib.json"
+      }
     }
   }
 }

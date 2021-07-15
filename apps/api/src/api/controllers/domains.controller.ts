@@ -28,12 +28,9 @@ import {
 	Query,
 } from '@nestjs/common';
 import { Auth } from '../auth/decorators/auth.decorator';
-import { DomainsService } from './domains.service';
+import { DomainsService, AddDomainDto, GetAllDomainsDto, UpdateDomainDto } from '@librebird/common';
 import { User } from '../auth/decorators/user.decorator';
 import { Account, Permission } from '@prisma/client';
-import { AddDomainDto } from './dto/add-domain.dto';
-import { GetAllDomainsDto } from './dto/get-all-domains.dto';
-import { UpdateDomainDto } from './dto/update-domain.dto';
 import { Util } from '@librebird/util';
 
 @Controller('domains')

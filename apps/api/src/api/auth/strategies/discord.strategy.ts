@@ -19,13 +19,18 @@
 import { Injectable } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { Profile, Strategy } from 'passport-discord';
-import { AccountsService } from '../../accounts/accounts.service';
-import { AuthService } from '../auth.service';
+import { AccountsService } from '@librebird/common';
 import { Request, Response } from 'express';
+import { TokensService } from '@librebird/tokens';
+import { AuthService } from '../auth.service';
 
 @Injectable()
 export class DiscordStrategy extends PassportStrategy(Strategy) {
-	constructor(private readonly auth: AuthService, private readonly accounts: AccountsService) {
+	constructor(
+		private readonly auth: AuthService,
+		private readonly tokens: TokensService,
+		private readonly accounts: AccountsService,
+	) {
 		super({
 			passReqToCallback: true,
 			clientID: auth.oauth.clientID,
@@ -42,7 +47,7 @@ export class DiscordStrategy extends PassportStrategy(Strategy) {
 		if (!account) {
 			res.locals.payload = { type: 'onboarding', accessToken: accessToken };
 		} else {
-			res.cookie('auth', await this.auth.login(account), { httpOnly: true });
+			res.cookie('auth', await this.tokens.issue(account), { httpOnly: true });
 			res.locals.payload = { type: 'success' };
 		}
 

@@ -17,15 +17,13 @@
  */
 
 import { Module } from '@nestjs/common';
-import { InfractionsModule } from '../api/infractions/infractions.module';
+import { InfractionsModule, AccountsModule, DomainsModule } from '@librebird/common';
 import { ExpireInterval } from './expire.interval';
 import { MembersInterval } from './members.interval';
 import { PrismaModule } from '@librebird/prisma';
 import { ClientsModule, Transport } from '@nestjs/microservices';
-import { AccountsModule } from '../api/accounts/accounts.module';
 import { QuotaQueueLoader } from '@librebird/queues';
 import { QuotaInterval } from './quota.interval';
-import { DomainsModule } from '../api/domains/domains.module';
 import { ApprovalQueue } from './approval-queue.interval';
 import { DeactivateDomainInterval } from './deactivate-domain.interval';
 

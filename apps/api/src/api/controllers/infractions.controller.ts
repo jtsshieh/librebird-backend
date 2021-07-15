@@ -27,13 +27,15 @@ import {
 	Post,
 	Query,
 } from '@nestjs/common';
-import { UpdateInfractionDto } from './dto/update-infraction.dto';
-import { InfractionsService } from './infractions.service';
+import {
+	CreateInfractionDto,
+	ListInfractionDto,
+	UpdateInfractionDto,
+	InfractionsService,
+} from '@librebird/common';
 import { Auth } from '../auth/decorators/auth.decorator';
 import { Account, Permission } from '@prisma/client';
-import { CreateInfractionDto } from './dto/create-infraction.dto';
 import { User } from '../auth/decorators/user.decorator';
-import { ListInfractionDto } from './dto/list-infraction.dto';
 import { Util } from '@librebird/util';
 
 @Controller('infractions')

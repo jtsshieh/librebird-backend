@@ -16,17 +16,26 @@
  * with Librebird.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { Module } from '@nestjs/common';
-import { DomainsService } from './domains.service';
-import { PrismaModule } from '@librebird/prisma';
-import { DomainsController } from './domains.controller';
-import { DkimQueueLoader } from '@librebird/queues';
-import { BotModule } from '@librebird/microservices';
+import { Injectable } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
+import { Account } from '@prisma/client';
+import { JwtPayload } from './jwt-payload.interface';
+import { PrismaService } from '@librebird/prisma';
 
-@Module({
-	controllers: [DomainsController],
-	imports: [PrismaModule, DkimQueueLoader, BotModule],
-	providers: [DomainsService],
-	exports: [DomainsService],
-})
-export class DomainsModule { }
+@Injectable()
+export class TokensService {
+	constructor( private readonly jwt: JwtService, private db: PrismaService) { }
+
+	async issue(account: Account) {
+		const payload: JwtPayload = { sub: account.id };
+		return await this.jwt.signAsync(payload);
+	}
+
+	async decode(token: string) {
+		return await this.jwt.verifyAsync<JwtPayload>(token);
+	}
+
+	validate(payload: JwtPayload) {
+		return this.db.account.findUnique({ where: { id: payload.sub }, include: { security: true } });
+	}
+}
