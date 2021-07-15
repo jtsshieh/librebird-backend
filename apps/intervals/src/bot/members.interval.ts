@@ -16,17 +16,15 @@
  * with Librebird.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import ms from 'ms.macro';
-import { Interval } from './interval.base';
-import { Client, ClientProxy, Transport } from '@nestjs/microservices';
+import { Interval } from '../interval.base';
+import { ClientProxy } from '@nestjs/microservices';
+import { BotToken } from '@librebird/microservices/bot';
 
 @Injectable()
 export class MembersInterval extends Interval {
-	@Client({ transport: Transport.TCP })
-	bot: ClientProxy;
-
-	constructor() {
+	constructor(@Inject(BotToken) private bot: ClientProxy) {
 		super(MembersInterval.name, ms('5m'));
 	}
 

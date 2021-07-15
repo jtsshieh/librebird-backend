@@ -16,30 +16,20 @@
  * with Librebird.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { Injectable } from '@nestjs/common';
-import { Interval } from './interval.base';
-import ms from 'ms.macro';
-import { DomainsService } from '@librebird/common';
-import { promises } from 'dns';
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from './app.module';
+import { Logger } from '@nestjs/common';
+import { Util } from '@librebird/util';
 
-const { resolveMx } = promises;
-@Injectable()
-export class DeactivateDomainInterval extends Interval {
-	constructor(private readonly domains: DomainsService) {
-		super(DeactivateDomainInterval.name, ms('1h'));
-	}
+async function bootstrap() {
+	await Util.handleUncaughtExceptions();
 
-	async execute() {
-		const domains = await this.domains.getAll();
-		const toDeactivate = [];
+	const app = await NestFactory.createApplicationContext(AppModule);
 
-		for (const domain of domains) {
-			const mxRecords = await resolveMx(domain.name);
-			const hasMxRecord = mxRecords.some((record) => record.exchange === 'cloud.rubellite.ml');
+	const logger = new Logger('Bootstrap');
 
-			if (!hasMxRecord) toDeactivate.push(domain.name);
-		}
+	await app.init();
 
-		await this.domains.lock(toDeactivate);
-	}
+	logger.log('Intervals microservice successfully started');
 }
+bootstrap();

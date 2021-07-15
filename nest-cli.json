@@ -109,6 +109,15 @@
       "compilerOptions": {
         "tsConfigPath": "libs/tokens/tsconfig.lib.json"
       }
+    },
+    "intervals": {
+      "type": "application",
+      "root": "apps/intervals",
+      "entryFile": "main",
+      "sourceRoot": "apps/intervals/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/intervals/tsconfig.app.json"
+      }
     }
   }
 }

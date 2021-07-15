@@ -18,24 +18,32 @@
 
 import { Module } from '@nestjs/common';
 import { AccountsModule, DomainsModule, InfractionsModule } from '@librebird/common';
-import { ExpireInterval } from './expire.interval';
-import { MembersInterval } from './members.interval';
+import { ExpireInterval } from './moderation/expire.interval';
+import { MembersInterval } from './bot/members.interval';
 import { PrismaModule } from '@librebird/prisma';
-import { ClientsModule, Transport } from '@nestjs/microservices';
 import { QuotaQueueLoader } from '@librebird/queues';
-import { QuotaInterval } from './quota.interval';
-import { ApprovalQueue } from './approval-queue.interval';
-import { DeactivateDomainInterval } from './deactivate-domain.interval';
+import { QuotaInterval } from './moderation/quota.interval';
+import { ApprovalQueue } from './domain/approval-queue.interval';
+import { DeactivateDomainInterval } from './domain/deactivate-domain.interval';
+import { BotModule } from '@librebird/microservices/bot';
+import { AssemblyModule } from '@librebird/config';
 
 @Module({
 	imports: [
+		AssemblyModule,
 		PrismaModule,
 		AccountsModule,
 		InfractionsModule,
-		ClientsModule.register([{ name: 'BOT_SERVICE', transport: Transport.TCP }]),
+		BotModule,
 		QuotaQueueLoader,
 		DomainsModule,
 	],
-	providers: [MembersInterval, ExpireInterval, QuotaInterval, ApprovalQueue, DeactivateDomainInterval],
+	providers: [
+		MembersInterval,
+		ExpireInterval,
+		QuotaInterval,
+		ApprovalQueue,
+		DeactivateDomainInterval,
+	],
 })
-export class Intervals { }
+export class AppModule { }

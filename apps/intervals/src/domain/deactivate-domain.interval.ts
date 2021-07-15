@@ -17,34 +17,29 @@
  */
 
 import { Injectable } from '@nestjs/common';
-import { Interval } from './interval.base';
+import { Interval } from '../interval.base';
 import ms from 'ms.macro';
-import { dnsVerificationPrefix, DomainsService } from '@librebird/common';
+import { DomainsService } from '@librebird/common';
 import { promises } from 'dns';
 
-const { resolveTxt, resolveMx } = promises;
-
+const { resolveMx } = promises;
 @Injectable()
-export class ApprovalQueue extends Interval {
+export class DeactivateDomainInterval extends Interval {
 	constructor(private readonly domains: DomainsService) {
-		super(ApprovalQueue.name, ms('5m'));
+		super(DeactivateDomainInterval.name, ms('1h'));
 	}
 
 	async execute() {
-		await this.domains.removeExpiredUnverifiedDomains();
+		const domains = await this.domains.getAll();
+		const toDeactivate = [];
 
-		const domains = await this.domains.getUnverifiedDomains();
 		for (const domain of domains) {
-			try {
-				const txtRecords = await resolveTxt(domain.name);
-				const mxRecords = await resolveMx(domain.name);
+			const mxRecords = await resolveMx(domain.name);
+			const hasMxRecord = mxRecords.some((record) => record.exchange === 'cloud.rubellite.ml');
 
-				const hasVerificationString = txtRecords.some((record) => record.join('') === (dnsVerificationPrefix + domain.key));
-				const hasMxRecord = mxRecords.some((record) => record.exchange === 'cloud.rubellite.ml');
-
-				if (hasVerificationString && hasMxRecord) await this.domains.verify(domain.name);
-				// eslint-disable-next-line no-empty
-			} catch { }
+			if (!hasMxRecord) toDeactivate.push(domain.name);
 		}
+
+		await this.domains.lock(toDeactivate);
 	}
 }
