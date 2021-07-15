@@ -24,7 +24,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { DiscordStrategy } from './strategies/discord.strategy';
-import { BotModule } from '@librebird/microservices';
+import { BotModule } from '@librebird/microservices/bot';
 import { PrismaModule } from '@librebird/prisma';
 import { AuthService } from './auth.service';
 import { TokensModule } from '@librebird/tokens';

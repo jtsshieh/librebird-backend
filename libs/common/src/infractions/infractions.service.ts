@@ -24,8 +24,7 @@ import { ListInfractionDto } from './dto/list-infraction.dto';
 import { AccountsService } from '../accounts/accounts.service';
 import { PrismaService } from '@librebird/prisma';
 import { ClientProxy } from '@nestjs/microservices';
-import { BotToken } from '@librebird/microservices';
-import { Infraction } from '@librebird/logging';
+import { BotToken, Infraction } from '@librebird/microservices/bot';
 
 @Injectable()
 export class InfractionsService {
