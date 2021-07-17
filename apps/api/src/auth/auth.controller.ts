@@ -25,11 +25,11 @@ import {
 	Ip,
 	Post,
 	Query,
+	Redirect,
 	Res,
 	UnauthorizedException,
 	UseGuards,
 } from '@nestjs/common';
-import { html } from 'common-tags';
 import { Response } from 'express';
 import { OnboardingDto } from './dto/onboarding.dto';
 import { AccountsService } from '@librebird/common';
@@ -42,22 +42,23 @@ import { firstValueFrom } from 'rxjs';
 import { AuthService } from './auth.service';
 import { TokensService } from '@librebird/tokens';
 
-type LoginPayload = ErrorPayload | OnboardingPayload | SuccessPayload;
+namespace Payload {
+	export interface Error {
+		state: 'error';
+		message: string;
+	}
 
-interface ErrorPayload {
-	type: 'error';
-	details: string;
+	export interface Onboarding {
+		state: 'onboarding';
+		accessToken: string;
+	}
+
+	export interface Success {
+		state: 'success';
+	}
 }
 
-interface OnboardingPayload {
-	type: 'onboarding';
-	accessToken: string;
-}
-
-interface SuccessPayload {
-	type: 'success';
-}
-
+type Returned = Payload.Error | Payload.Onboarding | Payload.Success;
 
 @Controller('auth')
 export class AuthController {
@@ -71,29 +72,27 @@ export class AuthController {
 
 	@Get('')
 	@UseGuards(AuthGuard('discord'))
+	@Redirect()
 	login(@Res({ passthrough: true }) res: Response) {
-		const payload: LoginPayload = res.locals.payload;
+		const payload: Returned = res.locals.payload;
 
-		const redirect = payload.type === 'success'
-			? '/dashboard'
-			: payload.type === 'error'
-				? `/?error=${payload.details}`
-				: payload.type === 'onboarding'
-					? `/onboarding?access_token=${payload.accessToken}`
-					: '/';
+		let redirect: `/${string}`;
+		switch (payload.state) {
+			case 'error':
+				redirect = `/error?query=${encodeURIComponent(payload.message)}`;
+				break;
 
+			case 'onboarding':
+				redirect = `/onboarding?access_token=${payload.accessToken}`;
+				break;
 
-		return html`
-			<script>
-				if (window.opener) {
-					window.opener.postMessage(${JSON.stringify({ source: 'librebird', payload })}, "${this.config.get('frontend.url')}");
-				} else {
-					window.location.assign("${redirect}");
-                }
-			</script>
-		`;
+			case 'success':
+				redirect = '/dashboard';
+				break;
+		}
+
+		return { url: `/redirecting?url=${encodeURIComponent(redirect)}&popup=true` };
 	}
-
 
 	@Get('onboarding')
 	async onboard(@Query('access_token') accessToken: string) {
