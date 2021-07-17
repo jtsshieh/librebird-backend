@@ -132,10 +132,6 @@ export class Server {
 	hostname: string;
 }
 
-export class Frontend {
-	url: string;
-}
-
 export class ConfigSchema {
 	@ValidateNested()
 	@IsDefined()
@@ -160,9 +156,4 @@ export class ConfigSchema {
 	@IsDefined()
 	@Type(() => Server)
 	server: Server;
-
-	@ValidateNested()
-	@IsDefined()
-	@Type(() => Frontend)
-	frontend: Frontend;
 }

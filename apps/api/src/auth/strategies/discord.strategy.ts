@@ -45,10 +45,10 @@ export class DiscordStrategy extends PassportStrategy(Strategy) {
 
 		const res = req.res as Response;
 		if (!account) {
-			res.locals.payload = { type: 'onboarding', accessToken: accessToken };
+			res.locals.payload = { state: 'onboarding', accessToken: accessToken };
 		} else {
 			res.cookie('auth', await this.tokens.issue(account), { httpOnly: true });
-			res.locals.payload = { type: 'success' };
+			res.locals.payload = { state: 'success' };
 		}
 
 		return profile;
