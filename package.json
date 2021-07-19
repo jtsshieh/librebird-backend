@@ -27,7 +27,7 @@
     "@nestjs/platform-express": "^8.0.4",
     "@nestjs/platform-socket.io": "^8.0.2",
     "@nestjs/throttler": "^2.0.0",
-    "@nestjs/websockets": "^8.0.2",
+    "@nestjs/websockets": "^8.0.4",
     "@prisma/client": "^2.27.0",
     "axios": "^0.21.1",
     "bull": "^3.26.0",
