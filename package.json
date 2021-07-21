@@ -1,9 +1,17 @@
 {
   "name": "librebird",
   "version": "0.0.1",
+  "private": true,
   "description": "Librebird is an advanced yet simplistic open-source email administration and management platform developed with reliability, scalability and privacy in mind.",
-  "author": "Hiroyuki <weeb_hiroyuki@outlook.com>",
+  "author": "Rahul Kissoon <weeb_hiroyuki@outlook.com>",
+  "contributors": [
+    "Justin Shieh <jtsshieh@outlook.com>"
+  ],
   "license": "AGPL-3.0",
+  "repository": "gitlab:rubellite/librebird/backend",
+  "engines": {
+    "node": "^16.0.0"
+  },
   "scripts": {
     "build": "node tools/package-scripts build",
     "start": "node tools/package-scripts start",
