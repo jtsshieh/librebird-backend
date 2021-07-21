@@ -16,9 +16,10 @@
  * with Librebird.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-const config = require('./webpack.config');
+const config = require('./webpack.config.common');
 
 module.exports = (options) => {
 	config(options);
-	options.devtool = 'source-map';
+
+	options.mode = 'development';
 };
