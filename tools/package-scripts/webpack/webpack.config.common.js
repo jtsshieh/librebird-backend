@@ -28,4 +28,5 @@ module.exports = (options) => {
 	});
 
 	options.devtool = 'source-map';
+	options.output.devtoolModuleFilenameTemplate = '[absolute-resource-path]';
 };
