@@ -24,15 +24,15 @@ const [,,command, program = 'api'] = process.argv;
 signale.debug(`Running ${command} script for the program ${program}...`);
 
 const extensions = {
-	webpack: '.js',
-	devWebpackPath: '.dev.js',
+	dev: '.dev.js',
+	prod: '.prod.js',
 };
 const prefix = 'tools/package-scripts/webpack/webpack.config';
 const commandMap = {
-	'build': `rimraf dist/apps/${program} && npx nest build ${program} --webpackPath=${prefix}${extensions.webpack}`,
-	'start': `npx nest start ${program} --webpackPath=${prefix}${extensions.webpack}`,
-	'dev': `npx nest start ${program} --watch --webpackPath=${prefix}${extensions.webpack}`,
-	'debug': `npx nest build ${program} --webpackPath=${prefix}${extensions.devWebpackPath}`,
+	'build': `rimraf dist/apps/${program} && npx nest build ${program} --webpackPath=${prefix}${extensions.prod}`,
+	'start': `npx nest start ${program} --webpackPath=${prefix}${extensions.dev}`,
+	'dev': `npx nest start ${program} --watch --webpackPath=${prefix}${extensions.dev}`,
+	'debug': `npx nest build ${program} --webpackPath=${prefix}${extensions.dev}`,
 	'start-prod': `node dist/apps/${program}/main.js`,
 };
 
