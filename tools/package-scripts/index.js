@@ -27,9 +27,9 @@ const extensions = {
 	webpack: '.js',
 	devWebpackPath: '.dev.js',
 };
-const prefix = 'tools/webpack/webpack.config';
+const prefix = 'tools/package-scripts/webpack/webpack.config';
 const commandMap = {
-	'build': `npx nest build ${program} --webpackPath=${prefix}${extensions.webpack}`,
+	'build': `rimraf dist/apps/${program} && npx nest build ${program} --webpackPath=${prefix}${extensions.webpack}`,
 	'start': `npx nest start ${program} --webpackPath=${prefix}${extensions.webpack}`,
 	'dev': `npx nest start ${program} --watch --webpackPath=${prefix}${extensions.webpack}`,
 	'debug': `npx nest build ${program} --watch --webpackPath=${prefix}${extensions.devWebpackPath}`,

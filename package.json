@@ -5,7 +5,6 @@
   "author": "Hiroyuki <weeb_hiroyuki@outlook.com>",
   "license": "AGPL-3.0",
   "scripts": {
-    "prebuild": "rimraf dist",
     "build": "node tools/package-scripts build",
     "start": "node tools/package-scripts start",
     "dev": "node tools/package-scripts dev",
