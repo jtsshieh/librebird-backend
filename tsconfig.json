@@ -14,6 +14,7 @@
 		"experimentalDecorators": true,
 		"skipLibCheck": true,
 		"removeComments": true,
+		"sourceMap": true,
 		"paths": {
 			"@librebird/config": ["libs/config/src"],
         	"@librebird/feature/accounts": ["libs/feature/accounts/src"],

@@ -18,4 +18,7 @@
 
 const config = require('./webpack.config');
 
-module.exports = (options) => config(options).devtool = 'inline-source-map';
+module.exports = (options) => {
+	config(options);
+	options.devtool = 'source-map';
+};
