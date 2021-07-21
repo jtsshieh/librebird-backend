@@ -19,10 +19,9 @@
 import { Injectable } from '@nestjs/common';
 import { Interval } from '../interval.base';
 import ms from 'ms.macro';
-import { promises } from 'dns';
+import { resolveMx } from 'dns/promises';
 import { DomainsService } from '@librebird/feature/domains';
 
-const { resolveMx } = promises;
 @Injectable()
 export class DeactivateDomainInterval extends Interval {
 	constructor(private readonly domains: DomainsService) {
