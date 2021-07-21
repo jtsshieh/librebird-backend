@@ -16,4 +16,4 @@
  * with Librebird.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-export const dnsVerificationPrefix = 'librebird-site-verification-challenge=';
+export const DNS_VERIFICATION_PREFIX = 'librebird-site-verification-challenge=';
