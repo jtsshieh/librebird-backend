@@ -20,7 +20,7 @@ import { Module, Type } from '@nestjs/common';
 import { AccountsModule, DomainsModule, InfractionsModule } from '@librebird/common';
 import { AuthModule } from './auth/auth.module';
 import importAll from 'import-all.macro';
-import { BotModule } from '@librebird/microservices/bot';
+import { BotTransport } from '@librebird/services/bot';
 
 const controllers = Object.values(importAll.sync<Record<string, Type>>('./controllers/*.controller.ts')).map((mod) => Object.values(mod)[0]);
 
@@ -28,7 +28,7 @@ const controllers = Object.values(importAll.sync<Record<string, Type>>('./contro
 	imports: [
 		AccountsModule,
 		AuthModule,
-		BotModule,
+		BotTransport,
 		InfractionsModule,
 		DomainsModule,
 	],

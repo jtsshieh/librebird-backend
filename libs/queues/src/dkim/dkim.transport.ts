@@ -24,4 +24,4 @@ import { DkimQueue } from './dkim.token';
 	imports: [BullModule.registerQueue({ name: DkimQueue })],
 	exports: [BullModule],
 })
-export class DkimQueueLoader { }
+export class DkimQueueTransport { }

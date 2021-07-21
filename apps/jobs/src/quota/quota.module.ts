@@ -18,10 +18,10 @@
 
 import { Module } from '@nestjs/common';
 import { QuotaProcessor } from './quota.processor';
-import { QuotaQueueLoader } from '@librebird/queues';
+import { QuotaQueueTransport } from '@librebird/queues';
 
 @Module({
 	providers: [QuotaProcessor],
-	imports: [QuotaQueueLoader],
+	imports: [QuotaQueueTransport],
 })
 export class QuotaQueue { }

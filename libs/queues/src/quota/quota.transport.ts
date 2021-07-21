@@ -17,11 +17,11 @@
  */
 
 import { Module } from '@nestjs/common';
-import { ClientsModule, Transport } from '@nestjs/microservices';
-import { BotToken } from './bot.token';
+import { BullModule } from '@nestjs/bull';
+import { QuotaQueue } from './quota.token';
 
 @Module({
-	imports: [ClientsModule.register([{ name: BotToken, transport: Transport.TCP, options: { port: 3001 } }])],
-	exports: [ClientsModule],
+	imports: [BullModule.registerQueue({ name: QuotaQueue })],
+	exports: [BullModule],
 })
-export class BotModule { }
+export class QuotaQueueTransport { }

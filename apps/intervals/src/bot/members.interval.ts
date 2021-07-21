@@ -20,7 +20,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import ms from 'ms.macro';
 import { Interval } from '../interval.base';
 import { ClientProxy } from '@nestjs/microservices';
-import { BotToken } from '@librebird/microservices/bot';
+import { BotToken } from '@librebird/services/bot';
 
 @Injectable()
 export class MembersInterval extends Interval {
