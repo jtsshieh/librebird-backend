@@ -24,9 +24,9 @@ import { ConfigService } from '@nestjs/config';
 import convertSize from 'convert-size';
 import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
-import { AccountsService } from '@librebird/common';
 import { PrismaService } from '@librebird/prisma';
 import { QuotaJob, QuotaQueue } from '@librebird/queues';
+import { AccountsService } from '@librebird/feature/accounts';
 
 @Injectable()
 export class QuotaInterval extends Interval {

@@ -18,7 +18,6 @@
 
 import { Module } from '@nestjs/common';
 import { AuthController } from './auth.controller';
-import { AccountsModule } from '@librebird/common';
 import { PassportModule } from '@nestjs/passport';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
@@ -28,6 +27,7 @@ import { BotTransport } from '@librebird/services/bot';
 import { PrismaModule } from '@librebird/prisma';
 import { AuthService } from './auth.service';
 import { TokensModule } from '@librebird/tokens';
+import { AccountsModule } from '@librebird/feature/accounts';
 
 @Module({
 	controllers: [AuthController],

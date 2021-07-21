@@ -17,11 +17,16 @@
  */
 
 import { Body, Controller, Delete, ForbiddenException, Get, Param, Patch, Post, Query } from '@nestjs/common';
-import { CreateInfractionDto, InfractionsService, ListInfractionDto, UpdateInfractionDto } from '@librebird/common';
 import { Auth } from '../auth/decorators/auth.decorator';
 import { Account, Permission } from '@prisma/client';
 import { User } from '../auth/decorators/user.decorator';
 import { Util } from '@librebird/util';
+import {
+	CreateInfractionDto,
+	InfractionsService,
+	ListInfractionDto,
+	UpdateInfractionDto,
+} from '@librebird/feature/infractions';
 
 @Controller('infractions')
 export class InfractionsController {
