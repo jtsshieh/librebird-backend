@@ -29,6 +29,24 @@
         "tsConfigPath": "apps/bot/tsconfig.app.json"
       }
     },
+    "gateway": {
+      "type": "application",
+      "root": "apps/gateway",
+      "entryFile": "main",
+      "sourceRoot": "apps/gateway/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/gateway/tsconfig.app.json"
+      }
+    },
+    "intervals": {
+      "type": "application",
+      "root": "apps/intervals",
+      "entryFile": "main",
+      "sourceRoot": "apps/intervals/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/intervals/tsconfig.app.json"
+      }
+    },
     "jobs": {
       "type": "application",
       "root": "apps/jobs",
@@ -45,6 +63,33 @@
       "sourceRoot": "libs/config/src",
       "compilerOptions": {
         "tsConfigPath": "libs/config/tsconfig.lib.json"
+      }
+    },
+    "feature/accounts": {
+      "type": "library",
+      "root": "libs/feature/accounts",
+      "entryFile": "index",
+      "sourceRoot": "libs/feature/accounts/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/feature/accounts/tsconfig.lib.json"
+      }
+    },
+    "feature/domains": {
+      "type": "library",
+      "root": "libs/feature/domains",
+      "entryFile": "index",
+      "sourceRoot": "libs/feature/domains/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/feature/domains/tsconfig.lib.json"
+      }
+    },
+    "feature/infractions": {
+      "type": "library",
+      "root": "libs/feature/infractions",
+      "entryFile": "index",
+      "sourceRoot": "libs/feature/infractions/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/feature/infractions/tsconfig.lib.json"
       }
     },
     "prisma": {
@@ -65,40 +110,13 @@
         "tsConfigPath": "libs/queues/tsconfig.lib.json"
       }
     },
-    "util": {
+    "services": {
       "type": "library",
-      "root": "libs/util",
+      "root": "libs/services",
       "entryFile": "index",
-      "sourceRoot": "libs/util/src",
+      "sourceRoot": "libs/services/src",
       "compilerOptions": {
-        "tsConfigPath": "libs/util/tsconfig.lib.json"
-      }
-    },
-    "microservices": {
-      "type": "library",
-      "root": "libs/microservices",
-      "entryFile": "index",
-      "sourceRoot": "libs/microservices/src",
-      "compilerOptions": {
-        "tsConfigPath": "libs/microservices/tsconfig.lib.json"
-      }
-    },
-    "gateway": {
-      "type": "application",
-      "root": "apps/gateway",
-      "entryFile": "main",
-      "sourceRoot": "apps/gateway/src",
-      "compilerOptions": {
-        "tsConfigPath": "apps/gateway/tsconfig.app.json"
-      }
-    },
-    "common": {
-      "type": "library",
-      "root": "libs/common",
-      "entryFile": "index",
-      "sourceRoot": "libs/common/src",
-      "compilerOptions": {
-        "tsConfigPath": "libs/common/tsconfig.lib.json"
+        "tsConfigPath": "libs/services/tsconfig.lib.json"
       }
     },
     "tokens": {
@@ -110,13 +128,13 @@
         "tsConfigPath": "libs/tokens/tsconfig.lib.json"
       }
     },
-    "intervals": {
-      "type": "application",
-      "root": "apps/intervals",
-      "entryFile": "main",
-      "sourceRoot": "apps/intervals/src",
+    "util": {
+      "type": "library",
+      "root": "libs/util",
+      "entryFile": "index",
+      "sourceRoot": "libs/util/src",
       "compilerOptions": {
-        "tsConfigPath": "apps/intervals/tsconfig.app.json"
+        "tsConfigPath": "libs/util/tsconfig.lib.json"
       }
     }
   }

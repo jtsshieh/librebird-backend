@@ -16,15 +16,15 @@
 		"removeComments": true,
 		"paths": {
 			"@librebird/config": ["libs/config/src"],
-        	"@librebird/feature/accounts": ["libs/feature/src/accounts"],
-			"@librebird/feature/domains": ["libs/feature/src/domains"],
-			"@librebird/feature/infractions": ["libs/feature/src/infractions"],
+        	"@librebird/feature/accounts": ["libs/feature/accounts/src"],
+			"@librebird/feature/domains": ["libs/feature/domains/src"],
+			"@librebird/feature/infractions": ["libs/feature/infractions/src"],
 			"@librebird/prisma": ["libs/prisma/src"],
 			"@librebird/queues": ["libs/queues/src"],
 			"@librebird/services/bot": ["libs/services/src/bot"],
 			"@librebird/services/gateway": ["libs/services/src/gateway"],
 			"@librebird/tokens": ["libs/tokens/src"],
-			"@librebird/util": ["libs/util/src"],
+			"@librebird/util": ["libs/util/src"]
 		}
 	}
 }

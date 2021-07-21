@@ -17,20 +17,18 @@
  */
 
 import { forwardRef, Module } from '@nestjs/common';
-import { InfractionsService } from './infractions.service';
-import { AccountsModule } from '../accounts/accounts.module';
+import { AccountsService } from './accounts.service';
+import { InfractionsModule } from '@librebird/feature/infractions';
 import { PrismaModule } from '@librebird/prisma';
-import { BotTransport } from '@librebird/services/bot';
-import { GatewayTransport } from '@librebird/services/gateway';
+import { DkimQueueTransport } from '@librebird/queues';
 
 @Module({
 	imports: [
-		forwardRef(() => AccountsModule),
 		PrismaModule,
-		BotTransport,
-		GatewayTransport,
+		forwardRef(() => InfractionsModule),
+		DkimQueueTransport,
 	],
-	providers: [InfractionsService],
-	exports: [InfractionsService],
+	providers: [AccountsService],
+	exports: [AccountsService],
 })
-export class InfractionsModule { }
+export class AccountsModule { }

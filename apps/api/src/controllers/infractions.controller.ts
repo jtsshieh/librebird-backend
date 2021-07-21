@@ -26,7 +26,7 @@ import {
 	InfractionsService,
 	ListInfractionDto,
 	UpdateInfractionDto,
-} from '@librebird/feature/infractions';
+} from '../../../../libs/feature/infractions/src';
 
 @Controller('infractions')
 export class InfractionsController {

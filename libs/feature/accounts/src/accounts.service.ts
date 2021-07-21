@@ -20,7 +20,7 @@ import { ForbiddenException, forwardRef, Inject, Injectable } from '@nestjs/comm
 import { Account, Action } from '@prisma/client';
 import { rmdir, unlink } from 'fs/promises';
 import { Queue } from 'bull';
-import { InfractionsService } from '../infractions/infractions.service';
+import { InfractionsService } from '@librebird/feature/infractions';
 import { InjectQueue } from '@nestjs/bull';
 import { PrismaService } from '@librebird/prisma';
 import { DKIMJob, DkimQueue } from '@librebird/queues';
