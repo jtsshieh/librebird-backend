@@ -19,10 +19,8 @@
 import { Injectable } from '@nestjs/common';
 import { Interval } from '../interval.base';
 import ms from 'ms.macro';
-import { promises } from 'dns';
+import { resolveTxt, resolveMx } from 'dns/promises';
 import { DNS_VERIFICATION_PREFIX, DomainsService } from '@librebird/feature/domains';
-
-const { resolveTxt, resolveMx } = promises;
 
 @Injectable()
 export class ApprovalQueue extends Interval {
