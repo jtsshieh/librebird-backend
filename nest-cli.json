@@ -110,13 +110,22 @@
         "tsConfigPath": "libs/queues/tsconfig.lib.json"
       }
     },
-    "services": {
+    "services/bot": {
       "type": "library",
-      "root": "libs/services",
+      "root": "libs/services/bot",
       "entryFile": "index",
-      "sourceRoot": "libs/services/src",
+      "sourceRoot": "libs/services/bot/src",
       "compilerOptions": {
-        "tsConfigPath": "libs/services/tsconfig.lib.json"
+        "tsConfigPath": "libs/services/bot/tsconfig.lib.json"
+      }
+    },
+    "services/gateway": {
+      "type": "library",
+      "root": "libs/services/gateway",
+      "entryFile": "index",
+      "sourceRoot": "libs/services/gateway/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/services/gateway/tsconfig.lib.json"
       }
     },
     "tokens": {
