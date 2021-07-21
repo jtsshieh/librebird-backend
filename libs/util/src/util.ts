@@ -30,7 +30,7 @@ export class Util {
 
 
 	static getAllExports(exports: Record<string, Type>) {
-		return Object.values(exports).map((mod) => Object.values(mod)[0]);
+		return Object.values(exports).flatMap((mod) => Object.values(mod));
 	}
 
 	static exec<T>(command: string) {
