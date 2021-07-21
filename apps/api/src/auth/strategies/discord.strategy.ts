@@ -22,7 +22,7 @@ import { Profile, Strategy } from 'passport-discord';
 import { Request, Response } from 'express';
 import { TokensService } from '@librebird/tokens';
 import { AuthService } from '../auth.service';
-import { AccountsService } from '../../../../../libs/feature/accounts/src';
+import { AccountsService } from '@librebird/feature/accounts';
 
 @Injectable()
 export class DiscordStrategy extends PassportStrategy(Strategy) {

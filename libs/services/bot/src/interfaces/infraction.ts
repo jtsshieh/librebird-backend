@@ -16,7 +16,7 @@
  * with Librebird.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { Account, Infraction, Action } from '@prisma/client';
+import { Account, Action, Infraction } from '@prisma/client';
 
 export namespace Infraction {
 	export interface Create {

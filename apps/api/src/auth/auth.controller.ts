@@ -40,7 +40,7 @@ import { ConfigService } from '@nestjs/config';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from './auth.service';
 import { TokensService } from '@librebird/tokens';
-import { AccountsService } from '../../../../libs/feature/accounts/src';
+import { AccountsService } from '@librebird/feature/accounts';
 
 namespace Payload {
 	export interface Error {
