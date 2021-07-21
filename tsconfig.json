@@ -15,6 +15,7 @@
 		"skipLibCheck": true,
 		"removeComments": true,
 		"sourceMap": true,
+		"importHelpers": true,
 		"paths": {
 			"@librebird/config": ["libs/config/src"],
         	"@librebird/feature/accounts": ["libs/feature/accounts/src"],
