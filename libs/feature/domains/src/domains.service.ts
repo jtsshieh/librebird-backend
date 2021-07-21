@@ -23,7 +23,7 @@ import { ClientProxy } from '@nestjs/microservices';
 import { Account, Prisma } from '@prisma/client';
 import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
-import { dnsVerificationPrefix } from './domains.constants';
+import { DNS_VERIFICATION_PREFIX } from './domains.constants';
 import { GetAllDomainsDto } from './dto/get-all-domains.dto';
 import { BotToken, Domain } from '@librebird/services/bot';
 import { DKIMJob, DkimQueue } from '@librebird/queues';
@@ -74,7 +74,7 @@ export class DomainsService {
 			},
 		);
 
-		return { verificationString: dnsVerificationPrefix + domain.key };
+		return { verificationString: DNS_VERIFICATION_PREFIX + domain.key };
 	}
 
 	async verify(domainName: string) {

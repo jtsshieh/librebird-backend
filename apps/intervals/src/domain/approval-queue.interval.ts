@@ -20,7 +20,7 @@ import { Injectable } from '@nestjs/common';
 import { Interval } from '../interval.base';
 import ms from 'ms.macro';
 import { promises } from 'dns';
-import { dnsVerificationPrefix, DomainsService } from '@librebird/feature/domains';
+import { DNS_VERIFICATION_PREFIX, DomainsService } from '@librebird/feature/domains';
 
 const { resolveTxt, resolveMx } = promises;
 
@@ -39,7 +39,7 @@ export class ApprovalQueue extends Interval {
 				const txtRecords = await resolveTxt(domain.name);
 				const mxRecords = await resolveMx(domain.name);
 
-				const hasVerificationString = txtRecords.some((record) => record.join('') === (dnsVerificationPrefix + domain.key));
+				const hasVerificationString = txtRecords.some((record) => record.join('') === (DNS_VERIFICATION_PREFIX + domain.key));
 				const hasMxRecord = mxRecords.some((record) => record.exchange === 'cloud.rubellite.ml');
 
 				if (hasVerificationString && hasMxRecord) await this.domains.verify(domain.name);
