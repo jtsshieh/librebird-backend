@@ -4,6 +4,6 @@
     "declaration": true,
     "outDir": "../../dist/libs/util"
   },
-  "include": ["src/**/*"],
+  "include": ["src/**/*", "../../types"],
   "exclude": ["node_modules", "dist"]
 }

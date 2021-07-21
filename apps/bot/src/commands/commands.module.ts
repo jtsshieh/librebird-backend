@@ -16,15 +16,14 @@
  * with Librebird.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { Module, Type } from '@nestjs/common';
-import importAll from 'import-all.macro';
+import { Module } from '@nestjs/common';
 import { BotModule } from '../bot/bot.module';
 import { PrismaModule } from '@librebird/prisma';
-
-const commands = Object.values(importAll.sync<Record<string, Type>>('./*.command.ts')).map((mod) => Object.values(mod)[0]);
+import { Util } from '@librebird/util';
+import importAll from 'import-all.macro';
 
 @Module({
 	imports: [PrismaModule, BotModule],
-	providers: commands,
+	providers: Util.getAllExports(importAll.sync('./*.command.ts')),
 })
 export class CommandsModule { }
