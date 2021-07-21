@@ -32,7 +32,7 @@ const commandMap = {
 	'build': `rimraf dist/apps/${program} && npx nest build ${program} --webpackPath=${prefix}${extensions.webpack}`,
 	'start': `npx nest start ${program} --webpackPath=${prefix}${extensions.webpack}`,
 	'dev': `npx nest start ${program} --watch --webpackPath=${prefix}${extensions.webpack}`,
-	'debug': `npx nest build ${program} --watch --webpackPath=${prefix}${extensions.devWebpackPath}`,
+	'debug': `npx nest build ${program} --webpackPath=${prefix}${extensions.devWebpackPath}`,
 	'start-prod': `node dist/apps/${program}/main.js`,
 };
 
