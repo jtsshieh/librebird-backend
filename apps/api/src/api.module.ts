@@ -17,10 +17,12 @@
  */
 
 import { Module, Type } from '@nestjs/common';
-import { AccountsModule, DomainsModule, InfractionsModule } from '@librebird/common';
 import { AuthModule } from './auth/auth.module';
 import importAll from 'import-all.macro';
 import { BotTransport } from '@librebird/services/bot';
+import { InfractionsModule } from '@librebird/feature/infractions';
+import { AccountsModule } from '@librebird/feature/accounts';
+import { DomainsModule } from '@librebird/feature/domains';
 
 const controllers = Object.values(importAll.sync<Record<string, Type>>('./controllers/*.controller.ts')).map((mod) => Object.values(mod)[0]);
 

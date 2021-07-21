@@ -17,7 +17,6 @@
  */
 
 import { Module } from '@nestjs/common';
-import { AccountsModule, DomainsModule, InfractionsModule } from '@librebird/common';
 import { ExpireInterval } from './moderation/expire.interval';
 import { MembersInterval } from './bot/members.interval';
 import { PrismaModule } from '@librebird/prisma';
@@ -27,6 +26,9 @@ import { ApprovalQueue } from './domain/approval-queue.interval';
 import { DeactivateDomainInterval } from './domain/deactivate-domain.interval';
 import { BotTransport } from '@librebird/services/bot';
 import { AssemblyModule } from '@librebird/config';
+import { AccountsModule } from '@librebird/feature/accounts';
+import { InfractionsModule } from '@librebird/feature/infractions';
+import { DomainsModule } from '@librebird/feature/domains';
 
 @Module({
 	imports: [

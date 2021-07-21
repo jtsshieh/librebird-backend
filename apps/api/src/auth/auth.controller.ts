@@ -32,7 +32,6 @@ import {
 } from '@nestjs/common';
 import { Response } from 'express';
 import { OnboardingDto } from './dto/onboarding.dto';
-import { AccountsService } from '@librebird/common';
 import { AuthGuard } from '@nestjs/passport';
 import { SetCookie, SetCookieFunc } from '@nest-extensions/cookies';
 import { ClientProxy } from '@nestjs/microservices';
@@ -41,6 +40,7 @@ import { ConfigService } from '@nestjs/config';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from './auth.service';
 import { TokensService } from '@librebird/tokens';
+import { AccountsService } from '@librebird/feature/accounts';
 
 namespace Payload {
 	export interface Error {

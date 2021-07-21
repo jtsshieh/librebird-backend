@@ -19,10 +19,10 @@
 import { Injectable } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { Profile, Strategy } from 'passport-discord';
-import { AccountsService } from '@librebird/common';
 import { Request, Response } from 'express';
 import { TokensService } from '@librebird/tokens';
 import { AuthService } from '../auth.service';
+import { AccountsService } from '@librebird/feature/accounts';
 
 @Injectable()
 export class DiscordStrategy extends PassportStrategy(Strategy) {
