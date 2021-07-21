@@ -26,7 +26,7 @@ import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
 import { PrismaService } from '@librebird/prisma';
 import { QuotaJob, QuotaQueue } from '@librebird/queues';
-import { AccountsService } from '@librebird/feature/accounts';
+import { AccountsService } from '../../../../libs/feature/accounts/src';
 
 @Injectable()
 export class QuotaInterval extends Interval {

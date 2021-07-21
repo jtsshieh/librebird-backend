@@ -27,7 +27,7 @@ import { BotTransport } from '@librebird/services/bot';
 import { PrismaModule } from '@librebird/prisma';
 import { AuthService } from './auth.service';
 import { TokensModule } from '@librebird/tokens';
-import { AccountsModule } from '@librebird/feature/accounts';
+import { AccountsModule } from '../../../../libs/feature/accounts/src';
 
 @Module({
 	controllers: [AuthController],

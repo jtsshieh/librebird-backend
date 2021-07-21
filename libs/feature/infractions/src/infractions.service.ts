@@ -29,7 +29,7 @@ import { Account, Action, Permission, Prisma } from '@prisma/client';
 import msm from 'ms.macro';
 import { UpdateInfractionDto } from './dto/update-infraction.dto';
 import { ListInfractionDto } from './dto/list-infraction.dto';
-import { AccountsService } from '../accounts/accounts.service';
+import { AccountsService } from '@librebird/feature/accounts';
 import { PrismaService } from '@librebird/prisma';
 import { ClientProxy } from '@nestjs/microservices';
 import { BotToken, Infraction } from '@librebird/services/bot';
