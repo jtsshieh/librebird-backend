@@ -21,7 +21,7 @@ import { Action } from '@prisma/client';
 import ms from 'ms.macro';
 import { Interval } from '../interval.base';
 import { PrismaService } from '@librebird/prisma';
-import { InfractionsService } from '../../../../libs/feature/infractions/src';
+import { InfractionsService } from '@librebird/feature/infractions';
 
 @Injectable()
 export class ExpireInterval extends Interval {

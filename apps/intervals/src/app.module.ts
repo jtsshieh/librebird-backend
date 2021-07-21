@@ -26,9 +26,9 @@ import { ApprovalQueue } from './domain/approval-queue.interval';
 import { DeactivateDomainInterval } from './domain/deactivate-domain.interval';
 import { BotTransport } from '@librebird/services/bot';
 import { AssemblyModule } from '@librebird/config';
-import { AccountsModule } from '../../../libs/feature/accounts/src';
-import { InfractionsModule } from '../../../libs/feature/infractions/src';
-import { DomainsModule } from '../../../libs/feature/domains/src';
+import { AccountsModule } from '@librebird/feature/accounts';
+import { InfractionsModule } from '@librebird/feature/infractions';
+import { DomainsModule } from '@librebird/feature/domains';
 
 @Module({
 	imports: [

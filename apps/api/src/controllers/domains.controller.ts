@@ -32,7 +32,7 @@ import { Auth } from '../auth/decorators/auth.decorator';
 import { User } from '../auth/decorators/user.decorator';
 import { Account, Permission } from '@prisma/client';
 import { Util } from '@librebird/util';
-import { AddDomainDto, DomainsService, GetAllDomainsDto, UpdateDomainDto } from '../../../../libs/feature/domains/src';
+import { AddDomainDto, DomainsService, GetAllDomainsDto, UpdateDomainDto } from '@librebird/feature/domains';
 
 @Controller('domains')
 export class DomainsController {

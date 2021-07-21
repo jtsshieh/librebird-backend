@@ -19,9 +19,9 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from './auth/auth.module';
 import { BotTransport } from '@librebird/services/bot';
-import { InfractionsModule } from '../../../libs/feature/infractions/src';
-import { AccountsModule } from '../../../libs/feature/accounts/src';
-import { DomainsModule } from '../../../libs/feature/domains/src';
+import { InfractionsModule } from '@librebird/feature/infractions';
+import { AccountsModule } from '@librebird/feature/accounts';
+import { DomainsModule } from '@librebird/feature/domains';
 import { Util } from '@librebird/util';
 import importAll from 'import-all.macro';
 
