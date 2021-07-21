@@ -18,10 +18,10 @@
 
 import { Module } from '@nestjs/common';
 import { ClientsModule, Transport } from '@nestjs/microservices';
-import { GatewayToken } from './gateway.token';
+import { BotToken } from './bot.token';
 
 @Module({
-	imports: [ClientsModule.register([{ name: GatewayToken, transport: Transport.TCP, options: { port: 3002 } }])],
+	imports: [ClientsModule.register([{ name: BotToken, transport: Transport.TCP, options: { port: 3001 } }])],
 	exports: [ClientsModule],
 })
-export class GatewayModule { }
+export class BotTransport { }

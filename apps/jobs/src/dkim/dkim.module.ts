@@ -18,10 +18,10 @@
 
 import { Module } from '@nestjs/common';
 import { DKIMProcessor } from './dkim.processor';
-import { DkimQueueLoader } from '@librebird/queues';
+import { DkimQueueTransport } from '@librebird/queues';
 
 @Module({
-	imports: [DkimQueueLoader],
+	imports: [DkimQueueTransport],
 	providers: [DKIMProcessor],
 })
 export class DKIMQueue { }

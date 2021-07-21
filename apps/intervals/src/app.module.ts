@@ -21,11 +21,11 @@ import { AccountsModule, DomainsModule, InfractionsModule } from '@librebird/com
 import { ExpireInterval } from './moderation/expire.interval';
 import { MembersInterval } from './bot/members.interval';
 import { PrismaModule } from '@librebird/prisma';
-import { QuotaQueueLoader } from '@librebird/queues';
+import { QuotaQueueTransport } from '@librebird/queues';
 import { QuotaInterval } from './moderation/quota.interval';
 import { ApprovalQueue } from './domain/approval-queue.interval';
 import { DeactivateDomainInterval } from './domain/deactivate-domain.interval';
-import { BotModule } from '@librebird/microservices/bot';
+import { BotTransport } from '@librebird/services/bot';
 import { AssemblyModule } from '@librebird/config';
 
 @Module({
@@ -34,8 +34,8 @@ import { AssemblyModule } from '@librebird/config';
 		PrismaModule,
 		AccountsModule,
 		InfractionsModule,
-		BotModule,
-		QuotaQueueLoader,
+		BotTransport,
+		QuotaQueueTransport,
 		DomainsModule,
 	],
 	providers: [

@@ -36,7 +36,7 @@ import { AccountsService } from '@librebird/common';
 import { AuthGuard } from '@nestjs/passport';
 import { SetCookie, SetCookieFunc } from '@nest-extensions/cookies';
 import { ClientProxy } from '@nestjs/microservices';
-import { BotToken, User } from '@librebird/microservices/bot';
+import { BotToken, User } from '@librebird/services/bot';
 import { ConfigService } from '@nestjs/config';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from './auth.service';

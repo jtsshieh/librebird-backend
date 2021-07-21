@@ -16,5 +16,6 @@
  * with Librebird.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-export * from './gateway.module';
-export * from './gateway.token';
+export * from './bot.transport';
+export * from './bot.token';
+export * from './interfaces';
