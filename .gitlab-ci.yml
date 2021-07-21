@@ -11,16 +11,32 @@ stages:
 
 install:
   stage: install
-  script: |
-    npm install
+  script: npm install
+
+generate prisma:
+  stage: install
+  script: npx prisma generate
 
 lint:
   stage: lint
-  script: |
-    npm run lint
+  script: npm run lint
 
-build:
+build api:
   stage: build
-  script: |
-    npx prisma generate
-    npm run build
+  script: npm run build api
+
+build bot:
+  stage: build
+  script: npm run build bot
+
+build gateway:
+  stage: build
+  script: npm run build gateway
+
+build intervals:
+  stage: build
+  script: npm run build intervals
+
+build jobs:
+  stage: build
+  script: npm run build jobs
