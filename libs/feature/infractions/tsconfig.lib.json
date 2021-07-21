@@ -2,7 +2,7 @@
   "extends": "../../../tsconfig.json",
   "compilerOptions": {
     "declaration": true,
-    "outDir": "../../dist/libs/feature/infractions"
+    "outDir": "../../../dist/libs/feature/infractions"
   },
   "include": ["src/**/*"],
   "exclude": ["node_modules", "dist"]

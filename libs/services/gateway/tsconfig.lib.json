@@ -1,8 +1,8 @@
 {
-  "extends": "../../tsconfig.json",
+  "extends": "../../../tsconfig.json",
   "compilerOptions": {
     "declaration": true,
-    "outDir": "../../dist/libs/services/gateway"
+    "outDir": "../../../dist/libs/services/gateway"
   },
   "include": ["src/**/*"],
   "exclude": ["node_modules", "dist"]
