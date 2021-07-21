@@ -2,7 +2,8 @@
 	<div><img src="https://static.teamrubellite.org/librebird_light_banner.png" width="450" height="130" alt="Librebird"></div>
 	<h1>Backend</h1>
 	<p align="center">A modern and advanced open-source solution for managing and administrating an on-premise email server.</p>
-			<a href="https://gitlab.com/rubellite/librebird/server/badges/master/pipeline.svg"><img src="https://gitlab.com/rubellite/librebird/server/badges/master/pipeline.svg" alt="Pipeline Badge"/></a>
+			<a href="https://gitlab.com/rubellite/librebird/backend/-/pipelines"><img src="https://gitlab.com/rubellite/librebird/backend/badges/master/pipeline.svg" alt="Pipeline Badge"/></a>
+			<a href="https://depfu.com/gitlab/rubellite%252Flibrebird/backend?project_id=28177"><img src="https://badges.depfu.com/badges/ad18aad91d94475aa46271bb2456f807/count.svg" alt="Depfu Badge"/></a>
 			<a href="https://discord.gg/nHf2hEZ8FV"><img src="https://img.shields.io/discord/749687505514921996" alt="Discord"/></a>
 			<a href="https://twitter.com/TeamRubellite"><img src="https://img.shields.io/twitter/follow/TeamRubellite.svg?style=social&label=Follow"></a>
 	</p>
