@@ -21,12 +21,17 @@ import { validateOrReject } from 'class-validator';
 import { MessageEmbed, WebhookClient } from 'discord.js';
 import hastebin from 'hastebin-gen';
 import { WebhookSchema } from '@librebird/config';
-import { Logger } from '@nestjs/common';
+import { Logger, Type } from '@nestjs/common';
 import { Account, Permission } from '@prisma/client';
 import { codeBlock, italic } from '@discordjs/builders';
 
 export class Util {
 	static logger = new Logger(Util.name);
+
+
+	static getAllExports(exports: Record<string, Type>) {
+		return Object.values(exports).map((mod) => Object.values(mod)[0]);
+	}
 
 	static exec<T>(command: string) {
 		return new Promise<T | string>((res, rej) => {

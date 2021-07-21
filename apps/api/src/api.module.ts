@@ -16,15 +16,14 @@
  * with Librebird.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { Module, Type } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { AuthModule } from './auth/auth.module';
-import importAll from 'import-all.macro';
 import { BotTransport } from '@librebird/services/bot';
 import { InfractionsModule } from '../../../libs/feature/infractions/src';
 import { AccountsModule } from '../../../libs/feature/accounts/src';
 import { DomainsModule } from '../../../libs/feature/domains/src';
-
-const controllers = Object.values(importAll.sync<Record<string, Type>>('./controllers/*.controller.ts')).map((mod) => Object.values(mod)[0]);
+import { Util } from '@librebird/util';
+import importAll from 'import-all.macro';
 
 @Module({
 	imports: [
@@ -34,6 +33,6 @@ const controllers = Object.values(importAll.sync<Record<string, Type>>('./contro
 		InfractionsModule,
 		DomainsModule,
 	],
-	controllers,
+	controllers: Util.getAllExports(importAll.sync('./controllers/*.controller.ts')),
 })
 export class ApiModule { }
