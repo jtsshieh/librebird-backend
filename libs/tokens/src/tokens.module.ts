@@ -17,23 +17,37 @@
  */
 
 import { Module } from '@nestjs/common';
-import { JwtModule } from '@nestjs/jwt';
+import { JwtModule, JwtModuleOptions } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
-import ms from 'ms.macro';
 import { TokensService } from './tokens.service';
 import { PrismaModule } from '@librebird/prisma';
+import { ConfigSchema, Jwt } from '@librebird/config';
+import ms from 'ms.macro';
+import { readFile } from 'fs/promises';
+import { join } from 'path';
 
 @Module({
 	imports: [
 		PrismaModule,
 		JwtModule.registerAsync({
-			useFactory: (config: ConfigService) => ({
-				secret: config.get('jwt.secret'),
-				signOptions: {
-					expiresIn: ms('1 week'),
-					issuer: 'Librebird Web Trust and Authentication Module',
-				},
-			}),
+			useFactory: async (config: ConfigService<ConfigSchema>) => {
+				const {
+					publicKey,
+					privateKey,
+					secret,
+					issuer,
+				} = config.get('jwt') as Jwt;
+
+				const options: JwtModuleOptions = { signOptions: { issuer, expiresIn: ms('1 week') } };
+				if (!issuer && privateKey && publicKey) {
+					options.privateKey = await readFile(join(process.cwd(), privateKey), 'utf8');
+					options.publicKey = await readFile(join(process.cwd(), publicKey), 'utf8');
+				} else {
+					options.secret = secret;
+				}
+
+				return options;
+			},
 			inject: [ConfigService],
 		}),
 	],

@@ -125,6 +125,10 @@ export class Jwt {
 	@MinLength(32, { message: 'For security reasons, your JWT secret must be at least 32 characters long' })
 	@ValidateIf((o: Jwt) => !o.publicKey || !o.privateKey)
 	secret: string;
+
+	@IsString({ message: 'Your JWT key issuer must be a string' })
+	@IsNotEmpty({ message: 'Please specify a JWT issuer' })
+	issuer: string;
 }
 
 export class Server {
