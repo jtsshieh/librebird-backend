@@ -26,7 +26,7 @@
     "@nest-extensions/cookies": "^2.1.0",
     "@nestjs/bull": "^0.4.0",
     "@nestjs/common": "^8.0.4",
-    "@nestjs/config": "^1.0.0",
+    "@nestjs/config": "^1.0.1",
     "@nestjs/core": "^8.0.4",
     "@nestjs/jwt": "^8.0.0",
     "@nestjs/microservices": "^8.0.4",
