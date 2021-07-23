@@ -21,7 +21,7 @@ import { Socket } from 'socket.io';
 
 @Injectable()
 export class UserSocketStore {
-	private sockets = new Map<string, Socket[]>();
+	private readonly sockets = new Map<string, Socket[]>();
 
 	add(id: string, socket: Socket) {
 		const sockets = this.sockets.get(id);
@@ -40,7 +40,7 @@ export class UserSocketStore {
 	remove(target: Socket) {
 		for (const [id, sockets] of this.sockets.entries()) {
 			const newSockets = sockets.filter((socket) => socket !== target);
-			if (newSockets.length === 0) this.sockets.delete(id);
+			if (!newSockets.length) this.sockets.delete(id);
 			else this.sockets.set(id, newSockets);
 		}
 	}
