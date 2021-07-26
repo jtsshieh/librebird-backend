@@ -25,7 +25,6 @@ import {
 	Ip,
 	Post,
 	Query,
-	Redirect,
 	Res,
 	UnauthorizedException,
 	UseGuards,
@@ -41,6 +40,7 @@ import { firstValueFrom } from 'rxjs';
 import { AuthService } from './auth.service';
 import { TokensService } from '@librebird/tokens';
 import { AccountsService } from '@librebird/feature/accounts';
+import { html } from 'common-tags';
 
 namespace Payload {
 	export interface Error {
@@ -72,7 +72,6 @@ export class AuthController {
 
 	@Get('')
 	@UseGuards(AuthGuard('discord'))
-	@Redirect()
 	login(@Res({ passthrough: true }) res: Response) {
 		const payload: Returned = res.locals.payload;
 
@@ -91,7 +90,15 @@ export class AuthController {
 				break;
 		}
 
-		return { url: `/redirecting?url=${encodeURIComponent(redirect)}&popup=true` };
+		return html`
+			<script>
+				if (window.opener) {
+					window.opener.postMessage({ target: "librebird", url: "${redirect}" }, "${this.config.get('frontend.url')}");
+				} else {
+					window.location.assign("${this.config.get('frontend.url')}${redirect}");
+				}
+			</script>
+		`;
 	}
 
 	@Get('onboarding')
