@@ -1,4 +1,5 @@
 import {
+	BlobType,
 	Collection,
 	Embeddable,
 	Embedded,
@@ -45,19 +46,19 @@ export class Account {
 	@Embedded({ entity: () => Metadata, object: true })
 	readonly metadata: Metadata;
 
-	@OneToMany(() => Infraction, (infraction) => infraction.targetId)
+	@OneToMany(() => Infraction, (infraction) => infraction.target)
 	readonly infractions = new Collection<Infraction>(this);
 
-	@OneToMany(() => Infraction, (infraction) => infraction.modId)
+	@OneToMany(() => Infraction, (infraction) => infraction.mod)
 	readonly moderation = new Collection<Infraction>(this);
 
-	@OneToMany(() => Domain, (domain) => domain.ownerId)
+	@OneToMany(() => Domain, (domain) => domain.owner)
 	readonly domains = new Collection<Domain>(this);
 
-	@OneToMany(() => Mailbox, (mailbox) => mailbox.ownerId)
+	@OneToMany(() => Mailbox, (mailbox) => mailbox.owner)
 	readonly mailboxes = new Collection<Mailbox>(this);
 
-	@OneToMany(() => List, (list) => list.ownerId)
+	@OneToMany(() => List, (list) => list.owner)
 	readonly lists = new Collection<List>(this);
 
 	get active() {
@@ -102,6 +103,6 @@ class Metadata {
 	@Property()
 	readonly lastLogin: Date = new Date();
 
-	@Property()
+	@Property({ type: BlobType, nullable: true })
 	readonly profilePicture?: Buffer;
 }

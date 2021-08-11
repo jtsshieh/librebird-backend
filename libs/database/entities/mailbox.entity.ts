@@ -32,6 +32,6 @@ export class Mailbox {
 	@ManyToOne()
 	readonly domain: Domain;
 
-	@OneToMany(() => Route, (route) => route.address)
+	@OneToMany(() => Route, (route) => route.mailbox)
 	readonly routes = new Collection<Route>(this);
 }

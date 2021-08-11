@@ -30,12 +30,12 @@ export class Domain {
 	@ManyToOne()
 	readonly owner: Account;
 
-	@OneToMany(() => Mailbox, (mailbox) => mailbox.domainName)
+	@OneToMany(() => Mailbox, (mailbox) => mailbox.domain)
 	readonly mailboxes = new Collection<Mailbox>(this);
 
-	@OneToMany(() => Route, (route) => route.address)
+	@OneToMany(() => Route, (route) => route.domain)
 	readonly routes = new Collection<Route>(this);
 
-	@OneToMany(() => List, (list) => list)
+	@OneToMany(() => List, (list) => list.domain)
 	readonly lists = new Collection<List>(this);
 }
