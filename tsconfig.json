@@ -18,6 +18,7 @@
 		"importHelpers": true,
 		"paths": {
 			"@librebird/config": ["libs/config/src"],
+			"@librebird/database": ["libs/database/src"],
         	"@librebird/feature/accounts": ["libs/feature/accounts/src"],
 			"@librebird/feature/domains": ["libs/feature/domains/src"],
 			"@librebird/feature/infractions": ["libs/feature/infractions/src"],
