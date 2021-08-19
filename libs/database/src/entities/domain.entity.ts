@@ -1,6 +1,7 @@
 import {
 	Collection,
 	Entity,
+	Enum,
 	ManyToOne,
 	OneToMany,
 	PrimaryKey,
@@ -19,8 +20,8 @@ export class Domain {
 	@Property()
 	readonly active: boolean = false;
 
-	@Property({ nullable: true })
-	readonly verified?: boolean;
+	@Enum()
+	readonly state: DomainState;
 
 	@ManyToOne()
 	readonly owner: Account;
@@ -33,4 +34,10 @@ export class Domain {
 
 	@OneToMany(() => List, (list) => list.domain)
 	readonly lists = new Collection<List>(this);
+}
+
+enum DomainState {
+	Unverified,
+	Locked,
+	Active,
 }
