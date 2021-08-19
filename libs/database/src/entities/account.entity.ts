@@ -21,63 +21,63 @@ import { Mailbox } from './mailbox.entity';
 @Embeddable()
 export class Metadata {
 	@Property()
-	readonly ipAddresses: string[];
+	ipAddresses: string[];
 
 	@Property()
-	readonly pin: string;
+	pin: string;
 
 	@Property()
-	readonly revokedTokens: string[];
+	revokedTokens: string[];
 
 	@Property()
-	readonly lastLogin: Date = new Date();
+	lastLogin: Date = new Date();
 
 	@Property({ type: BlobType, nullable: true })
-	readonly profilePicture?: Buffer;
+	profilePicture?: Buffer;
 }
 
 @Entity()
 export class Account {
 	@PrimaryKey()
-	readonly id: string = cuid();
+	id: string = cuid();
 
 	@Enum()
-	readonly state: State;
+	state: State;
 
 	@Property()
-	readonly name: string;
-
-	@Unique()
-	@Property()
-	readonly username: string;
+	name: string;
 
 	@Unique()
 	@Property()
-	readonly emailAddress: string;
+	username: string;
+
+	@Unique()
+	@Property()
+	emailAddress: string;
 
 	@Property()
-	readonly password: string;
+	password: string;
 
 	@Enum({ items: () => Permission, array: true })
-	readonly permissions: Permission[] = [];
+	permissions: Permission[] = [];
 
 	@Embedded({ entity: () => Metadata, object: true })
-	readonly metadata: Metadata;
+	metadata: Metadata;
 
 	@OneToMany(() => Infraction, (infraction) => infraction.target)
-	readonly infractions = new Collection<Infraction>(this);
+	infractions = new Collection<Infraction>(this);
 
 	@OneToMany(() => Infraction, (infraction) => infraction.mod)
-	readonly moderation = new Collection<Infraction>(this);
+	moderation = new Collection<Infraction>(this);
 
 	@OneToMany(() => Domain, (domain) => domain.owner)
-	readonly domains = new Collection<Domain>(this);
+	domains = new Collection<Domain>(this);
 
 	@OneToMany(() => Mailbox, (mailbox) => mailbox.owner)
-	readonly mailboxes = new Collection<Mailbox>(this);
+	mailboxes = new Collection<Mailbox>(this);
 
 	@OneToMany(() => List, (list) => list.owner)
-	readonly lists = new Collection<List>(this);
+	lists = new Collection<List>(this);
 
 	get active() {
 		return this.state === State.Active;

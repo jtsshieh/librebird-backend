@@ -15,23 +15,23 @@ import { Mailbox } from './mailbox.entity';
 @Entity()
 export class Domain {
 	@PrimaryKey()
-	readonly name: string;
+	name: string;
 
 	@Index()
 	@Enum()
-	readonly state: DomainState;
+	state: DomainState;
 
 	@ManyToOne(() => Account)
-	readonly owner: Account;
+	owner: Account;
 
 	@OneToMany(() => Mailbox, (mailbox) => mailbox.domain)
-	readonly mailboxes = new Collection<Mailbox>(this);
+	mailboxes = new Collection<Mailbox>(this);
 
 	@OneToMany(() => Route, (route) => route.domain)
-	readonly routes = new Collection<Route>(this);
+	routes = new Collection<Route>(this);
 
 	@OneToMany(() => List, (list) => list.domain)
-	readonly lists = new Collection<List>(this);
+	lists = new Collection<List>(this);
 }
 
 enum DomainState {

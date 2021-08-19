@@ -10,14 +10,14 @@ import { Account } from './account.entity';
 @Entity()
 export class List {
 	@PrimaryKey()
-	readonly address: string;
+	address: string;
 
 	@Property()
-	readonly members: string[] = [];
+	members: string[] = [];
 
 	@ManyToOne(() => Domain)
-	readonly domain: Domain;
+	domain: Domain;
 
 	@ManyToOne(() => Account)
-	readonly owner: Account;
+	owner: Account;
 }

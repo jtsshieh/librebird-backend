@@ -10,17 +10,17 @@ import { Mailbox } from './mailbox.entity';
 @Entity()
 export class Route {
 	@PrimaryKey()
-	readonly address: string;
+	address: string;
 
 	@Property()
-	readonly destination: string;
+	destination: string;
 
 	@Property()
-	readonly active: boolean = true;
+	active = true;
 
 	@ManyToOne(() => Domain)
-	readonly domain: Domain;
+	domain: Domain;
 
 	@ManyToOne(() => Mailbox)
-	readonly mailbox: Mailbox;
+	mailbox: Mailbox;
 }

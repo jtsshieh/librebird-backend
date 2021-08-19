@@ -13,17 +13,17 @@ import { Domain } from './domain.entity';
 @Entity()
 export class Mailbox {
 	@PrimaryKey()
-	readonly username: string;
+	username: string;
 
 	@Property()
-	readonly active: boolean = false;
+	active = false;
 
 	@ManyToOne(() => Account)
-	readonly owner: Account;
+	owner: Account;
 
 	@ManyToOne(() => Domain)
-	readonly domain: Domain;
+	domain: Domain;
 
 	@OneToMany(() => Route, (route) => route.mailbox)
-	readonly routes = new Collection<Route>(this);
+	routes = new Collection<Route>(this);
 }

@@ -11,28 +11,28 @@ import { Account } from './account.entity';
 @Entity()
 export class Infraction {
 	@PrimaryKey()
-	readonly id: string = uuid();
+	id: string = uuid();
 
 	@Property()
-	readonly active: boolean = true;
+	active = true;
 
 	@Property()
-	readonly issuedAt: Date = new Date();
+	issuedAt: Date = new Date();
 
 	@Property()
-	readonly reason?: string;
+	reason?: string;
 
 	@Enum()
-	readonly action: Action;
+	action: Action;
 
 	@Property()
-	readonly expiresAt?: Date;
+	expiresAt?: Date;
 
 	@ManyToOne(() => Account)
-	readonly target: Account;
+	target: Account;
 
 	@ManyToOne(() => Account)
-	readonly mod: Account;
+	mod: Account;
 }
 
 export enum Action {
