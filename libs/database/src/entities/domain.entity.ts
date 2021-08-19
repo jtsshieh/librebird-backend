@@ -2,10 +2,10 @@ import {
 	Collection,
 	Entity,
 	Enum,
+	Index,
 	ManyToOne,
 	OneToMany,
 	PrimaryKey,
-	Property,
 } from '@mikro-orm/core';
 import { Account } from './account.entity';
 import { Route } from './route.entity';
@@ -17,9 +17,7 @@ export class Domain {
 	@PrimaryKey()
 	readonly name: string;
 
-	@Property()
-	readonly active: boolean = false;
-
+	@Index()
 	@Enum()
 	readonly state: DomainState;
 
