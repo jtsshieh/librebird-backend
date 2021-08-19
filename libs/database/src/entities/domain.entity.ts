@@ -1,7 +1,6 @@
 import {
 	Collection,
 	Entity,
-	Index,
 	ManyToOne,
 	OneToMany,
 	PrimaryKey,
@@ -17,12 +16,8 @@ export class Domain {
 	@PrimaryKey()
 	readonly name: string;
 
-	@Index()
 	@Property()
-	readonly ownerId: string;
-
-	@Property()
-	readonly active = false;
+	readonly active: boolean = false;
 
 	@Property({ nullable: true })
 	readonly verified?: boolean;

@@ -41,7 +41,7 @@ export class Account {
 	readonly password: string;
 
 	@Enum({ items: () => Permission, array: true })
-	readonly permissions: Permission[];
+	readonly permissions: Permission[] = [];
 
 	@Embedded({ entity: () => Metadata, object: true })
 	readonly metadata: Metadata;

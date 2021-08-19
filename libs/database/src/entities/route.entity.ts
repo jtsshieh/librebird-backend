@@ -16,7 +16,7 @@ export class Route {
 	readonly destination: string;
 
 	@Property()
-	readonly active: boolean;
+	readonly active: boolean = true;
 
 	@ManyToOne()
 	readonly domain: Domain;

@@ -1,7 +1,6 @@
 import {
 	Collection,
 	Entity,
-	Index,
 	ManyToOne,
 	OneToMany,
 	PrimaryKey,
@@ -17,14 +16,7 @@ export class Mailbox {
 	readonly username: string;
 
 	@Property()
-	readonly domainName: string;
-
-	@Index()
-	@Property()
-	readonly ownerId: string;
-
-	@Property()
-	readonly active = false;
+	readonly active: boolean = false;
 
 	@ManyToOne()
 	readonly owner: Account;

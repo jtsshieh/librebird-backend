@@ -1,6 +1,5 @@
 import {
 	Entity,
-	Index,
 	ManyToOne,
 	PrimaryKey,
 	Property,
@@ -12,13 +11,6 @@ import { Account } from './account.entity';
 export class List {
 	@PrimaryKey()
 	readonly address: string;
-
-	@Index()
-	@Property()
-	readonly ownerId: string;
-
-	@Property()
-	readonly domainName: string;
 
 	@Property()
 	readonly members: string[] = [];

@@ -1,7 +1,6 @@
 import {
 	Entity,
 	Enum,
-	Index,
 	ManyToOne,
 	PrimaryKey,
 	Property,
@@ -14,16 +13,8 @@ export class Infraction {
 	@PrimaryKey()
 	readonly id = uuid();
 
-	@Index()
 	@Property()
-	readonly targetId: string;
-
-	@Index()
-	@Property()
-	readonly modId: string;
-
-	@Property()
-	readonly active = true;
+	readonly active: boolean = true;
 
 	@Property()
 	readonly issuedAt = new Date();
