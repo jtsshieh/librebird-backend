@@ -23,7 +23,7 @@ export class Domain {
 	@Enum()
 	readonly state: DomainState;
 
-	@ManyToOne()
+	@ManyToOne(() => Account)
 	readonly owner: Account;
 
 	@OneToMany(() => Mailbox, (mailbox) => mailbox.domain)

@@ -15,9 +15,9 @@ export class List {
 	@Property()
 	readonly members: string[] = [];
 
-	@ManyToOne()
+	@ManyToOne(() => Domain)
 	readonly domain: Domain;
 
-	@ManyToOne()
+	@ManyToOne(() => Account)
 	readonly owner: Account;
 }

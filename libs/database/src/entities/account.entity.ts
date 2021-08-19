@@ -18,10 +18,28 @@ import { Domain } from './domain.entity';
 import { List } from './list.entity';
 import { Mailbox } from './mailbox.entity';
 
+@Embeddable()
+export class Metadata {
+	@Property()
+	readonly ipAddresses: string[];
+
+	@Property()
+	readonly pin: string;
+
+	@Property()
+	readonly revokedTokens: string[];
+
+	@Property()
+	readonly lastLogin: Date = new Date();
+
+	@Property({ type: BlobType, nullable: true })
+	readonly profilePicture?: Buffer;
+}
+
 @Entity()
 export class Account {
 	@PrimaryKey()
-	readonly id = cuid();
+	readonly id: string = cuid();
 
 	@Enum()
 	readonly state: State;
@@ -87,22 +105,4 @@ export enum Permission {
 	Accounts,
 	Domains,
 	Mailboxes,
-}
-
-@Embeddable()
-class Metadata {
-	@Property()
-	readonly ipAddresses: string[];
-
-	@Property()
-	readonly pin: string;
-
-	@Property()
-	readonly revokedTokens: string[];
-
-	@Property()
-	readonly lastLogin: Date = new Date();
-
-	@Property({ type: BlobType, nullable: true })
-	readonly profilePicture?: Buffer;
 }

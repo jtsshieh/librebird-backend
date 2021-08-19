@@ -18,10 +18,10 @@ export class Mailbox {
 	@Property()
 	readonly active: boolean = false;
 
-	@ManyToOne()
+	@ManyToOne(() => Account)
 	readonly owner: Account;
 
-	@ManyToOne()
+	@ManyToOne(() => Domain)
 	readonly domain: Domain;
 
 	@OneToMany(() => Route, (route) => route.mailbox)

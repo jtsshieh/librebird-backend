@@ -11,13 +11,13 @@ import { Account } from './account.entity';
 @Entity()
 export class Infraction {
 	@PrimaryKey()
-	readonly id = uuid();
+	readonly id: string = uuid();
 
 	@Property()
 	readonly active: boolean = true;
 
 	@Property()
-	readonly issuedAt = new Date();
+	readonly issuedAt: Date = new Date();
 
 	@Property()
 	readonly reason?: string;
@@ -28,10 +28,10 @@ export class Infraction {
 	@Property()
 	readonly expiresAt?: Date;
 
-	@ManyToOne()
+	@ManyToOne(() => Account)
 	readonly target: Account;
 
-	@ManyToOne()
+	@ManyToOne(() => Account)
 	readonly mod: Account;
 }
 

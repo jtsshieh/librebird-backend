@@ -18,9 +18,9 @@ export class Route {
 	@Property()
 	readonly active: boolean = true;
 
-	@ManyToOne()
+	@ManyToOne(() => Domain)
 	readonly domain: Domain;
 
-	@ManyToOne()
+	@ManyToOne(() => Mailbox)
 	readonly mailbox: Mailbox;
 }
