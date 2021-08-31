@@ -17,15 +17,14 @@
  */
 
 import { EntityRepository } from '@mikro-orm/postgresql';
-import { Account } from '../entities/account.entity';
-import { SYSTEM_ACCOUNT } from '../database.constants';
+import { Account, SYSTEM_ACCOUNT_ID } from '../entities/account.entity';
 
 export class AccountRepository extends EntityRepository<Account> {
 	findByEmail(email: string) {
 		return this.findOne({ email });
 	}
 
-	findSystemAccount() {
-		return this.findOne(SYSTEM_ACCOUNT);
+	resolveSystemAccount() {
+		return this.findOne(SYSTEM_ACCOUNT_ID);
 	}
 }

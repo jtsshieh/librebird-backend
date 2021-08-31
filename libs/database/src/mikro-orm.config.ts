@@ -27,7 +27,7 @@ import { Route } from './entities/route.entity';
 import { Setting } from './entities/setting.entity';
 
 export default {
-	entities: [Account, AuditRecord, Domain, Infraction, List, Mailbox, Notification, Route, Setting ],
+	entities: [Account, AuditRecord, Domain, Infraction, List, Mailbox, Notification, Route, Setting],
 	dbName: 'librebird',
 	type: 'postgresql',
 	clientUrl: process.env.DATABASE_URL,

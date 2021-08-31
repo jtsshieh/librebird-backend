@@ -31,7 +31,6 @@ import { Domain } from './domain.entity';
 import { List } from './list.entity';
 import { Mailbox } from './mailbox.entity';
 import { AccountRepository } from '../repositories/account.repository';
-import { SYSTEM_ACCOUNT } from '../database.constants';
 import { Notification } from './notification.entity';
 
 @Entity({ customRepository: () => AccountRepository })
@@ -115,7 +114,7 @@ export class Account {
 	}
 
 	get system() {
-		return this.id === SYSTEM_ACCOUNT;
+		return this.id === SYSTEM_ACCOUNT_ID;
 	}
 
 	hasPermissions(permissions: AccountPermission[]) {
@@ -137,3 +136,5 @@ export enum AccountPermission {
 	Domains,
 	Mailboxes,
 }
+
+export const SYSTEM_ACCOUNT_ID = 'SYSTEM';
