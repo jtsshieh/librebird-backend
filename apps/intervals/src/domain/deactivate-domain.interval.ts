@@ -29,7 +29,7 @@ export class DeactivateDomainInterval extends Interval {
 	}
 
 	async execute() {
-		const domains = await this.domains.getAll();
+		const domains = await this.domains.findAll();
 		const toDeactivate = [];
 
 		for (const domain of domains) {

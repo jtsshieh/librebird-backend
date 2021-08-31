@@ -19,147 +19,89 @@
 import {
 	BadRequestException,
 	ForbiddenException,
-	forwardRef,
-	HttpException,
-	HttpStatus,
 	Inject,
 	Injectable,
 } from '@nestjs/common';
-import { Account, Action, Permission, Prisma } from '@prisma/client';
 import msm from 'ms.macro';
-import { UpdateInfractionDto } from './dto/update-infraction.dto';
 import { ListInfractionDto } from './dto/list-infraction.dto';
-import { AccountsService } from '@librebird/feature/accounts';
-import { PrismaService } from '@librebird/prisma';
 import { ClientProxy } from '@nestjs/microservices';
-import { BotToken, Infraction } from '@librebird/services/bot';
 import { GatewayToken } from '@librebird/services/gateway';
+import { InjectRepository } from '@mikro-orm/nestjs';
+import {
+	Account, AccountPermission,
+	AccountRepository,
+	Infraction, InfractionAction,
+	InfractionRepository,
+} from '@librebird/database';
+import { DURATION_FORBIDDEN, DURATION_REQUIRED } from './infractions.constants';
 
 @Injectable()
 export class InfractionsService {
 	constructor(
-		private readonly db: PrismaService,
-		@Inject(forwardRef(() => AccountsService)) private readonly accounts: AccountsService,
-		@Inject(BotToken) private bot: ClientProxy,
-		@Inject(GatewayToken) private gateway: ClientProxy,
+		@InjectRepository(Infraction) private readonly infractionRepository: InfractionRepository,
+		@InjectRepository(Account) private readonly accountRepository: AccountRepository,
+		@Inject(GatewayToken) private readonly gateway: ClientProxy,
 	) { }
 
 	async create(
 		target: Account | string,
 		mod: Account | string,
-		action: Action,
-		reason?: string,
+		action: InfractionAction,
+		reason: string,
 		duration?: number,
 	) {
-		target = await this.accounts.resolve(target) as Account;
-		if (!target) throw new Error('Unable to resolve supplied target.');
-		mod = await this.accounts.resolve(mod) as Account;
-		if (!mod) throw new Error('Unable to resolve supplied moderator.');
+		if (!(target instanceof Account)) {
+			target = await this.accountRepository.findOneOrFail(
+				target,
+				{ failHandler: () => new BadRequestException('Unable to resolve supplied target.') },
+			);
+		}
+
+		if (!(mod instanceof Account)) {
+			mod = await this.accountRepository.findOneOrFail(
+				mod,
+				{ failHandler: () => new BadRequestException('Failed to resolve supplied moderator') },
+			);
+		}
+
 
 		this.validate(target, mod, action, reason, duration);
 
-		const data: Prisma.InfractionCreateInput = {
-			target: { connect: { id: target.id } },
-			mod: { connect: { id: mod.id } },
-			action,
-			reason,
-		};
-
-		if (duration) data.expiresAt = new Date(Date.now() + duration);
-
-		const infraction = await this.db.infraction.create({ data });
-
-		const infractionCreatePayload = {
-			id: infraction.id,
+		const infraction = new Infraction(
 			target,
-			action,
 			mod,
-			infraction,
+			action,
 			reason,
-			issuedAt: infraction.issuedAt,
-			expiresAt: infraction.expiresAt ?? undefined,
-		};
-
-		this.bot.emit<void, Infraction.Create>(
-			{ route: 'infraction', event: 'issuing' },
-			infractionCreatePayload,
+			duration ? new Date(Date.now() + duration) : undefined,
 		);
-		this.gateway.emit<void, Infraction.Create>({ route: 'infraction', event: 'issuing' }, infractionCreatePayload);
+
+		await this.infractionRepository.persistAndFlush(infraction);
 
 		return infraction;
 	}
 
 	list(body: ListInfractionDto) {
 		const { target, mod, action, issuedBefore, issuedAfter, expiresBefore, expiresAfter } = body;
-		return this.db.infraction.findMany({
-			where: {
-				targetId: target,
-				modId: mod,
-				action,
-				issuedAt: { lt: issuedBefore, gt: issuedAfter },
-				expiresAt: { lt: expiresBefore, gt: expiresAfter },
-			},
+
+		// TO-DO test these query conditions
+		return this.infractionRepository.find({
+			target,
+			i,
+			action,
+			issuedAt: { $lt: issuedBefore, $gt: issuedAfter },
+			expiresAt: { $lt: expiresBefore, $gt: expiresAfter },
 		});
 	}
 
-	get(id: string) {
-		return this.db.infraction.findUnique({ where: { id } });
-	}
+	validate(target: Account, mod: Account, action: InfractionAction, reason?: string, duration?: number) {
+		/* eslint-disable nonblock-statement-body-position */
+		if (target.hasPermissions([AccountPermission.Administrator]) && mod.system)
+			throw new ForbiddenException('You may not warn administrator accounts.');
 
-	update(id: string, body: UpdateInfractionDto) {
-		return this.db.infraction.update({ where: { id }, data: body });
-	}
+		if (DURATION_FORBIDDEN.includes(action) && !duration)
+			throw new BadRequestException('You cannot supply a duration to these types of infractions.');
 
-	async delete(id: string) {
-		await this.db.infraction.delete({ where: { id } });
-	}
-
-	validate(target: Account, mod: Account, action: Action, reason?: string, duration?: number) {
-		if (target.permissions.includes(Permission.ADMINISTRATOR) && mod.username !== 'SYSTEM') throw new ForbiddenException('You may not warn administrator accounts.');
-		const validateCondition = (condition: boolean, [errorMessage, statusCode]: [string, HttpStatus]) => {
-			if (condition) throw new HttpException(errorMessage, statusCode);
-		};
-
-		const disallowDuration = () => validateCondition(duration !== undefined, ['You cannot supply a duration to these types of infractions.', HttpStatus.BAD_REQUEST]);
-
-		switch (action) {
-			case Action.GENERIC:
-				break;
-
-			case Action.LOCK:
-				validateCondition(duration !== undefined && duration < msm('12h'), ['You may not lock accounts for under the duration of 12 hours.', HttpStatus.FORBIDDEN]);
-				break;
-
-			case Action.UNLOCK:
-				disallowDuration();
-				break;
-
-			case Action.FREEZE:
-				break;
-
-			case Action.CREATE:
-				disallowDuration();
-				break;
-
-			case Action.DELETE:
-				disallowDuration();
-				break;
-
-			case Action.WARN:
-				validateCondition(!reason, ['You must include a reason when warning accounts.', HttpStatus.FORBIDDEN]);
-				disallowDuration();
-				break;
-
-			case Action.SUSPEND:
-				validateCondition(!reason, ['You must include a reason when suspending accounts.', HttpStatus.FORBIDDEN]);
-				validateCondition(duration !== undefined && duration < msm('7d'), ['You may not suspend accounts for under the duration of 1 week.', HttpStatus.FORBIDDEN]);
-				break;
-
-			case Action.UNSUSPEND:
-				disallowDuration();
-				break;
-
-			default: throw new BadRequestException('Please supply a valid infraction type.');
-		}
+		if (DURATION_REQUIRED.includes(action) && duration)
+			throw new BadRequestException('You must supply a duration for these types of infractions.');
 	}
 }

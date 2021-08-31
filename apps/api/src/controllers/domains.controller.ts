@@ -53,7 +53,7 @@ export class DomainsController {
 			options.owner = user.id;
 		}
 
-		return this.domains.getAll(options);
+		return this.domains.findAll(options);
 	}
 
 	@Get(':domain')

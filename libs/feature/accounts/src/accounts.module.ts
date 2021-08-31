@@ -16,16 +16,17 @@
  * with Librebird.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { forwardRef, Module } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { AccountsService } from './accounts.service';
 import { InfractionsModule } from '@librebird/feature/infractions';
-import { PrismaModule } from '@librebird/prisma';
 import { DkimQueueTransport } from '@librebird/queues';
+import { MikroOrmModule } from '@mikro-orm/nestjs';
+import { Account } from '@librebird/database';
 
 @Module({
 	imports: [
-		PrismaModule,
-		forwardRef(() => InfractionsModule),
+		MikroOrmModule.forFeature([Account]),
+		InfractionsModule,
 		DkimQueueTransport,
 	],
 	providers: [AccountsService],

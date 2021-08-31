@@ -20,15 +20,16 @@ import { Module } from '@nestjs/common';
 import { JwtModule, JwtModuleOptions } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { TokensService } from './tokens.service';
-import { PrismaModule } from '@librebird/prisma';
 import { ConfigSchema, Jwt } from '@librebird/config';
 import ms from 'ms.macro';
 import { readFile } from 'fs/promises';
 import { join } from 'path';
+import { MikroOrmModule } from '@mikro-orm/nestjs';
+import { Account } from '@librebird/database';
 
 @Module({
 	imports: [
-		PrismaModule,
+		MikroOrmModule.forFeature([Account]),
 		JwtModule.registerAsync({
 			useFactory: async (config: ConfigService<ConfigSchema>) => {
 				const {

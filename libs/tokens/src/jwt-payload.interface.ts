@@ -16,6 +16,8 @@
  * with Librebird.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { Account } from '@librebird/database';
+
 export interface JwtPayload {
 	sub: string;
 }

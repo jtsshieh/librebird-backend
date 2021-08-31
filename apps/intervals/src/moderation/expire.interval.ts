@@ -39,7 +39,7 @@ export class ExpireInterval extends Interval {
 		});
 
 		for (const infraction of infractions) {
-			const opposite = infraction.action === Action.SUSPEND ? Action.UNSUSPEND : Action.UNLOCK;
+			const opposite = InfractionAction === Action.SUSPEND ? Action.UNSUSPEND : Action.UNLOCK;
 
 			await this.infractions.create(
 				infraction.target,

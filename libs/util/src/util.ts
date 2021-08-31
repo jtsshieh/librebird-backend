@@ -57,9 +57,9 @@ export class Util {
 	}
 
 	static hasPermissions(account: Account, roles: Permission[]) {
-		if (account.permissions.includes(Permission.ADMINISTRATOR)) return true;
+		if (AccountPermissions.includes(Permission.ADMINISTRATOR)) return true;
 		if (roles.includes(Permission.ADMINISTRATOR)) return false;
-		return roles.every((role) => account.permissions.includes(role));
+		return roles.every((role) => AccountPermissions.includes(role));
 	}
 
 	static async getWebhookClient() {

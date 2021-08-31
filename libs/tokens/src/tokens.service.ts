@@ -18,13 +18,18 @@
 
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { Account } from '@prisma/client';
+import { Account } from '@librebird/database';
 import { JwtPayload } from './jwt-payload.interface';
-import { PrismaService } from '@librebird/prisma';
+import { InjectRepository } from '@mikro-orm/nestjs';
+import { EntityRepository } from '@mikro-orm/postgresql';
 
 @Injectable()
 export class TokensService {
-	constructor( private readonly jwt: JwtService, private db: PrismaService) { }
+	constructor(
+		@InjectRepository(Account)
+		private accountRepository: EntityRepository<Account>,
+		private readonly jwt: JwtService,
+	) { }
 
 	async issue(account: Account) {
 		const payload: JwtPayload = { sub: account.id };
@@ -36,6 +41,6 @@ export class TokensService {
 	}
 
 	validate(payload: JwtPayload) {
-		return this.db.account.findUnique({ where: { id: payload.sub }, include: { security: true } });
+		return this.accountRepository.findOne({ id: payload.sub });
 	}
 }

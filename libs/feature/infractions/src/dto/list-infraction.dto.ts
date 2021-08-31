@@ -17,7 +17,7 @@
  */
 
 import { IsIn, IsISO8601, IsOptional, IsString } from 'class-validator';
-import { Action } from '@prisma/client';
+import { InfractionAction } from '@librebird/database';
 
 export class ListInfractionDto {
 	@IsString()
@@ -28,9 +28,9 @@ export class ListInfractionDto {
 	@IsOptional()
 	mod?: string;
 
-	@IsIn(Object.keys(Action))
+	@IsIn(Object.keys(InfractionAction))
 	@IsOptional()
-	action?: Action;
+	action?: InfractionAction;
 
 	@IsISO8601()
 	@IsOptional()

@@ -16,63 +16,34 @@
  * with Librebird.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { BadRequestException, Inject, Injectable } from '@nestjs/common';
-import { PrismaService } from '@librebird/prisma';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import ms from 'ms.macro';
-import { ClientProxy } from '@nestjs/microservices';
-import { Account, Prisma } from '@prisma/client';
 import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
 import { DNS_VERIFICATION_PREFIX } from './domains.constants';
 import { GetAllDomainsDto } from './dto/get-all-domains.dto';
-import { BotToken, Domain } from '@librebird/services/bot';
 import { DKIMJob, DkimQueue } from '@librebird/queues';
+import { InjectRepository } from '@mikro-orm/nestjs';
+import { Account, Domain } from '@librebird/database';
 
 @Injectable()
 export class DomainsService {
 	constructor(
-		private readonly db: PrismaService,
+		@InjectRepository(Domain) private readonly domainRepository: Domain.Repository,
 		@InjectQueue(DkimQueue) private readonly dkimQueue: Queue<DKIMJob>,
-		@Inject(BotToken) private readonly bot: ClientProxy,
 	) { }
 
-	getAll(options?: GetAllDomainsDto) {
-		return this.db.domain.findMany({ where: { ownerId: options?.owner } });
-	}
-
-	getByName(name: string) {
-		return this.db.domain.findUnique({ where: { name } });
-	}
-
-	getUnverifiedDomains() {
-		return this.db.unverifiedDomain.findMany();
+	findAll(options?: GetAllDomainsDto) {
+		return this.domainRepository.find( { owner: options?.owner } );
 	}
 
 	async addToApprovalQueue(domainName: string, owner: Account) {
-		const existingDomain = await this.db.domain.findUnique({ where: { name: domainName } });
+		const existingDomain = await this.domainRepository.findByName(domainName, [DomainState.Active, DomainState.Locked, DomainState.Unverified]);
 		if (existingDomain) throw new BadRequestException('The specified domain already exists');
 
-		let domain;
-		try {
-			domain = await this.db.unverifiedDomain.create({
-				data: {
-					name: domainName,
-					ownerId: owner.id,
-				},
-			});
-		} catch (error) {
-			if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') throw new BadRequestException('The specified domain already exists');
-			else throw error;
-		}
+		const domain = new Domain(domainName, owner);
 
-		this.bot.emit<void, Domain.Queueing>(
-			{ route: 'domain', event: 'queueing' },
-			{
-				name: domain.name,
-				account: owner,
-				queuedAt: domain.queuedAt,
-			},
-		);
+		await this.domainRepository.persistAndFlush(domain);
 
 		return { verificationString: DNS_VERIFICATION_PREFIX + domain.key };
 	}
