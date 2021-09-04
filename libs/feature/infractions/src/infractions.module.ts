@@ -18,7 +18,6 @@
 
 import { Module } from '@nestjs/common';
 import { InfractionsService } from './infractions.service';
-import { BotTransport } from '@librebird/services/bot';
 import { GatewayTransport } from '@librebird/services/gateway';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { Account, Infraction } from '@librebird/database';

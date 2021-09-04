@@ -18,7 +18,6 @@
 
 import { Module } from '@nestjs/common';
 import { AuthModule } from './auth/auth.module';
-import { BotTransport } from '@librebird/services/bot';
 import { InfractionsModule } from '@librebird/feature/infractions';
 import { AccountsModule } from '@librebird/feature/accounts';
 import { DomainsModule } from '@librebird/feature/domains';
@@ -29,7 +28,6 @@ import importAll from 'import-all.macro';
 	imports: [
 		AccountsModule,
 		AuthModule,
-		BotTransport,
 		InfractionsModule,
 		DomainsModule,
 	],

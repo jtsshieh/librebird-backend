@@ -19,7 +19,6 @@
 import { Module } from '@nestjs/common';
 import { DomainsService } from './domains.service';
 import { DkimQueueTransport } from '@librebird/queues';
-import { BotTransport } from '@librebird/services/bot';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { Domain } from '@librebird/database';
 

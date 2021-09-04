@@ -24,7 +24,6 @@ import { QuotaQueueTransport } from '@librebird/queues';
 import { QuotaInterval } from './moderation/quota.interval';
 import { ApprovalQueue } from './domain/approval-queue.interval';
 import { DeactivateDomainInterval } from './domain/deactivate-domain.interval';
-import { BotTransport } from '@librebird/services/bot';
 import { AssemblyModule } from '@librebird/config';
 import { AccountsModule } from '@librebird/feature/accounts';
 import { InfractionsModule } from '@librebird/feature/infractions';
@@ -36,7 +35,6 @@ import { DomainsModule } from '@librebird/feature/domains';
 		PrismaModule,
 		AccountsModule,
 		InfractionsModule,
-		BotTransport,
 		QuotaQueueTransport,
 		DomainsModule,
 	],

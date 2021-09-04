@@ -59,17 +59,6 @@ export class DomainsService {
 			include: { owner: true },
 		});
 
-		// To-Do generate DKIM stuff
-		this.bot.emit<void, Domain.Binding>(
-			{ route: 'domain', event: 'binding' },
-			{
-				name: domain.name,
-				account: domain.owner,
-				boundAt: domain.createdAt,
-				dkimKey: '',
-			},
-		);
-
 		await this.dkimQueue.add('create', { domain: domain.name });
 	}
 

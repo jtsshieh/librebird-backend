@@ -23,7 +23,6 @@ import { APP_GUARD } from '@nestjs/core';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { DiscordStrategy } from './strategies/discord.strategy';
-import { BotTransport } from '@librebird/services/bot';
 import { PrismaModule } from '@librebird/prisma';
 import { AuthService } from './auth.service';
 import { TokensModule } from '@librebird/tokens';
@@ -44,7 +43,6 @@ import { AccountsModule } from '../../../../libs/feature/accounts/src';
 		AccountsModule,
 		PassportModule.register({ prompt: 'none' }),
 		PrismaModule,
-		BotTransport,
 		TokensModule,
 	],
 	exports: [AuthService],

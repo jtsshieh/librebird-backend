@@ -72,10 +72,11 @@ export class InfractionsService {
 			mod,
 			action,
 			reason,
-			duration ? new Date(Date.now() + duration) : undefined,
-		);
+			issuedAt: infraction.issuedAt,
+			expiresAt: infraction.expiresAt ?? undefined,
+		};
 
-		await this.infractionRepository.persistAndFlush(infraction);
+		this.gateway.emit<void, Infraction.Create>({ route: 'infraction', event: 'issuing' }, infractionCreatePayload);
 
 		return infraction;
 	}

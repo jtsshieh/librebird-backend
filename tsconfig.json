@@ -23,7 +23,6 @@
 			"@librebird/feature/domains": ["libs/feature/domains/src"],
 			"@librebird/feature/infractions": ["libs/feature/infractions/src"],
 			"@librebird/queues": ["libs/queues/src"],
-			"@librebird/services/bot": ["libs/services/bot/src"],
 			"@librebird/services/gateway": ["libs/services/gateway/src"],
 			"@librebird/tokens": ["libs/tokens/src"],
 			"@librebird/util": ["libs/util/src"]
