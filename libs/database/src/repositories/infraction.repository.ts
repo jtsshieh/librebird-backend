@@ -17,16 +17,16 @@
  */
 
 import { EntityRepository } from '@mikro-orm/postgresql';
-import { Infraction, InfractionAction } from '../entities/infraction.entity';
+import { Infraction, InfractionPenalty } from '../entities/infraction.entity';
 
 export class InfractionRepository extends EntityRepository<Infraction> {
-	findByAction(action: InfractionAction) {
-		return this.find({ action });
+	findByPenalty(penalty: InfractionPenalty) {
+		return this.find({ penalty });
 	}
 
 	findDiscardable() {
 		return this.find({
-			action: [InfractionAction.Lock, InfractionAction.Freeze, InfractionAction.Suspend],
+			penalty: [InfractionPenalty.Lock, InfractionPenalty.Freeze, InfractionPenalty.Suspend],
 			expiresAt: { $lt: new Date() },
 		});
 	}

@@ -30,7 +30,7 @@ import { InjectRepository } from '@mikro-orm/nestjs';
 import {
 	Account, AccountPermission,
 	AccountRepository,
-	Infraction, InfractionAction,
+	Infraction, InfractionPenalty,
 	InfractionRepository,
 } from '@librebird/database';
 import { DURATION_FORBIDDEN, DURATION_REQUIRED } from './infractions.constants';
@@ -46,7 +46,7 @@ export class InfractionsService {
 	async create(
 		target: Account | string,
 		mod: Account | string,
-		action: InfractionAction,
+		action: InfractionPenalty,
 		reason: string,
 		duration?: number,
 	) {
@@ -94,7 +94,7 @@ export class InfractionsService {
 		});
 	}
 
-	validate(target: Account, mod: Account, action: InfractionAction, reason?: string, duration?: number) {
+	validate(target: Account, mod: Account, action: InfractionPenalty, reason?: string, duration?: number) {
 		/* eslint-disable nonblock-statement-body-position */
 		if (target.hasPermissions([AccountPermission.Administrator]) && mod.system)
 			throw new ForbiddenException('You may not warn administrator accounts.');

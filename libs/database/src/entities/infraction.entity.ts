@@ -25,19 +25,19 @@ import { Notification } from './notification.entity';
 export class Infraction extends Notification {
 	@Enum()
 	@Index()
-	action: InfractionAction;
+	penalty: InfractionPenalty;
 
 	@Property({ nullable: true })
 	expiresAt?: Date;
 
-	constructor(target: Account, issuer: Account, action: InfractionAction, message: string, expiresAt?: Date) {
+	constructor(target: Account, issuer: Account, action: InfractionPenalty, message: string, expiresAt?: Date) {
 		super(target, issuer, message);
-		this.action = action;
+		this.penalty = action;
 		this.expiresAt = expiresAt;
 	}
 }
 
-export enum InfractionAction {
+export enum InfractionPenalty {
 	Warn,
 
 	Lock,

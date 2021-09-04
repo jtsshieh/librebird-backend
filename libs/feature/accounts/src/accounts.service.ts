@@ -22,7 +22,7 @@ import { InfractionsService } from '@librebird/feature/infractions';
 import { InjectQueue } from '@nestjs/bull';
 import { DKIMJob, DkimQueue } from '@librebird/queues';
 import { InjectRepository } from '@mikro-orm/nestjs';
-import { Account, AccountRepository, AccountState, DomainState, InfractionAction } from '@librebird/database';
+import { Account, AccountRepository, AccountState, DomainState, InfractionPenalty } from '@librebird/database';
 
 @Injectable()
 export class AccountsService {
@@ -59,7 +59,7 @@ export class AccountsService {
 		}
 		await this.accountRepository.flush();
 
-		await this.infractions.create(account, 'SYSTEM', InfractionAction.Create);
+		await this.infractions.create(account, 'SYSTEM', InfractionPenalty.Create);
 		return account;
 	}
 
@@ -79,7 +79,7 @@ export class AccountsService {
 
 		await this.accountRepository.flush();
 
-		await this.infractions.create(account, 'SYSTEM', InfractionAction.Lock, reason, duration);
+		await this.infractions.create(account, 'SYSTEM', InfractionPenalty.Lock, reason, duration);
 	}
 
 	async unlock(id: string, reason: string) {
@@ -95,7 +95,7 @@ export class AccountsService {
 
 		await this.accountRepository.flush();
 
-		await this.infractions.create(account, 'SYSTEM', InfractionAction.Unlock, reason);
+		await this.infractions.create(account, 'SYSTEM', InfractionPenalty.Unlock, reason);
 	}
 
 	async freeze(id: string, reason: string, duration: number) {
@@ -115,7 +115,7 @@ export class AccountsService {
 
 		await this.accountRepository.flush();
 
-		await this.infractions.create(account, 'SYSTEM', InfractionAction.Freeze, reason, duration);
+		await this.infractions.create(account, 'SYSTEM', InfractionPenalty.Freeze, reason, duration);
 	}
 
 	async unfreeze(id: string, reason: string) {
@@ -132,7 +132,7 @@ export class AccountsService {
 
 		await this.accountRepository.flush();
 
-		await this.infractions.create(account, 'SYSTEM', InfractionAction.Unfreeze, reason);
+		await this.infractions.create(account, 'SYSTEM', InfractionPenalty.Unfreeze, reason);
 	}
 
 	async suspend(id: string, reason: string, duration: number) {
@@ -148,7 +148,7 @@ export class AccountsService {
 		account.domains.removeAll();
 		await this.accountRepository.flush();
 
-		await this.infractions.create(account, 'SYSTEM', InfractionAction.Suspend, reason, duration);
+		await this.infractions.create(account, 'SYSTEM', InfractionPenalty.Suspend, reason, duration);
 	}
 
 	async unsuspend(id: string, reason: string) {
@@ -160,7 +160,7 @@ export class AccountsService {
 
 		await this.accountRepository.flush();
 
-		await this.infractions.create(account, 'SYSTEM', InfractionAction.Unsuspend, reason);
+		await this.infractions.create(account, 'SYSTEM', InfractionPenalty.Unsuspend, reason);
 	}
 
 	async disable(id: string, reason: string) {
@@ -176,7 +176,7 @@ export class AccountsService {
 		account.domains.removeAll();
 		await this.accountRepository.flush();
 
-		await this.infractions.create(account, 'SYSTEM', InfractionAction.Disable, reason);
+		await this.infractions.create(account, 'SYSTEM', InfractionPenalty.Disable, reason);
 	}
 
 	async restore(id: string, reason: string) {
@@ -188,6 +188,6 @@ export class AccountsService {
 
 		await this.accountRepository.flush();
 
-		await this.infractions.create(account, 'SYSTEM', InfractionAction.Restore, reason);
+		await this.infractions.create(account, 'SYSTEM', InfractionPenalty.Restore, reason);
 	}
 }

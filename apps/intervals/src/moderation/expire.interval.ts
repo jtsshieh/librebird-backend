@@ -20,7 +20,7 @@ import { Injectable } from '@nestjs/common';
 import ms from 'ms.macro';
 import { Interval } from '../interval.base';
 import { InfractionsService } from '@librebird/feature/infractions';
-import { InfractionAction, InfractionRepository } from '@librebird/database';
+import { InfractionPenalty, InfractionRepository } from '@librebird/database';
 
 @Injectable()
 export class ExpireInterval extends Interval {
@@ -32,7 +32,7 @@ export class ExpireInterval extends Interval {
 		const infractions = await this.infractionRepository.findDiscardable();
 
 		for (const infraction of infractions) {
-			const opposite = infraction.action === InfractionAction.Suspend ? InfractionAction.Unsuspend : InfractionAction.Unlock;
+			const opposite = infraction.penalty === InfractionPenalty.Suspend ? InfractionPenalty.Unsuspend : InfractionPenalty.Unlock;
 
 			await this.infractions.create(
 				infraction.target,

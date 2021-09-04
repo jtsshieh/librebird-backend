@@ -16,7 +16,7 @@
  * with Librebird.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { InfractionAction } from '@librebird/database';
+import { InfractionPenalty } from '@librebird/database';
 import { IsIn, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class CreateInfractionDto {
@@ -26,8 +26,8 @@ export class CreateInfractionDto {
 	@IsString()
 	modId: string;
 
-	@IsIn(Object.keys(InfractionAction))
-	type: InfractionAction;
+	@IsIn(Object.keys(InfractionPenalty))
+	type: InfractionPenalty;
 
 	@IsString()
 	@IsOptional()
