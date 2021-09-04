@@ -20,7 +20,6 @@ import { Module } from '@nestjs/common';
 import { DomainsService } from './domains.service';
 import { PrismaModule } from '@librebird/prisma';
 import { DkimQueueTransport } from '@librebird/queues';
-import { BotTransport } from '@librebird/services/bot';
 
 @Module({
 	imports: [PrismaModule, DkimQueueTransport, BotTransport],

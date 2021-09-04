@@ -20,14 +20,12 @@ import { forwardRef, Module } from '@nestjs/common';
 import { InfractionsService } from './infractions.service';
 import { AccountsModule } from '@librebird/feature/accounts';
 import { PrismaModule } from '@librebird/prisma';
-import { BotTransport } from '@librebird/services/bot';
 import { GatewayTransport } from '@librebird/services/gateway';
 
 @Module({
 	imports: [
 		forwardRef(() => AccountsModule),
 		PrismaModule,
-		BotTransport,
 		GatewayTransport,
 	],
 	providers: [InfractionsService],

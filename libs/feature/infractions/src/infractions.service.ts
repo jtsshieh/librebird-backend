@@ -32,7 +32,6 @@ import { ListInfractionDto } from './dto/list-infraction.dto';
 import { AccountsService } from '@librebird/feature/accounts';
 import { PrismaService } from '@librebird/prisma';
 import { ClientProxy } from '@nestjs/microservices';
-import { BotToken, Infraction } from '@librebird/services/bot';
 import { GatewayToken } from '@librebird/services/gateway';
 
 @Injectable()
@@ -80,10 +79,6 @@ export class InfractionsService {
 			expiresAt: infraction.expiresAt ?? undefined,
 		};
 
-		this.bot.emit<void, Infraction.Create>(
-			{ route: 'infraction', event: 'issuing' },
-			infractionCreatePayload,
-		);
 		this.gateway.emit<void, Infraction.Create>({ route: 'infraction', event: 'issuing' }, infractionCreatePayload);
 
 		return infraction;

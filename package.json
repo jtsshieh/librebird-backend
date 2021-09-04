@@ -46,7 +46,6 @@
     "cookie": "^0.4.1",
     "cookie-parser": "^1.4.5",
     "discord-oauth2": "^2.7.0",
-    "discord.js": "^12.5.3",
     "dnsbl": "^3.2.0",
     "hastebin-gen": "^2.0.5",
     "helmet": "^4.6.0",

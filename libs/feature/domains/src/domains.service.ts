@@ -16,16 +16,14 @@
  * with Librebird.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { BadRequestException, Inject, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { PrismaService } from '@librebird/prisma';
 import ms from 'ms.macro';
-import { ClientProxy } from '@nestjs/microservices';
 import { Account, Prisma } from '@prisma/client';
 import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
 import { DNS_VERIFICATION_PREFIX } from './domains.constants';
 import { GetAllDomainsDto } from './dto/get-all-domains.dto';
-import { BotToken, Domain } from '@librebird/services/bot';
 import { DKIMJob, DkimQueue } from '@librebird/queues';
 
 @Injectable()
@@ -33,7 +31,6 @@ export class DomainsService {
 	constructor(
 		private readonly db: PrismaService,
 		@InjectQueue(DkimQueue) private readonly dkimQueue: Queue<DKIMJob>,
-		@Inject(BotToken) private readonly bot: ClientProxy,
 	) { }
 
 	getAll(options?: GetAllDomainsDto) {
@@ -65,15 +62,6 @@ export class DomainsService {
 			else throw error;
 		}
 
-		this.bot.emit<void, Domain.Queueing>(
-			{ route: 'domain', event: 'queueing' },
-			{
-				name: domain.name,
-				account: owner,
-				queuedAt: domain.queuedAt,
-			},
-		);
-
 		return { verificationString: DNS_VERIFICATION_PREFIX + domain.key };
 	}
 
@@ -87,17 +75,6 @@ export class DomainsService {
 			},
 			include: { owner: true },
 		});
-
-		// To-Do generate DKIM stuff
-		this.bot.emit<void, Domain.Binding>(
-			{ route: 'domain', event: 'binding' },
-			{
-				name: domain.name,
-				account: domain.owner,
-				boundAt: domain.createdAt,
-				dkimKey: '',
-			},
-		);
 
 		await this.dkimQueue.add('create', { domain: domain.name });
 	}

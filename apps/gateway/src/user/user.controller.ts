@@ -19,7 +19,6 @@
 import { Controller } from '@nestjs/common';
 import { EventPattern, Payload } from '@nestjs/microservices';
 import { UserSocketStore } from './user-socket.store';
-import { Infraction } from '@librebird/services/bot';
 
 @Controller()
 export class UserController {
