@@ -22,7 +22,6 @@
     "seed-db": "node tools/seed-db"
   },
   "dependencies": {
-    "@discordjs/builders": "^0.2.0",
     "@nest-extensions/cookies": "^2.1.0",
     "@nestjs/bull": "^0.4.0",
     "@nestjs/common": "^8.0.4",
