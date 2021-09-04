@@ -28,73 +28,17 @@ import {
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { IsPath } from '../validators/path.validator';
-import { IsEmoji } from '../validators/emoji.validator';
-import { IsSnowflake } from '../validators/snowflake.validator';
-
-export class Channels {
-	@IsSnowflake({ message: 'The action logs channel ID must be a snowflake' })
-	@IsNotEmpty({ message: 'Please specify an action logs channel ID' })
-	actions: string;
-}
-
-export class Roles {
-	@IsSnowflake({ message: 'The user role ID is must be a snowflake' })
-	@IsNotEmpty({ message: 'Please specify a user role ID' })
-	user: string;
-}
 
 export class OAuth {
 	@IsString({ message: 'The OAuth2 client secret must be a string' })
 	@IsNotEmpty({ message: 'Please specify an OAuth2 client secret' })
 	clientSecret: string;
 
-	@IsSnowflake({ message: 'The OAuth2 client ID is must be a snowflake' })
 	@IsNotEmpty({ message: 'Please specify an OAuth2 client ID' })
 	clientId: string;
 
 	@IsNotEmpty({ message: 'Please specify an OAuth2 redirect URI' })
 	redirectUri: string;
-}
-
-export class Emoji {
-	@IsEmoji({ message: 'The tick emoji must be a Discord emoji' })
-	@IsString({ message: 'The tick emoji must be a string' })
-	@IsNotEmpty({ message: 'Please specify a tick emoji' })
-	tick: string;
-
-	@IsEmoji({ message: 'The cross emoji must be a Discord emoji' })
-	@IsString({ message: 'The cross emoji must be a string' })
-	@IsNotEmpty({ message: 'Please specify a cross emoji' })
-	cross: string;
-}
-
-export class Bot {
-	@IsString({ message: 'The Discord bot token must be a string' })
-	@IsNotEmpty({ message: 'Please specify a Discord bot token' })
-	token: string;
-
-	@IsString({ message: 'The Discord bot prefix must be a string' })
-	@IsNotEmpty({ message: 'Please specify a Discord bot prefix' })
-	prefix: string;
-
-	@IsSnowflake({ message: 'The Discord guild ID must be a snowflake' })
-	@IsNotEmpty({ message: 'Please specify a Discord guild ID' })
-	guild: string;
-
-	@ValidateNested()
-	@IsDefined()
-	@Type(() => Channels)
-	channels: Channels;
-
-	@ValidateNested()
-	@IsDefined()
-	@Type(() => Roles)
-	roles: Roles;
-
-	@ValidateNested()
-	@IsDefined()
-	@Type(() => Emoji)
-	emoji: Emoji;
 }
 
 export class Redis {
@@ -141,11 +85,6 @@ export class ConfigSchema {
 	@IsDefined()
 	@Type(() => OAuth)
 	oauth: OAuth;
-
-	@ValidateNested()
-	@IsDefined()
-	@Type(() => Bot)
-	bot: Bot;
 
 	@ValidateNested()
 	@Type(() => Redis)
