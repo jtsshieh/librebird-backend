@@ -16,7 +16,7 @@
  * with Librebird.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { Permission } from '@prisma/client';
+import { AccountPermission } from '@librebird/database';
 import { SetMetadata } from '@nestjs/common';
 
-export const Auth = (...roles: Permission[]) => SetMetadata('roles', roles);
+export const Auth = (...permissions: AccountPermission[]) => SetMetadata('permissions', permissions);

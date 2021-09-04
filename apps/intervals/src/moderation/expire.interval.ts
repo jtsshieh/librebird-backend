@@ -17,29 +17,22 @@
  */
 
 import { Injectable } from '@nestjs/common';
-import { Action } from '@prisma/client';
 import ms from 'ms.macro';
 import { Interval } from '../interval.base';
-import { PrismaService } from '@librebird/prisma';
 import { InfractionsService } from '@librebird/feature/infractions';
+import { InfractionAction, InfractionRepository } from '@librebird/database';
 
 @Injectable()
 export class ExpireInterval extends Interval {
-	constructor(private readonly db: PrismaService, private readonly infractions: InfractionsService) {
+	constructor(private readonly infractionRepository: InfractionRepository, private readonly infractions: InfractionsService) {
 		super(ExpireInterval.name, ms('30s'));
 	}
 
 	async execute() {
-		const infractions = await this.db.infraction.findMany({
-			where: {
-				action: { in: [Action.LOCK, Action.FREEZE, Action.SUSPEND] },
-				expiresAt: { lt: new Date() },
-			},
-			include: { target: true, mod: true },
-		});
+		const infractions = await this.infractionRepository.findDiscardable();
 
 		for (const infraction of infractions) {
-			const opposite = InfractionAction === Action.SUSPEND ? Action.UNSUSPEND : Action.UNLOCK;
+			const opposite = infraction.action === InfractionAction.Suspend ? InfractionAction.Unsuspend : InfractionAction.Unlock;
 
 			await this.infractions.create(
 				infraction.target,

@@ -42,7 +42,7 @@ export abstract class Command implements OnModuleInit {
 
 		switch (privilege) {
 			case Privilege.Administrator:
-				return account.permissions.includes(Permission.ADMINISTRATOR);
+				return account.permissions.includes(AccountPermission.Administrator);
 
 			case Privilege.Moderator:
 				return account.permissions.some((permission) => Object.keys(Permission).includes(permission));

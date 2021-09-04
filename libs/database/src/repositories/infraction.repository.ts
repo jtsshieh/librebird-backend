@@ -23,4 +23,11 @@ export class InfractionRepository extends EntityRepository<Infraction> {
 	findByAction(action: InfractionAction) {
 		return this.find({ action });
 	}
+
+	findDiscardable() {
+		return this.find({
+			action: [InfractionAction.Lock, InfractionAction.Freeze, InfractionAction.Suspend],
+			expiresAt: { $lt: new Date() },
+		});
+	}
 }

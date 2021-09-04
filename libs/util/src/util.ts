@@ -22,7 +22,6 @@ import { MessageEmbed, WebhookClient } from 'discord.js';
 import hastebin from 'hastebin-gen';
 import { WebhookSchema } from '@librebird/config';
 import { Logger, Type } from '@nestjs/common';
-import { Account, Permission } from '@prisma/client';
 import { codeBlock, italic } from '@discordjs/builders';
 
 export class Util {
@@ -54,12 +53,6 @@ export class Util {
 				res(output);
 			});
 		});
-	}
-
-	static hasPermissions(account: Account, roles: Permission[]) {
-		if (AccountPermissions.includes(Permission.ADMINISTRATOR)) return true;
-		if (roles.includes(Permission.ADMINISTRATOR)) return false;
-		return roles.every((role) => AccountPermissions.includes(role));
 	}
 
 	static async getWebhookClient() {

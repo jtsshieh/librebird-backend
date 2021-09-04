@@ -16,7 +16,6 @@
  * with Librebird.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { Permission } from '@prisma/client';
 import { Injectable } from '@nestjs/common';
 import ms from 'ms.macro';
 import { Interval } from '../interval.base';
@@ -24,16 +23,16 @@ import { ConfigService } from '@nestjs/config';
 import convertSize from 'convert-size';
 import { InjectQueue } from '@nestjs/bull';
 import { Queue } from 'bull';
-import { PrismaService } from '@librebird/prisma';
 import { QuotaJob, QuotaQueue } from '@librebird/queues';
 import { AccountsService } from '@librebird/feature/accounts';
+import { AccountRepository } from '@librebird/database';
 
 @Injectable()
 export class QuotaInterval extends Interval {
 	private readonly quota: number;
 
 	constructor(
-		private readonly db: PrismaService,
+		private readonly accountRepository: AccountRepository,
 		private readonly config: ConfigService,
 		private readonly accounts: AccountsService,
 		@InjectQueue(QuotaQueue) private quotaQueue: Queue<QuotaJob>,
@@ -44,11 +43,7 @@ export class QuotaInterval extends Interval {
 	}
 
 	async execute() {
-		const accounts = await this.db.account.findMany({
-			where: { locked: false, NOT: { permissions: { has: Permission.ADMINISTRATOR } } },
-			include: { domains: true, mailboxes: true, security: true },
-		});
-		accounts.filter((account) => !account.security?.suspended);
+		const accounts = await this.accountRepository.findLocked();
 
 		for (const account of accounts) {
 			const job = await this.quotaQueue.add({

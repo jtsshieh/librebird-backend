@@ -16,7 +16,7 @@
  * with Librebird.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { Action } from '@prisma/client';
+import { InfractionAction } from '@librebird/database';
 import { IsIn, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class CreateInfractionDto {
@@ -26,8 +26,8 @@ export class CreateInfractionDto {
 	@IsString()
 	modId: string;
 
-	@IsIn(Object.keys(Action))
-	type: Action;
+	@IsIn(Object.keys(InfractionAction))
+	type: InfractionAction;
 
 	@IsString()
 	@IsOptional()

@@ -19,10 +19,9 @@
 		"paths": {
 			"@librebird/config": ["libs/config/src"],
 			"@librebird/database": ["libs/database/src"],
-      "@librebird/feature/accounts": ["libs/feature/accounts/src"],
+	  		"@librebird/feature/accounts": ["libs/feature/accounts/src"],
 			"@librebird/feature/domains": ["libs/feature/domains/src"],
 			"@librebird/feature/infractions": ["libs/feature/infractions/src"],
-			"@librebird/prisma": ["libs/prisma/src"],
 			"@librebird/queues": ["libs/queues/src"],
 			"@librebird/services/bot": ["libs/services/bot/src"],
 			"@librebird/services/gateway": ["libs/services/gateway/src"],

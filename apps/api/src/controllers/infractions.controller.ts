@@ -16,24 +16,33 @@
  * with Librebird.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { Body, Controller, Delete, ForbiddenException, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import {
+	Body,
+	Controller,
+	Delete,
+	ForbiddenException,
+	Get,
+	Param,
+	Patch,
+	Post,
+	Query,
+} from '@nestjs/common';
 import { Auth } from '../auth/decorators/auth.decorator';
-import { Account, Permission } from '@prisma/client';
 import { User } from '../auth/decorators/user.decorator';
-import { Util } from '@librebird/util';
 import {
 	CreateInfractionDto,
 	InfractionsService,
 	ListInfractionDto,
 	UpdateInfractionDto,
 } from '@librebird/feature/infractions';
+import { Account, AccountPermission, InfractionRepository } from '@librebird/database';
 
 @Controller('infractions')
 export class InfractionsController {
-	constructor(private readonly infractions: InfractionsService) { }
+	constructor(private readonly infractions: InfractionsService, private readonly infractionRepository: InfractionRepository) { }
 
 	@Post('')
-	@Auth(Permission.ADMINISTRATOR)
+	@Auth(AccountPermission.Administrator)
 	create(@Body() body: CreateInfractionDto) {
 		const { targetId, modId, type, reason, duration } = body;
 		return this.infractions.create(targetId, modId, type, reason, duration);
@@ -41,30 +50,28 @@ export class InfractionsController {
 
 	@Get('')
 	@Auth()
-	list(@User() user: Account, @Query() body: ListInfractionDto) {
-		if (body.target && ![user.username, user.id].includes(body.target)) {
-			if (!Util.hasPermissions(user, [Permission.ADMINISTRATOR, Permission.MANAGE_ACCOUNTS])) throw new ForbiddenException('You don\'t have the required permission to view others\' infractions.');
+	list(@User() account: Account, @Query() body: ListInfractionDto) {
+		if (body.target && body.target !== account.id) {
+			if (!account.hasPermissions([AccountPermission.Accounts])) throw new ForbiddenException('You may not view others\' infractions');
 		} else {
-			body.target = user.id;
+			body.target = account.id;
 		}
-
-		return this.infractions.list(body);
 	}
 
 	@Get(':id')
-	@Auth(Permission.ADMINISTRATOR)
+	@Auth(AccountPermission.Administrator)
 	get(@Param('id') id: string) {
 		return this.infractions.get(id);
 	}
 
 	@Patch(':id')
-	@Auth(Permission.ADMINISTRATOR)
+	@Auth(AccountPermission.Administrator)
 	update(@Param('id') id: string, @Body() body: UpdateInfractionDto) {
 		return this.infractions.update(id, body);
 	}
 
 	@Delete(':id')
-	@Auth(Permission.ADMINISTRATOR)
+	@Auth(AccountPermission.Administrator)
 	delete(@Param('id') id: string) {
 		return this.infractions.delete(id);
 	}

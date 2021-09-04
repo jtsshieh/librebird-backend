@@ -20,15 +20,15 @@ import { EntityRepository } from '@mikro-orm/postgresql';
 import { Domain, DomainState } from '../entities/domain.entity';
 
 export class DomainRepository extends EntityRepository<Domain> {
-	findByOwner(owner: string, state = [DomainState.Active]) {
+	findByOwner(owner: string, state?: DomainState[]) {
 		return this.find({
 			owner,
 			state,
 		});
 	}
 
-	findByName(name: string, state = [DomainState.Active]) {
-		return this.find({
+	findByName(name: string, state?: DomainState[]) {
+		return this.findOne({
 			name,
 			state,
 		});

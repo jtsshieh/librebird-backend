@@ -46,7 +46,7 @@ export class Account {
 
 	@Unique()
 	@Property()
-	email: string;
+	emailAddress: string;
 
 	@Property({ type: BlobType, nullable: true })
 	profilePicture?: Buffer;

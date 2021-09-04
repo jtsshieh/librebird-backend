@@ -16,23 +16,20 @@
  * with Librebird.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { Account } from '@librebird/database';
 import { Controller, Get } from '@nestjs/common';
 import { Auth } from '../auth/decorators/auth.decorator';
 import { User } from '../auth/decorators/user.decorator';
-import { Account } from '@prisma/client';
 
 @Controller('accounts')
 export class AccountsController {
-	constructor() { }
-
 	@Get('self')
 	@Auth()
 	self(@User() account: Account) {
 		return {
 			id: account.id,
-			createdAt: account.createdAt,
 			locked: account.locked,
-			username: account.username,
+			emailAddress: account.emailAddress,
 		};
 	}
 }

@@ -17,11 +17,15 @@
  */
 
 import { EntityRepository } from '@mikro-orm/postgresql';
-import { Account, SYSTEM_ACCOUNT_ID } from '../entities/account.entity';
+import { Account, AccountPermission, SYSTEM_ACCOUNT_ID } from '../entities/account.entity';
 
 export class AccountRepository extends EntityRepository<Account> {
-	findByEmail(email: string) {
-		return this.findOne({ email });
+	findByEmail(emailAddress: string) {
+		return this.findOne({ emailAddress });
+	}
+
+	findLocked() {
+		return this.find({ locked: false, permissions: { $not: [AccountPermission.Administrator] } });
 	}
 
 	resolveSystemAccount() {

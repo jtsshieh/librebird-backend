@@ -16,12 +16,10 @@
  * with Librebird.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { Account, Security } from '@prisma/client';
+import { Account } from '@librebird/database';
 
 declare global {
 	namespace Express {
-		interface User extends Account {
-			security: Security;
-		}
+		interface User extends Account { }
 	}
 }

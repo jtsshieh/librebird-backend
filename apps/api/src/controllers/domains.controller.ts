@@ -30,27 +30,27 @@ import {
 } from '@nestjs/common';
 import { Auth } from '../auth/decorators/auth.decorator';
 import { User } from '../auth/decorators/user.decorator';
-import { Account, Permission } from '@prisma/client';
 import { Util } from '@librebird/util';
 import { AddDomainDto, DomainsService, GetAllDomainsDto, UpdateDomainDto } from '@librebird/feature/domains';
+import { Account, AccountPermission, DomainRepository } from '@librebird/database';
 
 @Controller('domains')
 export class DomainsController {
-	constructor(private domains: DomainsService) { }
+	constructor(private readonly domains: DomainsService, private readonly domainRepository: DomainRepository) { }
 
 	@Post('')
 	@Auth()
-	add(@User() user: Account, @Body() { domain }: AddDomainDto) {
-		return this.domains.addToApprovalQueue(domain, user);
+	add(@User() account: Account, @Body() { domain }: AddDomainDto) {
+		return this.domains.addToApprovalQueue(domain, account);
 	}
 
 	@Get('')
 	@Auth()
-	getAll(@User() user: Account, @Query() options: GetAllDomainsDto) {
-		if (options.owner && ![user.username, user.id].includes(options.owner)) {
-			if (!Util.hasPermissions(user, [Permission.MANAGE_DOMAINS])) throw new ForbiddenException('You don\'t have the required permission to view others\' domains.');
+	getAll(@User() account: Account, @Query() options: GetAllDomainsDto) {
+		if (options.owner && options.owner !== account.id) {
+			if (!Util.hasPermissions(account, [AccountPermission.Domains])) throw new ForbiddenException('You don\'t have the required permission to view others\' domains.');
 		} else {
-			options.owner = user.id;
+			options.owner = account.id;
 		}
 
 		return this.domains.findAll(options);
@@ -58,12 +58,11 @@ export class DomainsController {
 
 	@Get(':domain')
 	@Auth()
-	async get(@User() user: Account, @Param('domain') domainName: string) {
-		const domain = await this.domains.getByName(domainName);
+	async get(@User() account: Account, @Param('domain') name: string) {
+		const domain = await this.domainRepository.findByName(name);
 
-		if (!domain) throw new NotFoundException(`The domain ${domainName} was not found`);
-
-		if (domain.ownerId !== user.id && !Util.hasPermissions(user, [Permission.MANAGE_DOMAINS])) throw new ForbiddenException('You are not permitted to access this domain.');
+		if (!domain) throw new NotFoundException(`The domain ${name} was not found`);
+		if (domain.owner.id !== account.id && !account.hasPermissions([AccountPermission.Domains])) throw new ForbiddenException(`You may not manage ${name}`);
 
 		return domain;
 	}
@@ -75,19 +74,19 @@ export class DomainsController {
 
 		if (!domain) throw new NotFoundException(`The domain ${domainName} was not found`);
 
-		if (domain.ownerId !== user.id && !Util.hasPermissions(user, [Permission.MANAGE_DOMAINS])) throw new ForbiddenException('You are not permitted to manage this domain.');
+		if (domain.ownerId !== user.id && !Util.hasPermissions(user, [AccountPermission.Domains])) throw new ForbiddenException('You are not permitted to manage this domain.');
 
 		return this.domains.updateOwner(domainName, options.ownerId);
 	}
 
 	@Post(':domain/lock')
-	@Auth(Permission.MANAGE_DOMAINS)
+	@Auth(AccountPermission.Domains)
 	lock(@Param('domain') domainName: string) {
 		return this.domains.lock(domainName);
 	}
 
 	@Post(':domain/unlock')
-	@Auth(Permission.MANAGE_DOMAINS)
+	@Auth(AccountPermission.Domains)
 	unlock(@Param('domain') domainName: string) {
 		return this.domains.unlock(domainName);
 	}
@@ -99,7 +98,7 @@ export class DomainsController {
 
 		if (!domain) throw new NotFoundException(`The domain ${domainName} was not found`);
 
-		if (domain.ownerId !== user.id && !Util.hasPermissions(user, [Permission.MANAGE_DOMAINS])) throw new ForbiddenException('You are not permitted to remove this domain.');
+		if (domain.ownerId !== user.id && !Util.hasPermissions(user, [AccountPermission.Domains])) throw new ForbiddenException('You are not permitted to remove this domain.');
 
 		return this.domains.delete(domainName);
 	}
